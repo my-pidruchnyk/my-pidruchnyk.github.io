@@ -421,5 +421,13 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    sys.stdout.reconfigure(encoding="utf-8")
-    main()
+    for _s in (sys.stdout, sys.stderr):
+        _s.reconfigure(encoding="utf-8")
+    try:
+        main()
+    except SystemExit as err:
+        # на GitHub журнал видно лише після входу, а «анотації» — усім на сторінці запуску:
+        # пишемо туди причину збою (без токена), щоб її було видно одразу
+        if err.code not in (None, 0) and os.environ.get("GITHUB_ACTIONS") == "true":
+            print(f"::error title=Школярик не опублікував пост::{err.code}")
+        raise
