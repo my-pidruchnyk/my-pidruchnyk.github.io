@@ -1065,6 +1065,7 @@
         <header class="bar">
           <button class="back" id="back" title="До списку предметів">← Предмети</button>
           <div class="title"><span class="dot"></span><b>${esc(b.title || b.subject)}</b></div>
+          ${window.Search?.readerHtml ? window.Search.readerHtml(b) : ''}
           <button class="cy-teacher-btn compact ${isTeacher ? 'authorized' : ''}" id="btn-teacher-reader" type="button" title="${isTeacher ? 'Кабінет вчителя (авторизовано)' : 'Вхід для вчителя'}">
             <span class="t-ico" aria-hidden="true">👩‍🏫</span>
             <span class="t-txt">${isTeacher ? 'Вчитель ✓' : 'Вчитель'}</span>
@@ -1273,6 +1274,12 @@
       return;
     }
     const h = parseHash();
+    // інша сторінка того самого підручника (пошук у шапці, «Назад» у браузері) — просто гортаємо,
+    // не перемальовуючи читалку: лишаються запит пошуку, збільшення й анімація перегортання
+    if (h && state.book?.slug === h.slug && h.page && document.getElementById('img')) {
+      if (h.page !== state.page) show(h.page, Math.sign(h.page - state.page));
+      return;
+    }
     if (h) openBook(h.slug, h.page); else { state.book = null; renderHome(); }
   }
 

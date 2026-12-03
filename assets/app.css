@@ -3975,3 +3975,248 @@ html.m-on .srch-wait { animation: srch-blink 1.4s ease-in-out infinite; }
   .srch-field input { font-size: 15px; }
   .srch-kbd { display: none; }
 }
+
+/* ========================================================
+   🔍 Пошук у підручнику — шапка читалки (assets/search.js → readerHtml)
+   ПК / ноутбук: поле посередині шапки, список результатів випадає під ним.
+   Телефон / вузький планшет (≤ 900px): кнопка-лупа; поле розгортається рядком на всю ширину під шапкою.
+   Кольори, кути, шрифти — з токенів теми; вигляд списку — спільний із пошуком на головній (.srch-*).
+   ======================================================== */
+.bar {
+  position: relative;
+  z-index: 10;   /* список результатів — поверх сторінки й зон гортання */
+}
+
+.bar .title {
+  flex: 0 1 auto;   /* назва — скільки потрібно (з «…»), решту ширини бере пошук */
+}
+
+.rsrch {
+  /* .srch-* з головної беруть --cy-*; у читалці підставляємо токени читалки */
+  --cy-edge: var(--desk-edge);
+  --cy-soft: var(--ink-soft);
+  --cy-ink: var(--ink);
+  --cy-c: var(--pen);
+  position: relative;
+  flex: 1 1 280px;
+  min-width: 0;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.rsrch-toggle {
+  display: none;
+}
+
+.rsrch-ico,
+.rsrch-toggle svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.rsrch-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 6px 0 12px;
+  border: 1px solid var(--desk-edge);
+  border-radius: 12px;
+  background: var(--t-input, rgb(0 0 0 / .35));
+  cursor: text;
+  transition: border-color .2s ease, box-shadow .25s ease, background-color .2s ease;
+}
+
+.rsrch-ico {
+  color: var(--pen);
+}
+
+.rsrch-field:focus-within {
+  border-color: var(--pen);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pen) 20%, transparent), 0 0 18px color-mix(in srgb, var(--pen) 16%, transparent);
+}
+
+.rsrch-field input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font: 500 14px/1 var(--f-body, system-ui);
+}
+
+.rsrch-field input::placeholder {
+  color: var(--ink-soft);
+  opacity: .9;
+}
+
+/* свій хрестик замість браузерного (однаковий у всіх браузерах і темах) */
+.rsrch-field input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.rsrch .srch-kbd {
+  padding: 3px 7px;
+}
+
+.rsrch.has-q .srch-kbd,
+.rsrch-field:focus-within .srch-kbd {
+  display: none;
+}
+
+.rsrch-close {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  color: var(--ink-soft);
+  font-size: 14px;
+  cursor: pointer;
+  transition: background-color .15s ease, color .15s ease;
+}
+
+.rsrch.has-q .rsrch-close {
+  display: grid;
+}
+
+.rsrch-close:hover {
+  background: var(--pen-soft);
+  color: var(--pen);
+}
+
+.rsrch-results {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  min-width: min(400px, 90vw);
+  margin: 0;
+  z-index: 30;
+  max-height: min(70vh, 560px);
+  border-color: var(--desk-edge);
+  background: var(--t-menu, rgb(12 10 26 / .96));
+  box-shadow: var(--t-menu-shadow, 0 18px 48px rgb(0 0 0 / .5));
+}
+
+.rsrch .srch-item {
+  --sc: var(--pen);
+}
+
+.rsrch .srch-meta b {
+  font-size: 13px;
+}
+
+/* сторінка, яку зараз читаєш */
+.srch-item.is-here {
+  background: color-mix(in srgb, var(--sc) 9%, transparent);
+}
+
+.srch-here {
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--sc);
+  color: var(--desk) !important;
+  font: 800 10px/1 var(--f-mono);
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+
+html.m-on .rsrch-results:not([hidden]) {
+  animation: rsrch-drop .28s var(--m-out, ease-out);
+}
+
+@keyframes rsrch-drop {
+  from { opacity: 0; translate: 0 -6px; }
+}
+
+@media (max-width: 1100px) {
+  .rsrch .srch-kbd { display: none; }
+}
+
+/* телефон / вузький планшет: лупа в шапці → поле рядком на всю ширину під шапкою */
+@media (max-width: 900px) {
+  .bar {
+    position: sticky;   /* як і раніше — шапка прилипає до верху (правило вище в цьому файлі перебило б) */
+  }
+
+  .rsrch {
+    position: static;   /* панель кріпиться до самої шапки (вона sticky) */
+    flex: none;
+    max-width: none;
+    margin: 0;
+  }
+
+  .rsrch-toggle {
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border-radius: 10px;
+    border: 1px solid var(--desk-edge);
+    background: var(--chip);
+    color: var(--pen);
+    cursor: pointer;
+  }
+
+  .rsrch.open .rsrch-toggle {
+    background: var(--pen);
+    border-color: var(--pen);
+    color: var(--desk);
+  }
+
+  .rsrch-panel {
+    display: none;
+  }
+
+  .rsrch.open .rsrch-panel {
+    display: block;
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 100%;
+    padding: 8px 12px 12px;
+    background: var(--t-bar, rgb(7 6 15 / .94));
+    -webkit-backdrop-filter: blur(14px);
+    backdrop-filter: blur(14px);
+    border-bottom: 1px solid var(--desk-edge);
+    box-shadow: 0 14px 30px rgb(0 0 0 / .35);
+  }
+
+  html.m-on .rsrch.open .rsrch-panel {
+    animation: rsrch-drop .25s var(--m-out, ease-out);
+  }
+
+  .rsrch-field {
+    height: 46px;
+  }
+
+  .rsrch-field input {
+    font-size: 16px;   /* ≥ 16px — iPhone не збільшує сторінку при фокусі */
+  }
+
+  .rsrch-close {
+    display: grid;   /* на телефоні ✕ завжди: закрити пошук */
+    width: 34px;
+    height: 34px;
+  }
+
+  .rsrch-results {
+    position: static;
+    min-width: 0;
+    margin-top: 8px;
+    max-height: min(62dvh, 520px);
+    box-shadow: none;
+  }
+}
