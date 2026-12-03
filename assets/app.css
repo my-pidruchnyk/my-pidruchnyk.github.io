@@ -505,8 +505,18 @@ html.m-on .cy-cur {
   grid-template-columns: minmax(0, 1fr) 56px;
 }
 
+/* .stage — нерухома рамка: у ній кнопка «Збільшити» і зони гортання (.hit), вони не прокручуються.
+   .stage-scroll — усередині, саме вона прокручується у збільшеному режимі (вгору-вниз, а на телефоні й убік). */
 .stage {
   position: relative;
+  min-height: 0;
+  min-width: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+}
+
+.stage-scroll {
   min-height: 0;
   min-width: 0;
   display: grid;
@@ -517,13 +527,14 @@ html.m-on .cy-cur {
   perspective: 2200px;
 }
 
-.stage.zoom {
+.stage.zoom .stage-scroll {
   overflow: auto;
-  place-items: start center;
+  overscroll-behavior: contain;
+  /* safe: якщо сторінка ширша за рамку — притискаємо до лівого краю, а не центруємо (інакше лівий край не догорнути) */
+  place-items: start safe center;
 }
 
 .sheet {
-  grid-area: 1 / 1;   /* одна клітинка з плаваючою кнопкою .stage-tools */
   position: relative;
   max-height: 100%;
   max-width: 100%;
@@ -548,6 +559,7 @@ html.m-on .cy-cur {
 
 .stage.zoom .sheet {
   max-height: none;
+  max-width: none;
 }
 
 .stage.zoom .sheet img {
@@ -621,20 +633,34 @@ html.m-on .cy-cur {
   background: linear-gradient(270deg, color-mix(in srgb, var(--n) 10%, transparent), transparent);
 }
 
-/* «Збільшити / Вмістити» — плаваюча: у збільшеному режимі .stage прокручується,
-   і absolute-кнопка їхала разом зі сторінкою за край. Тепер вона — елемент сітки в тій самій
-   клітинці, що й сторінка, притиснутий у правий нижній кут і «липкий» (sticky) до низу видимої
-   області прокрутки: завжди в кутку, хоч би куди прогорнули. */
+/* «Збільшити / Вмістити» — плаваюча: лежить у нерухомій .stage, а прокручується .stage-scroll,
+   тож кнопка завжди в правому нижньому куті, хоч би куди прогорнули. У збільшеному режимі
+   відступ справа більший — щоб не налазити на смугу прокрутки. */
 .stage-tools {
-  grid-area: 1 / 1;
-  align-self: end;
-  justify-self: end;
-  position: sticky;
-  bottom: 0;
-  margin: 0 -4px -4px 0;
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
   display: flex;
   gap: 6px;
   z-index: 3;
+}
+
+/* збільшено: кнопка й права зона гортання — лівіше смуги прокрутки */
+.stage.zoom .stage-tools {
+  right: 26px;
+  bottom: 26px;
+}
+
+.stage.zoom .hit.r {
+  right: 14px;
+}
+
+/* сенсорний екран у збільшеному режимі: пальцем гортаємо саму сторінку, тож бічні зони ховаємо
+   (інакше вони «з'їдали» б 44 % ширини для прокрутки); сторінки — кнопками ‹ › у шапці */
+@media (pointer: coarse) {
+  .stage.zoom .hit {
+    display: none;
+  }
 }
 
 /* кнопка-«пігулка» з лупою; база = «Неон», решта тем перефарбовує її в themes.css (розділ «Кнопка Збільшити») */
@@ -1073,8 +1099,19 @@ details.raw pre {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .stage {
+  .stage-scroll {
     padding: 12px;
+  }
+
+  /* телефон: сторінка й так на всю ширину, тож «Збільшити» = удвічі ширше, з прокруткою вбік і вниз
+     у рамці висотою з екран (кнопка й «Вмістити» лишаються в кутку) */
+  .stage.zoom .stage-scroll {
+    height: calc(100dvh - 140px);
+    min-height: 320px;
+  }
+
+  .stage.zoom .sheet img {
+    width: 200vw;
   }
 
   .sheet img {

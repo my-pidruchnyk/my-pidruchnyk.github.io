@@ -1078,7 +1078,7 @@
         </header>
         <div class="split">
           <section class="stage" id="stage" aria-label="Сторінка підручника">
-            <div class="sheet" id="sheet"><img id="img" alt=""></div>
+            <div class="stage-scroll" id="stagescroll"><div class="sheet" id="sheet"><img id="img" alt=""></div></div>
             <button class="hit l" id="hitl" aria-label="Попередня сторінка"></button>
             <button class="hit r" id="hitr" aria-label="Наступна сторінка"></button>
             <div class="stage-tools"><button id="zoom" type="button" aria-pressed="false" title="Збільшити сторінку">
@@ -1115,6 +1115,12 @@
       btn.setAttribute('aria-pressed', String(z));
       btn.classList.toggle('on', z);
     };
+    // зони гортання лежать над рамкою прокрутки — коліщатко над ними передаємо рамці, щоб збільшена сторінка гортались і там
+    for (const h of [$('hitl'), $('hitr')]) h.addEventListener('wheel', e => {
+      if (!$('stage').classList.contains('zoom')) return;
+      e.preventDefault();
+      $('stagescroll').scrollBy({ left: e.deltaX, top: e.deltaY * (e.deltaMode === 1 ? 40 : 1) });
+    }, { passive: false });
     // свайп на телефоні
     let x0 = null, y0 = null;
     $('stage').addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
@@ -1164,6 +1170,8 @@
       document.getElementById('sheet').appendChild(flip);
       flip.addEventListener('animationend', () => flip.remove());
     }
+    // нова сторінка у збільшеному режимі — читаємо з початку (раніше лишалась прокрутка попередньої, часто з самого низу)
+    if (n !== state.page) document.getElementById('stagescroll')?.scrollTo(0, 0);
     state.page = n;
     img.src = pageUrl(b.slug, n);
     const lb = label(b, n);
