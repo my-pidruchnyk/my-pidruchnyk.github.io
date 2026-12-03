@@ -1081,7 +1081,10 @@
             <div class="stage-scroll" id="stagescroll"><div class="sheet" id="sheet"><img id="img" alt=""></div></div>
             <button class="hit l" id="hitl" aria-label="Попередня сторінка"></button>
             <button class="hit r" id="hitr" aria-label="Наступна сторінка"></button>
-            <div class="stage-tools"><button id="zoom" type="button" aria-pressed="false" title="Збільшити сторінку">
+            <div class="stage-tools">
+              <button class="zoom-nav" id="zprev" type="button" aria-label="Попередня сторінка">‹</button>
+              <button class="zoom-nav" id="znext" type="button" aria-label="Наступна сторінка">›</button>
+              <button id="zoom" type="button" aria-pressed="false" title="Збільшити сторінку">
               <svg class="zoom-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21M7.5 10.5h6"/><path class="zoom-plus" d="M10.5 7.5v6"/></svg>
               <span class="zoom-txt">Збільшити</span></button></div>
           </section>
@@ -1094,8 +1097,8 @@
     const $ = id => document.getElementById(id);
     $('back').onclick = () => { go(); renderHome(); };
     $('btn-teacher-reader')?.addEventListener('click', () => window.TeacherAuth?.openAuthModal());
-    $('prev').onclick = $('hitl').onclick = () => turn(-1);
-    $('next').onclick = $('hitr').onclick = () => turn(1);
+    $('prev').onclick = $('hitl').onclick = $('zprev').onclick = () => turn(-1);
+    $('next').onclick = $('hitr').onclick = $('znext').onclick = () => turn(1);
     $('pnum').onchange = e => { const x = parseInt(e.target.value, 10); show(Number.isFinite(x) ? fromLabel(b, x) : state.page, 0); };
     // конспект: згорнути/розгорнути (лишається смужка-поле, по якій його відкривають знову) і розмір шрифту
     $('nbtoggle').onclick = () => { store.set('nbClosed', !store.get('nbClosed')); applyNotebook(); };
@@ -1179,8 +1182,8 @@
     const pn = document.getElementById('pnum');
     pn.value = lb;
     pn.placeholder = lb ? '' : 'обкл.';
-    document.getElementById('prev').disabled = n <= 1;
-    document.getElementById('next').disabled = n >= b.pages;
+    document.getElementById('prev').disabled = document.getElementById('zprev').disabled = n <= 1;
+    document.getElementById('next').disabled = document.getElementById('znext').disabled = n >= b.pages;
     store.set('last:' + b.slug, n);
     window.Progress?.page(b.slug, n);   // ≥ 8 с на сторінці → «прочитано» (assets/progress.js)
     store.set('recent', b.slug);

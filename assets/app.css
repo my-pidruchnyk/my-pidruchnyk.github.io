@@ -663,6 +663,37 @@ html.m-on .cy-cur {
   }
 }
 
+/* замість схованих зон — стрілки ‹ › поруч із «Вмістити» (лише сенсорний екран + збільшено);
+   вигляд беруть від .stage-tools button, тож у кожній темі свої */
+.stage-tools .zoom-nav {
+  display: none;
+  justify-content: center;
+}
+
+/* сильніший селектор, ніж у themes.css: розмір стрілки однаковий у всіх темах, без «>» Термінала й скотчу Скрапбука */
+html .stage .stage-tools button.zoom-nav {
+  min-width: 42px;
+  padding-left: 0;
+  padding-right: 0;
+  font-size: 22px;
+  line-height: 1;
+}
+
+html .stage .stage-tools button.zoom-nav::before {
+  content: none;
+}
+
+.stage-tools .zoom-nav:disabled {
+  opacity: .35;
+  cursor: default;
+}
+
+@media (pointer: coarse) {
+  .stage.zoom .stage-tools .zoom-nav {
+    display: inline-flex;
+  }
+}
+
 /* кнопка-«пігулка» з лупою; база = «Неон», решта тем перефарбовує її в themes.css (розділ «Кнопка Збільшити») */
 .stage-tools button {
   display: inline-flex;
