@@ -914,3 +914,96 @@ html[data-theme="crt"] .sheet img { filter: sepia(.2); }
 html.m-off[data-theme] .cy-sky::before,
 html.m-off[data-theme="crt"] .cy::after { animation: none; }
 
+
+/* =====================================================================
+   КНОПКА «ЗБІЛЬШИТИ / ВМІСТИТИ» (плаваюча, у правому нижньому куті сторінки)
+   Спільне: шрифт, кути й тінь — із токенів теми; далі — характер кожної теми.
+   ===================================================================== */
+html[data-theme] .stage-tools button {
+  background: var(--t-bar);
+  border-color: var(--desk-edge);
+  border-radius: var(--t-btn-r, var(--t-r, 999px));
+  font-family: var(--f-body);
+  box-shadow: var(--t-shadow-h, var(--t-shadow)), 0 6px 18px rgb(0 0 0 / .22);
+}
+html[data-tone="light"] .stage-tools button:hover { border-color: var(--pen); }
+
+/* Обсерваторія — скляна пігулка, рамка-«полярне сяйво» */
+html[data-theme="space"] .stage-tools button {
+  border: 1px solid transparent; border-radius: 999px; font-family: var(--f-display); letter-spacing: .02em;
+  background: linear-gradient(rgb(10 14 36 / .82), rgb(10 14 36 / .82)) padding-box,
+              linear-gradient(90deg, #7cf5c3, #b48cff) border-box;
+  -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px);
+  box-shadow: 0 0 22px rgb(124 245 195 / .28), 0 10px 30px rgb(0 0 0 / .5);
+}
+html[data-theme="space"] .stage-tools button:hover { box-shadow: 0 0 30px rgb(180 140 255 / .5), 0 10px 30px rgb(0 0 0 / .5); text-shadow: none; }
+
+/* Крейдяна дошка — пунктир крейдою, рукописний текст */
+html[data-theme="chalk"] .stage-tools button {
+  border: 2px dashed rgb(240 245 235 / .7); border-radius: 8px; background: rgb(28 46 38 / .94);
+  font: 400 17px/1 "Neucha", cursive; text-transform: none; letter-spacing: 0; color: #ffe873; box-shadow: 0 6px 16px rgb(0 0 0 / .35);
+}
+
+/* Креслення — квадрат, виносна пунктирна рамка */
+html[data-theme="blueprint"] .stage-tools button {
+  border-radius: 0; background: #0b3f88; color: #fff; border: 1.5px solid #fff;
+  outline: 1px dashed rgb(255 255 255 / .45); outline-offset: 4px; box-shadow: none;
+}
+html[data-theme="blueprint"] .stage-tools button:hover { background: #ff8a5c; border-color: #ff8a5c; text-shadow: none; }
+
+/* 8-біт — піксельна рамка, шрифт приставки */
+html[data-theme="pixel"] .stage-tools button {
+  border: 0; border-radius: 0; background: #0f380f; color: #9bbc0f;
+  font: 400 9px/1.2 "Press Start 2P", monospace; letter-spacing: 0; padding: 10px 12px;
+  box-shadow: 0 -4px 0 0 #306230, 0 4px 0 0 #306230, -4px 0 0 0 #306230, 4px 0 0 0 #306230, 6px 6px 0 4px rgb(15 56 15 / .35);
+}
+html[data-theme="pixel"] .zoom-ico { stroke-linecap: square; }
+
+/* Баухаус — червоний квадрат, чорна рамка, жовта тінь-зсув */
+html[data-theme="bauhaus"] .stage-tools button {
+  border: 2px solid #111; border-radius: 0; background: #d62828; color: #fff;
+  font-weight: 800; box-shadow: 5px 5px 0 #f4b400;
+}
+html[data-theme="bauhaus"] .stage-tools button:hover { background: #003f88; box-shadow: 5px 5px 0 #111; }
+
+/* Скрапбук — паперова наліпка зі скотчем, трохи нахилена */
+html[data-theme="scrapbook"] .stage-tools button {
+  position: relative; border: 0; border-radius: 3px; background: #fffdf6; color: #d1495b; rotate: -2deg;
+  font: 700 20px/1 "Caveat", cursive; text-transform: none; letter-spacing: 0; padding: 10px 16px 8px 12px;
+  box-shadow: var(--paper-shadow);
+}
+html[data-theme="scrapbook"] .stage-tools button::before {
+  content: ""; position: absolute; top: -9px; left: 50%; width: 46px; height: 16px; translate: -50% 0; rotate: 4deg;
+  background: rgb(255 228 140 / .8); box-shadow: 0 1px 2px rgb(0 0 0 / .15);
+}
+
+/* Петриківка — золота рамка, червоний текст, орнаментний шрифт */
+html[data-theme="petrykivka"] .stage-tools button {
+  border: 1.5px solid #c8961e; border-radius: 16px; background: #fffaf0; color: #b3261e;
+  font: 400 15px/1 "Kurale", serif; text-transform: none; letter-spacing: 0;
+  box-shadow: 0 0 0 3px #fffaf0, 0 0 0 4px rgb(200 150 30 / .45), 0 8px 20px rgb(120 40 20 / .2);
+}
+html[data-theme="petrykivka"] .stage-tools button:hover { background: #b3261e; color: #fff7ea; border-color: #b3261e; }
+
+/* Frutiger Aero — глянцева бульбашка */
+html[data-theme="aero"] .stage-tools button {
+  border: 1px solid #0a77bd; border-radius: 999px; background: var(--gloss); color: #fff;
+  font-family: "Comfortaa", sans-serif; text-transform: none; letter-spacing: 0;
+  text-shadow: 0 1px 1px rgb(0 0 0 / .3) !important; box-shadow: var(--t-btn-shadow);
+}
+
+/* Газета 1920-х — чорна плашка, курсив */
+html[data-theme="newspaper"] .stage-tools button {
+  border: 1px solid #1a1a1a; border-radius: 0; background: #1a1a1a; color: #f7f3ea;
+  font: italic 700 15px/1 "Playfair Display", serif; text-transform: none; letter-spacing: 0;
+  box-shadow: 4px 4px 0 rgb(26 26 26 / .2);
+}
+html[data-theme="newspaper"] .stage-tools button:hover { background: #9b1c1c; border-color: #9b1c1c; }
+
+/* Термінал — бурштиновий рядок команди */
+html[data-theme="crt"] .stage-tools button {
+  border: 1px solid #ffb000; border-radius: 2px; background: rgb(12 8 2 / .95); color: #ffb000;
+  font-family: "JetBrains Mono", monospace; text-shadow: 0 0 6px rgb(255 176 0 / .7); box-shadow: 0 0 18px rgb(255 150 0 / .25);
+}
+html[data-theme="crt"] .stage-tools button::before { content: ">"; color: #b98a3a; }
+html[data-theme="crt"] .stage-tools button:hover { background: #ffb000; color: #0c0802; text-shadow: none; }

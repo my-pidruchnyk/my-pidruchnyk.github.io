@@ -1081,7 +1081,9 @@
             <div class="sheet" id="sheet"><img id="img" alt=""></div>
             <button class="hit l" id="hitl" aria-label="Попередня сторінка"></button>
             <button class="hit r" id="hitr" aria-label="Наступна сторінка"></button>
-            <div class="stage-tools"><button id="zoom">Збільшити</button></div>
+            <div class="stage-tools"><button id="zoom" type="button" aria-pressed="false" title="Збільшити сторінку">
+              <svg class="zoom-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21M7.5 10.5h6"/><path class="zoom-plus" d="M10.5 7.5v6"/></svg>
+              <span class="zoom-txt">Збільшити</span></button></div>
           </section>
           <aside class="notebook" id="notes" aria-label="Конспект сторінки">
             <button class="nb-toggle" id="nbtoggle" aria-controls="nbbody"><i aria-hidden="true">‹</i><span>Конспект</span></button>
@@ -1107,7 +1109,11 @@
     applyNotebook();
     $('zoom').onclick = () => {
       const z = $('stage').classList.toggle('zoom');
-      $('zoom').textContent = z ? 'Вмістити' : 'Збільшити';
+      const btn = $('zoom');
+      btn.querySelector('.zoom-txt').textContent = z ? 'Вмістити' : 'Збільшити';
+      btn.title = z ? 'Вмістити сторінку в екран' : 'Збільшити сторінку';
+      btn.setAttribute('aria-pressed', String(z));
+      btn.classList.toggle('on', z);
     };
     // свайп на телефоні
     let x0 = null, y0 = null;

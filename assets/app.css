@@ -523,6 +523,7 @@ html.m-on .cy-cur {
 }
 
 .sheet {
+  grid-area: 1 / 1;   /* одна клітинка з плаваючою кнопкою .stage-tools */
   position: relative;
   max-height: 100%;
   max-width: 100%;
@@ -620,33 +621,70 @@ html.m-on .cy-cur {
   background: linear-gradient(270deg, color-mix(in srgb, var(--n) 10%, transparent), transparent);
 }
 
+/* «Збільшити / Вмістити» — плаваюча: у збільшеному режимі .stage прокручується,
+   і absolute-кнопка їхала разом зі сторінкою за край. Тепер вона — елемент сітки в тій самій
+   клітинці, що й сторінка, притиснутий у правий нижній кут і «липкий» (sticky) до низу видимої
+   області прокрутки: завжди в кутку, хоч би куди прогорнули. */
 .stage-tools {
-  position: absolute;
-  right: 14px;
-  bottom: 14px;
+  grid-area: 1 / 1;
+  align-self: end;
+  justify-self: end;
+  position: sticky;
+  bottom: 0;
+  margin: 0 -4px -4px 0;
   display: flex;
   gap: 6px;
   z-index: 3;
 }
 
+/* кнопка-«пігулка» з лупою; база = «Неон», решта тем перефарбовує її в themes.css (розділ «Кнопка Збільшити») */
 .stage-tools button {
-  border: 1px solid var(--desk-edge);
-  background: rgb(7 6 15 / .75);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  border: 1px solid color-mix(in srgb, var(--pen) 55%, transparent);
+  background: rgb(7 6 15 / .78);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
   color: var(--pen);
-  border-radius: 10px;
-  padding: 7px 12px;
+  border-radius: 999px;
+  padding: 8px 14px 8px 10px;
   cursor: pointer;
   font: 700 12px/1 var(--f-mono);
   letter-spacing: .04em;
   text-transform: uppercase;
-  box-shadow: var(--shadow);
+  box-shadow: 0 0 16px color-mix(in srgb, var(--pen) 28%, transparent), 0 8px 22px rgb(0 0 0 / .5);
 }
 
 .stage-tools button:hover {
   border-color: var(--pen);
   text-shadow: 0 0 8px var(--pen);
+}
+
+.stage-tools button:focus-visible {
+  outline: 2px solid var(--pen);
+  outline-offset: 3px;
+}
+
+.zoom-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.zoom-plus {
+  transition: opacity .2s ease, scale .2s ease;
+  transform-origin: 10.5px 10.5px;
+}
+
+/* «Вмістити» — плюс у лупі стає мінусом */
+.stage-tools button.on .zoom-plus {
+  opacity: 0;
+  scale: 1 0;
 }
 
 /* Зошит: темне скло в неонову клітинку, поля — маджента, тези «неоновою ручкою» */
