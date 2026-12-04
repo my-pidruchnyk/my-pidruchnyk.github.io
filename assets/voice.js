@@ -9,13 +9,13 @@
 (() => {
   'use strict';
 
-  const V = '17.6';
+  const V = '17.7';
   const BASE = `assets/voice/uk_tts.onnx`;
   const WASM = `assets/vendor/ort/ort-wasm-simd.wasm`;
   const CACHE = 'p8-voice-v2';
   // старий голос (77 МБ з HuggingFace) більше не потрібен — звільняємо місце в браузері
   window.caches?.delete('p8-voice-v1').catch(() => {});
-  const SPEAKER = 2;          // 0 — Лада, 1 — Микита, 2 — Тетяна
+  const SPEAKER = 1;          // 0 — Лада, 1 — Микита (обрав власник сайту), 2 — Тетяна
   const SLOW = 1.05;          // трохи повільніше за «рідну» швидкість моделі — для конспекту якраз
 
   const supported = !!(window.Worker && window.WebAssembly && window.caches && (window.AudioContext || window.webkitAudioContext));
