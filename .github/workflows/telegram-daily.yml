@@ -14,7 +14,7 @@ on:
         default: true
 
 permissions:
-  contents: read
+  contents: write   # зберегти журнал bot/state.json (який день гайду вже вийшов)
 
 concurrency:
   group: telegram-daily
@@ -33,6 +33,10 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python3 bot/post.py ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
+
+      - name: Зберегти журнал гайду
+        if: always()
+        run: bash bot/save-state.sh
 
       # Звіт аналітики сайту (GoatCounter) — ЛИШЕ власнику в приватні повідомлення.
       # Немає GOATCOUNTER_TOKEN / TELEGRAM_OWNER_ID / goatcounter_code — крок тихо пропускається.

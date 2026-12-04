@@ -1,0 +1,35 @@
+# Кнопка «📤 Наступний гайд» для власника бота (bot/commands.py).
+# Кожні ~5 хв бот перевіряє, чи власник натиснув кнопку в особистому чаті, і якщо так — публікує наступний день гайду.
+# Потрібні секрети TELEGRAM_BOT_TOKEN і TELEGRAM_OWNER_ID (Settings → Secrets and variables → Actions).
+name: Telegram — кнопки власника
+
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write   # зберегти журнал bot/state.json (який день гайду вже вийшов)
+
+concurrency:
+  group: telegram-daily   # не разом зі щоденним постом
+  cancel-in-progress: false
+
+jobs:
+  commands:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 50
+
+      - name: Кнопки власника
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_OWNER_ID: ${{ secrets.TELEGRAM_OWNER_ID }}
+        run: python3 bot/commands.py
+
+      - name: Зберегти журнал гайду
+        if: always()
+        run: bash bot/save-state.sh

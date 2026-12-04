@@ -12,6 +12,7 @@
   python bot/post.py                 # звичайний щоденний запуск (GitHub Actions)
   python bot/post.py --dry-run       # лише показати, що буде опубліковано
   python bot/post.py --day 3         # примусово пост гайду № 3
+  python bot/post.py --next          # наступний день гайду зараз (кнопка «📤 Наступний гайд»)
   python bot/post.py --updates       # примусово пост про оновлення
   python bot/post.py --quiz          # примусово «Питання дня»
   python bot/post.py --since 7d      # вікно комітів (для перевірки): 7d, 48h …
@@ -37,6 +38,18 @@ BOT_DIR = Path(__file__).resolve().parent
 REPO = BOT_DIR.parent
 CONFIG = json.loads((BOT_DIR / "config.json").read_text(encoding="utf-8"))
 GUIDE = sorted((BOT_DIR / "guide").glob("*.html"))
+STATE_FILE = BOT_DIR / "state.json"   # який день гайду вже вийшов (пише бот; комітить workflow)
+
+
+def load_state() -> dict:
+    try:
+        return json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+def save_state(st: dict) -> None:
+    STATE_FILE.write_text(json.dumps(st, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
 
 MONTHS = ["січня", "лютого", "березня", "квітня", "травня", "червня",
           "липня", "серпня", "вересня", "жовтня", "листопада", "грудня"]
@@ -343,6 +356,7 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--dry-run", action="store_true", help="лише показати пост, нічого не надсилати")
     ap.add_argument("--day", type=int, help="примусово пост гайду № N (1…)")
+    ap.add_argument("--next", action="store_true", help="наступний день гайду (після останнього опублікованого)")
     ap.add_argument("--updates", action="store_true", help="примусово пост про оновлення")
     ap.add_argument("--quiz", action="store_true", help="примусово «Питання дня» (вікторина)")
     ap.add_argument("--since", help="вікно комітів замість доби: 7d, 48h …")
@@ -357,6 +371,21 @@ def main() -> None:
 
     days_since_start = (end.date() - dt.date.fromisoformat(CONFIG["guide_start"])).days
     guide_day = days_since_start + 1
+    state = load_state()
+    last_day = int(state.get("guide_last_day", 0))
+    if last_day and not (a.day or a.next):
+        # гайд іде за журналом: наступний день після опублікованого, але не більше одного на добу
+        if last_day < len(GUIDE):
+            if state.get("guide_last_date") == now.date().isoformat():
+                print(f"[{now:%Y-%m-%d %H:%M} UTC] Сьогодні гайд (день {last_day}) уже вийшов — пропускаю.")
+                return
+            guide_day = last_day + 1
+        else:
+            guide_day = max(guide_day, len(GUIDE) + 1)
+    if a.next:
+        if last_day >= len(GUIDE):
+            raise SystemExit(f"Гайд уже завершено: опубліковано всі {len(GUIDE)} днів.")
+        guide_day = last_day + 1
     if a.day:
         guide_day = a.day
     if a.updates or a.quiz:
@@ -414,6 +443,8 @@ def main() -> None:
                 "reply_markup": {"inline_keyboard": [[{"text": "📖 Відкрити сторінку", "url": body["url"]}]]},
             })
         print(f"Опубліковано в {target}: {desc} (message_id {msg['message_id']}).")
+        if desc.startswith("гайд") and not a.chat_id and guide_day > last_day:
+            save_state({"guide_last_day": guide_day, "guide_last_date": now.date().isoformat()})
         if group and not a.chat_id:
             tg(token, "forwardMessage", {"chat_id": group, "from_chat_id": msg["chat"]["id"],
                                          "message_id": msg["message_id"]})
