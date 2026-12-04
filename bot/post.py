@@ -423,11 +423,24 @@ def main() -> None:
 if __name__ == "__main__":
     for _s in (sys.stdout, sys.stderr):
         _s.reconfigure(encoding="utf-8")
+    # на GitHub журнал видно лише після входу, а «анотації» — усім на сторінці запуску:
+    # пишемо туди причину збою (без токена), щоб її було видно одразу
+    def _annotate(reason: object) -> None:
+        if os.environ.get("GITHUB_ACTIONS") != "true":
+            return
+        text = str(reason)
+        tok = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
+        if tok:
+            text = text.replace(tok, "***")
+        text = text.replace("%", "%25").replace(chr(13), " ").replace(chr(10), " ")
+        print(f"::error title=Школярик не опублікував пост::{text}", flush=True)
+
     try:
         main()
     except SystemExit as err:
-        # на GitHub журнал видно лише після входу, а «анотації» — усім на сторінці запуску:
-        # пишемо туди причину збою (без токена), щоб її було видно одразу
-        if err.code not in (None, 0) and os.environ.get("GITHUB_ACTIONS") == "true":
-            print(f"::error title=Школярик не опублікував пост::{err.code}")
+        if err.code not in (None, 0):
+            _annotate(err.code)
+        raise
+    except Exception as err:  # мережа, кривий токен у секреті тощо
+        _annotate(f"{type(err).__name__}: {err}")
         raise
