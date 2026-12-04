@@ -100,7 +100,7 @@
     const V = window.Voice;
     if (!V.ready) {
       const first = !(await V.isCached());
-      if (first) hint(root, 'Завантажую український голос (~77 МБ, лише перший раз) — далі він вмикатиметься одразу.');
+      if (first) hint(root, 'Завантажую український голос (~50 МБ, лише перший раз) — далі він вмикатиметься за секунду-дві.');
       setBtn(true, 'Голос…');
       await V.load(p => { if (my === session) setBtn(true, `Голос ${Math.round(p * 100)}%`); });
       if (my !== session) return;

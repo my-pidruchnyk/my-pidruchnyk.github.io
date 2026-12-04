@@ -1,14 +1,20 @@
 /* 🔊 Нейроголос для «Слухати»: українська модель Piper «ukrainian_tts» прямо в браузері, без серверів і ключів.
-   - модель (~77 МБ) качається з HuggingFace ОДИН раз і зберігається в браузері (Cache Storage);
-   - рушій onnxruntime-web (WebAssembly) працює у фоновому потоці (assets/voice-worker.js);
+   - усе лежить на нашому сайті, жодних сторонніх сервісів: модель assets/voice/uk_tts.onnx (39 МБ, ваги у 16 біт —
+     див. tools/voice_fp16.py) і рушій onnxruntime-web assets/vendor/ort/ (WebAssembly, 10,6 МБ);
+   - качається ОДИН раз і зберігається в браузері (Cache Storage), далі вмикається за 1–2 с;
+   - рушій працює у фоновому потоці (assets/voice-worker.js), сторінка не «підвисає»;
    - текст готуємо так, як модель вчили: малі літери, числа словами, наголоси (знак ́ після наголошеної голосної)
      зі словника assets/stress.json (якщо він є), розклад Unicode NFD (й = и + ̆, ї = і + ̈).
    API: window.Voice = { supported, ready, load(onProgress), speak(text) → Promise<{pcm, rate}>, prepare(text) } */
 (() => {
   'use strict';
 
-  const BASE = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/uk/uk_UA/ukrainian_tts/medium/uk_UA-ukrainian_tts-medium.onnx';
-  const CACHE = 'p8-voice-v1';
+  const V = '17.6';
+  const BASE = `assets/voice/uk_tts.onnx`;
+  const WASM = `assets/vendor/ort/ort-wasm-simd.wasm`;
+  const CACHE = 'p8-voice-v2';
+  // старий голос (77 МБ з HuggingFace) більше не потрібен — звільняємо місце в браузері
+  window.caches?.delete('p8-voice-v1').catch(() => {});
   const SPEAKER = 2;          // 0 — Лада, 1 — Микита, 2 — Тетяна
   const SLOW = 1.05;          // трохи повільніше за «рідну» швидкість моделі — для конспекту якраз
 
@@ -22,11 +28,11 @@
   const waiting = new Map();
 
   // ---------------------------------------------------------------- завантаження
-  async function cached(url, onProgress) {
+  async function cached(url, onProgress, keep = true) {
     const cache = await caches.open(CACHE);
     const hit = await cache.match(url);
-    if (hit) return hit.arrayBuffer();
-    const res = await fetch(url);
+    if (hit) { onProgress?.(1); return hit.arrayBuffer(); }
+    const res = await fetch(`${url}?v=${V}`);
     if (!res.ok) throw new Error(`Не вдалося завантажити голос (${res.status})`);
     const total = +res.headers.get('content-length') || 0;
     const reader = res.body.getReader();
@@ -40,21 +46,26 @@
       if (total) onProgress?.(got / total);
     }
     const blob = new Blob(parts);
-    try { await cache.put(url, new Response(blob)); } catch { /* немає місця — просто не збережемо */ }
+    if (keep) try { await cache.put(url, new Response(blob)); } catch { /* немає місця — просто не збережемо */ }
     return blob.arrayBuffer();
   }
 
   function load(onProgress) {
     if (loading) return loading;
     loading = (async () => {
+      // спільний прогрес: модель (~39 МБ) + рушій (~10,6 МБ)
+      const part = { model: 0, wasm: 0 };
+      const tick = () => onProgress?.(part.model * 0.785 + part.wasm * 0.215);
       const [cfg, model, dict] = await Promise.all([
         cached(`${BASE}.json`).then(b => JSON.parse(new TextDecoder().decode(b))),
-        cached(BASE, onProgress),
-        fetch('assets/stress.json?v=17.5').then(r => (r.ok ? r.json() : null)).catch(() => null),
+        cached(BASE, p => { part.model = p; tick(); }),
+        fetch(`assets/stress.json?v=${V}`).then(r => (r.ok ? r.json() : null)).catch(() => null),
+        // рушій кладемо в той самий кеш — фоновий потік візьме його звідти
+        cached(WASM, p => { part.wasm = p; tick(); }),
       ]);
       config = cfg;
       stress = dict;
-      worker = new Worker('assets/voice-worker.js?v=17.5');
+      worker = new Worker(`assets/voice-worker.js?v=${V}`);
       worker.onmessage = ({ data: m }) => {
         const w = waiting.get(m.id ?? 'init');
         if (!w) return;
@@ -64,7 +75,7 @@
       };
       await new Promise((resolve, reject) => {
         waiting.set('init', { resolve, reject });
-        worker.postMessage({ type: 'init', model, config: {
+        worker.postMessage({ type: 'init', model, wasm: new URL(WASM, location.href).href, cache: CACHE, config: {
           inference: cfg.inference, audio: cfg.audio, num_speakers: cfg.num_speakers } }, [model]);
       });
     })();
@@ -119,7 +130,7 @@
     [w('напр\\.'), 'наприклад'], [w('див\\.'), 'дивись'], [w('т\\.\\s?д\\.'), 'тощо'], [w('т\\.\\s?п\\.'), 'тощо'],
     [w('рр\\.'), 'роки'], [w('км'), 'кілометрів'], [w('кг'), 'кілограмів'], [w('см'), 'сантиметрів'],
     [w('мм'), 'міліметрів'], [/%/g, ' відсотків'], [/°\s?C/g, ' градусів Цельсія'], [/°/g, ' градусів'],
-    [/\+/g, ' плюс '], [/=/g, ' дорівнює '], [/×/g, ' помножити на '], [/№/g, 'номер '],
+    [/\+/g, ' плюс '], [/=/g, ' дорівнює '], [/×/g, ' помножити на '], [/№/g, 'номер '], [/§§?/g, 'параграф '],
   ];
   const VOWELS = 'аеєиіїоуюя';
   const WORD = /[а-щьюяєіїґ']+/g;
@@ -172,7 +183,7 @@
     const out = [];
     for (const s of text.match(/[^.!?;…]+[.!?;…]*/g) || [text]) {
       const last = out.length - 1;
-      if (last >= 0 && (out[last] + s).length < 160) out[last] += s;
+      if (last >= 1 && (out[last] + s).length < 160) out[last] += s;   // перше речення — окремо, щоб звук почався швидше
       else out.push(s);
     }
     return out.map(s => s.trim()).filter(s => /[а-яієїґ]/i.test(s));
@@ -196,6 +207,21 @@
 
   async function isCached() {
     try { return !!(await (await caches.open(CACHE)).match(BASE)); } catch { return false; }
+  }
+
+  // «розігрів»: якщо голос уже є в кеші (учень колись слухав), запускаємо рушій у фоні, щойно на сторінці з'явилась
+  // кнопка «Слухати» — тоді після натискання звук іде майже одразу. Хто голосом не користувався — нічого не вантажимо.
+  if (supported) {
+    let warmed = false;
+    const warm = async () => {
+      if (warmed || !document.getElementById('btn-tts')) return;
+      warmed = true;
+      obs.disconnect();
+      if (await isCached()) (window.requestIdleCallback || setTimeout)(() => load().catch(() => {}), { timeout: 3000 });
+    };
+    const obs = new MutationObserver(warm);
+    const start = () => { obs.observe(document.body, { childList: true, subtree: true }); warm(); };
+    if (document.body) start(); else document.addEventListener('DOMContentLoaded', start);
   }
 
   window.Voice = { supported, load, speak, prepare: t => prepare(t), chunks, isCached, numWords,

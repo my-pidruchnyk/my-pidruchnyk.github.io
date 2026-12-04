@@ -2,11 +2,12 @@
    Модель: Piper «ukrainian_tts» (medium; дикторів троє — Лада, Микита, Тетяна; набір даних CC0, Piper — MIT),
    рушій: onnxruntime-web (WebAssembly). Модель завантажує voice.js і передає сюди її байти й налаштування.
    Повідомлення:
-     → {type:'init', model:ArrayBuffer, config}   ← {type:'ready'} | {type:'error', message}
+     → {type:'init', model:ArrayBuffer, wasm:URL, cache, config}   ← {type:'ready'} | {type:'error', message}
      → {type:'speak', id, ids:number[], sid}        ← {type:'audio', id, pcm:Float32Array, rate} | {type:'error', id, message} */
 'use strict';
 
-const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.18.0/dist/';
+// рушій лежить на нашому сайті (assets/vendor/ort/ — onnxruntime-web 1.18.0, ліцензія MIT)
+const ORT = new URL('vendor/ort/', self.location.href).href;
 let ort = null;
 let session = null;
 let config = null;
@@ -14,8 +15,14 @@ let config = null;
 self.onmessage = async ({ data: m }) => {
   try {
     if (m.type === 'init') {
-      ort = await import(`${ORT}esm/ort.wasm.min.js`);
-      ort.env.wasm.wasmPaths = ORT;
+      ort = await import(`${ORT}ort.wasm.min.js?v=1.18.0`);
+      // файл WebAssembly voice.js уже поклав у кеш браузера — віддаємо його рушію звідти, без повторного завантаження
+      let wasmUrl = m.wasm;
+      try {
+        const hit = await (await caches.open(m.cache)).match(m.wasm);
+        if (hit) wasmUrl = URL.createObjectURL(await hit.blob());
+      } catch { /* кешу немає — рушій сам завантажить файл */ }
+      ort.env.wasm.wasmPaths = { 'ort-wasm-simd.wasm': wasmUrl };
       ort.env.wasm.numThreads = 1;   // GitHub Pages не дає «cross-origin isolation», без неї потоків немає
       config = m.config;
       session = await ort.InferenceSession.create(new Uint8Array(m.model), { executionProviders: ['wasm'] });
