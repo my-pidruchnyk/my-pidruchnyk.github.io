@@ -211,6 +211,16 @@
     document.addEventListener('click', e => {
       const b = openMenu();
       if (!b || e.target.closest('.theme-menu, .gear-btn')) return;
+      // клік під час «розливання» теми, що влучив у саму анімацію (сторінку-знімок), — не «поза меню»
+      // браузер віддає такий клік сторінці-знімку, тож самі шукаємо, на яку тему чи кнопку він припав
+      if (root.classList.contains('theme-vt') && e.target === root) {
+        const hit = [...document.querySelectorAll('.theme-menu .tm-item, .theme-menu .tm-seg-btn, .gear-btn')].find(el => {
+          const r = el.getBoundingClientRect();
+          return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
+        });
+        if (hit) hit.click();
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       toggle(b, false);
@@ -222,7 +232,9 @@
       const seg = e.target.closest('.tm-seg-btn');
       if (seg) { window.P8Motion?.set(seg.dataset.motion); spin(1); return; }  // меню лишається відкритим
       const item = e.target.closest('.tm-item');
-      if (item) { choose(item.dataset.themeId); const b = openMenu(); if (b) setTimeout(() => toggle(b, false), 260); b?.focus(); }
+      // меню лишається відкритим: теми можна клацати одну за одною й порівнювати
+      // (раніше воно саме закривалось через 0,26 с, і повторний клік по шестерні чи темі в цей момент «губився»)
+      if (item) { choose(item.dataset.themeId); item.focus({ preventScroll: true }); }
     });
 
     document.addEventListener('keydown', e => {

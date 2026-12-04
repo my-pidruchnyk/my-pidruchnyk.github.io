@@ -138,6 +138,12 @@ html.theme-vt::view-transition-new(root) {
   mix-blend-mode: normal;
 }
 
+/* поки нова тема «розливається», кліки проходять крізь анімацію до справжніх кнопок
+   (інакше вони потрапляли «в порожнечу» і закривали меню тем) */
+html.theme-vt::view-transition {
+  pointer-events: none;
+}
+
 html.theme-vt::view-transition-new(root) {
   animation: theme-reveal .75s cubic-bezier(.65, 0, .35, 1);
 }
@@ -235,7 +241,22 @@ html.theme-vt::view-transition-new(root) {
   max-height: max(160px, min(calc(100vh - 250px), 640px));
   max-height: max(160px, min(calc(100dvh - 250px), 640px));
   overflow-y: auto;
+  /* пункти «посуваються» при наведенні й появі — це не має вмикати горизонтальну смугу прокрутки
+     (вона з'являлась під мишею, зсувала список, і клік «зіскакував» з пункту) */
+  overflow-x: hidden;
   overscroll-behavior: contain;
+  /* місце під вертикальну смугу зарезервоване: список не «стрибає», коли вона з'являється */
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--cy-c) 45%, transparent) transparent;
+  padding-right: 2px;
+}
+
+.tm-list::-webkit-scrollbar { width: 6px; }
+.tm-list::-webkit-scrollbar-track { background: transparent; }
+.tm-list::-webkit-scrollbar-thumb {
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--cy-c) 45%, transparent);
 }
 
 .tm-item {
@@ -250,7 +271,12 @@ html.theme-vt::view-transition-new(root) {
   color: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background .15s, border-color .15s, translate .3s cubic-bezier(.34, 1.56, .64, 1);
+  transition: background .15s, border-color .15s;
+}
+
+.tm-sw,
+.tm-txt {
+  transition: translate .3s cubic-bezier(.34, 1.56, .64, 1);
 }
 
 /* кружечки палітри розсуваються віялом при наведенні */
@@ -276,9 +302,14 @@ html.theme-vt::view-transition-new(root) {
   from { opacity: 0; translate: 14px 0; }
 }
 
+/* зсувається вміст пункту, а не сам пункт: рамка лишається на місці й не вилазить за край списку */
+.tm-item:hover :is(.tm-sw, .tm-txt),
+.tm-item:focus-visible :is(.tm-sw, .tm-txt) {
+  translate: 4px 0;
+}
+
 .tm-item:hover,
 .tm-item:focus-visible {
-  translate: 4px 0;
   background: color-mix(in srgb, var(--cy-c) 12%, transparent);
   border-color: color-mix(in srgb, var(--cy-c) 35%, transparent);
   outline: none;
@@ -419,6 +450,12 @@ html.theme-vt::view-transition-new(root) {
   outline-offset: 1px;
 }
 
+/* ноутбук / ПК: ширше вікно, теми у дві колонки — усі 11 видно одразу, без смуг прокрутки */
+@media (min-width: 700px) {
+  .theme-menu { width: min(600px, calc(100vw - 32px)); }
+  .tm-list { grid-template-columns: repeat(2, minmax(0, 1fr)); scrollbar-gutter: auto; padding-right: 0; }
+}
+
 @media (max-width: 600px) {
   .theme-menu { right: -10px; }
   .tm-list { max-height: max(160px, calc(100dvh - 270px)); }
@@ -437,8 +474,8 @@ html.m-off .gear-rotor,
 html.m-off .gear-btn::before,
 html.m-off .gear-btn.burst::after,
 html.m-off .gear-num.pop { animation: none; }
-html.m-off .tm-item:hover,
-html.m-off .tm-item:focus-visible { translate: none; }
+html.m-off .tm-item:hover :is(.tm-sw, .tm-txt),
+html.m-off .tm-item:focus-visible :is(.tm-sw, .tm-txt) { translate: none; }
 
 
 /* =====================================================================
