@@ -1079,7 +1079,7 @@
         </header>
         <div class="split">
           <section class="stage" id="stage" aria-label="Сторінка підручника">
-            <div class="stage-scroll" id="stagescroll"><div class="sheet" id="sheet"><img id="img" alt=""></div></div>
+            <div class="stage-scroll" id="stagescroll"><div class="sheet" id="sheet"><img id="img" alt="">${window.PageTr?.markup(b) || ''}</div></div>
             <button class="hit l" id="hitl" aria-label="Попередня сторінка"></button>
             <button class="hit r" id="hitr" aria-label="Наступна сторінка"></button>
             <div class="stage-tools">
@@ -1087,7 +1087,7 @@
               <button class="zoom-nav" id="znext" type="button" aria-label="Наступна сторінка">›</button>
               <button id="zoom" type="button" aria-pressed="false" title="Збільшити сторінку">
               <svg class="zoom-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.4 15.4 21 21M7.5 10.5h6"/><path class="zoom-plus" d="M10.5 7.5v6"/></svg>
-              <span class="zoom-txt">Збільшити</span></button></div>
+              <span class="zoom-txt">Збільшити</span></button>${window.PageTr?.button(b) || ''}</div>
           </section>
           <aside class="notebook" id="notes" aria-label="Конспект сторінки">
             <button class="nb-toggle" id="nbtoggle" aria-controls="nbbody"><i aria-hidden="true">‹</i><span>Конспект</span></button>
@@ -1134,6 +1134,7 @@
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx < 0 ? 1 : -1);
       x0 = null;
     }, { passive: true });
+    window.PageTr?.init(b);   // переклад сторінок (лише англійська, assets/translate.js)
     show(state.page, 0);
   }
 
@@ -1180,6 +1181,7 @@
     img.src = pageUrl(b.slug, n);
     const lb = label(b, n);
     img.alt = `${b.subject}, сторінка ${lb || n}`;
+    window.PageTr?.show(b, n);
     const pn = document.getElementById('pnum');
     pn.value = lb;
     pn.placeholder = lb ? '' : 'обкл.';
@@ -1229,6 +1231,7 @@
     }
     html += `<details class="raw" id="raw"><summary>Текст сторінки</summary><pre id="rawtext">…</pre></details>`;
     el.innerHTML = html;
+    window.PageTr?.notes(state.book, n, el);   // словничок сторінки (лише англійська)
     document.getElementById('notes').scrollTop = 0;
     applyNotebook();
     const triggerQuiz = () => {

@@ -1,0 +1,138 @@
+/* Переклад сторінок (assets/translate.js) — лише підручник англійської: .stage.tr-book, .sheet.tr.
+   Розміри рахуються від рамки .stage-scroll (container query): ширина сторінки --pw однакова
+   для оригіналу й перекладу, тож обидві однакові, а текст перекладу масштабується в одиницях її ширини. */
+
+.stage.tr-book .stage-scroll {
+  container: trstage / size;
+}
+
+.tr-page {
+  display: none;
+  position: relative;
+  container-type: inline-size;
+}
+
+.tr-page img {
+  width: 100%;
+  max-width: none;
+  max-height: none;
+}
+
+.tr-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 3px 8px 8px 3px;
+}
+
+/* плашка-переклад: закриває англійський рядок кольором фону цієї ж ділянки сторінки */
+.tr-b {
+  position: absolute;
+  box-sizing: content-box;
+  margin: -.25cqw -.35cqw;
+  padding: .25cqw .35cqw;
+  font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 500;
+  letter-spacing: -.01em;
+  overflow-wrap: break-word;
+  user-select: text;
+}
+
+.tr-b.bold {
+  font-weight: 700;
+}
+
+.tr-badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font: 700 10px/1 var(--f-mono);
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--pen);
+  background: rgb(7 6 15 / .78);
+  background: var(--t-bar, rgb(7 6 15 / .78));
+  border: 1px solid color-mix(in srgb, var(--pen) 55%, transparent);
+  pointer-events: none;
+  opacity: .92;
+}
+
+.tr-page.empty .tr-badge::after {
+  content: " — немає тексту";
+}
+
+/* кнопка «Переклад» — та сама пігулка, що й «Збільшити» (тема перефарбовує .stage-tools button) */
+.tr-ico {
+  font: 800 12px/1 var(--f-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+/* ---------- ПК / ноутбук: дві сторінки поруч ---------- */
+@media (min-width: 901px) {
+  .sheet.tr.tr-show {
+    --pw: min(calc((100cqw - 36px - 18px) / 2), calc((100cqh - 36px) * var(--ar, .7717)));
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    max-width: none;
+    max-height: none;
+  }
+
+  .sheet.tr.tr-show > #img {
+    width: var(--pw);
+    max-width: none;
+    max-height: none;
+  }
+
+  .sheet.tr.tr-show .tr-page {
+    display: block;
+    width: var(--pw);
+  }
+
+  /* перегортання — лише над оригіналом (ліва сторінка) */
+  .sheet.tr.tr-show .flip {
+    right: auto;
+    width: var(--pw);
+  }
+
+  /* «Збільшити»: обидві сторінки на всю ширину рамки, гортаємо вниз */
+  .stage.zoom .sheet.tr.tr-show {
+    --pw: min(900px, calc((100cqw - 36px - 18px - 14px) / 2));
+  }
+}
+
+/* ---------- Телефон: одна сторінка, кнопка перемикає Оригінал ⇄ Переклад ---------- */
+@media (max-width: 900px) {
+  .stage.tr-book .stage-scroll {
+    container: trstage / inline-size;
+  }
+
+  .sheet.tr.tr-show > #img {
+    display: none;
+  }
+
+  .sheet.tr.tr-show .tr-page {
+    display: block;
+    width: min(calc(100cqw - 24px), calc(78dvh * var(--ar, .7717)));
+  }
+
+  .stage.zoom .sheet.tr.tr-show .tr-page {
+    width: 200vw;
+  }
+
+  .sheet.tr.tr-show .flip {
+    display: none;
+  }
+}
+
+/* текст може вийти праворуч за плашку (лише на чистий фон, межу рахує translate.js) — і несе свій фон із собою */
+.tr-b > span {
+  display: inline-block;
+  vertical-align: top;
+  min-width: 100%;
+  background: inherit;
+  padding-right: .35cqw;
+}
