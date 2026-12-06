@@ -4,6 +4,8 @@
 Логіка — без стану, усе виводиться з дати запуску:
   * перші N днів від guide_start (bot/config.json) — гайд: bot/guide/01.html, 02.html, …
     (якщо за добу були оновлення сайту — коротко згадуються внизу поста гайду);
+  * «✨ Нове на сайті» — пости-пояснення про нові функції, яких немає в гайді (bot/features/*.html):
+    кожен виходить один раз, не більше одного на день, разом зі звичайним постом дня; що вже вийшло — у state.json;
   * далі — щодня «Питання дня» (вікторина Telegram з термінів підручників) і, якщо за добу були коміти,
     пост «Оновлення сайту» з їх аналізом.
 Доба = 24 год до останнього «часу посту» (post_hour_utc), тож запуск із запізненням нічого не губить.
@@ -15,6 +17,7 @@
   python bot/post.py --next          # наступний день гайду зараз (кнопка «📤 Наступний гайд»)
   python bot/post.py --updates       # примусово пост про оновлення
   python bot/post.py --quiz          # примусово «Питання дня»
+  python bot/post.py --feature       # наступний пост «Нове на сайті» зараз (лише він)
   python bot/post.py --since 7d      # вікно комітів (для перевірки): 7d, 48h …
   python bot/post.py --chat-id …     # надіслати в інший чат (тест)
 Токен: змінна середовища TELEGRAM_BOT_TOKEN або --token-file <файл>.
@@ -38,6 +41,7 @@ BOT_DIR = Path(__file__).resolve().parent
 REPO = BOT_DIR.parent
 CONFIG = json.loads((BOT_DIR / "config.json").read_text(encoding="utf-8"))
 GUIDE = sorted((BOT_DIR / "guide").glob("*.html"))
+FEATURES = sorted((BOT_DIR / "features").glob("*.html"))   # «Нове на сайті»: 001-…, 002-… — у порядку виходу
 STATE_FILE = BOT_DIR / "state.json"   # який день гайду вже вийшов (пише бот; комітить workflow)
 
 
@@ -49,6 +53,7 @@ def load_state() -> dict:
 
 
 def save_state(st: dict) -> None:
+    st = {**load_state(), **st}   # дописуємо, не стираючи інших записів (гайд і «Нове на сайті» — окремо)
     STATE_FILE.write_text(json.dumps(st, ensure_ascii=False, indent=2) + chr(10), encoding="utf-8")
 
 MONTHS = ["січня", "лютого", "березня", "квітня", "травня", "червня",
@@ -359,6 +364,7 @@ def main() -> None:
     ap.add_argument("--next", action="store_true", help="наступний день гайду (після останнього опублікованого)")
     ap.add_argument("--updates", action="store_true", help="примусово пост про оновлення")
     ap.add_argument("--quiz", action="store_true", help="примусово «Питання дня» (вікторина)")
+    ap.add_argument("--feature", action="store_true", help="лише наступний пост «Нове на сайті»")
     ap.add_argument("--since", help="вікно комітів замість доби: 7d, 48h …")
     ap.add_argument("--chat-id", help="куди надіслати замість каналу з config.json (тест)")
     ap.add_argument("--token-file", help="файл із токеном замість TELEGRAM_BOT_TOKEN")
@@ -373,7 +379,7 @@ def main() -> None:
     guide_day = days_since_start + 1
     state = load_state()
     last_day = int(state.get("guide_last_day", 0))
-    if last_day and not (a.day or a.next):
+    if last_day and not (a.day or a.next or a.feature):
         # гайд іде за журналом: наступний день після опублікованого, але не більше одного на добу
         if last_day < len(GUIDE):
             if state.get("guide_last_date") == now.date().isoformat():
@@ -388,15 +394,23 @@ def main() -> None:
         guide_day = last_day + 1
     if a.day:
         guide_day = a.day
-    if a.updates or a.quiz:
+    if a.updates or a.quiz or a.feature:
         guide_day = 0
 
-    if guide_day < 1 and not (a.updates or a.quiz):
+    # «Нове на сайті»: перший ще не опублікований пост із bot/features/
+    done = set(state.get("features_done", []))
+    feature = next((f for f in FEATURES if f.stem not in done), None)
+    if a.feature and not feature:
+        raise SystemExit("Нових постів «Нове на сайті» немає: усі з bot/features/ уже опубліковано.")
+
+    if guide_day < 1 and not (a.updates or a.quiz or a.feature):
         print(f"[{now:%Y-%m-%d %H:%M} UTC] Гайд ще не почався — перший пост {CONFIG['guide_start']}.")
         return
 
     posts: list[tuple[str, object, str]] = []   # (вид, текст або вікторина, опис)
-    if 1 <= guide_day <= len(GUIDE):
+    if a.feature:
+        pass   # лише «Нове на сайті» (нижче)
+    elif 1 <= guide_day <= len(GUIDE):
         text = GUIDE[guide_day - 1].read_text(encoding="utf-8").strip()
         if commits:
             text += updates_footer(commits)
@@ -408,6 +422,12 @@ def main() -> None:
         if (CONFIG.get("quiz_daily", True) and not a.updates) or a.quiz:
             q = pick_quiz(max(days_since_start - len(GUIDE), 0))
             posts.append(("quiz", q, f"питання дня: {q['subject']}, с. {q['label']}"))
+
+    # один пост «Нове на сайті» на день — разом із постом дня (у дні гайду, оновлень чи вікторини),
+    # але не тоді, коли примусово просять щось інше (--day, --next, --updates, --quiz)
+    if feature and (a.feature or (CONFIG.get("features_daily", True)
+                                  and not (a.day or a.next or a.updates or a.quiz))):
+        posts.append(("text", feature.read_text(encoding="utf-8").strip(), f"нове на сайті: {feature.stem}"))
 
     if not posts:
         print(f"[{now:%Y-%m-%d %H:%M} UTC] Сьогодні публікувати нічого.")
@@ -445,6 +465,8 @@ def main() -> None:
         print(f"Опубліковано в {target}: {desc} (message_id {msg['message_id']}).")
         if desc.startswith("гайд") and not a.chat_id and guide_day > last_day:
             save_state({"guide_last_day": guide_day, "guide_last_date": now.date().isoformat()})
+        if desc.startswith("нове на сайті") and not a.chat_id:
+            save_state({"features_done": sorted(done | {feature.stem})})
         if group and not a.chat_id:
             tg(token, "forwardMessage", {"chat_id": group, "from_chat_id": msg["chat"]["id"],
                                          "message_id": msg["message_id"]})
