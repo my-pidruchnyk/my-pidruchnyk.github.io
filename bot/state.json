@@ -1,4 +1,7 @@
 {
-  "guide_last_day": 5,
-  "guide_last_date": "2026-12-05"
+  "guide_last_day": 6,
+  "guide_last_date": "2026-12-06",
+  "features_done": [
+    "001-english-translation"
+  ]
 }
