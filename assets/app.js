@@ -1192,6 +1192,7 @@
     store.set('recent', b.slug);
     go(b.slug, n);
     renderNotes();
+    window.Find?.onPage(b, n);   // перейшли з пошуку — підсвітити знайдене на сторінці (assets/find.js)
     for (const k of [n + 1, n + 2, n - 1]) if (k >= 1 && k <= b.pages) new Image().src = pageUrl(b.slug, k);
   }
 

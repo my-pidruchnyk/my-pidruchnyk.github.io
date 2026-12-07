@@ -1,12 +1,13 @@
 /* 🔍 Пошук — один «двигун» на два місця:
    • головна (під розділами) — по всіх підручниках: поле #srch-input, список #srch-results;
    • читалка (у шапці) — лише по відкритому підручнику: поле #rs-input, список #rs-results.
-   Дані вже є на сайті: books/<slug>/theses.json (тези) і text.json (текст сторінок). Тези вантажаться, щойно
-   торкнулися поля; текст сторінок — у фоні після першого запиту, результати з нього доповнюють список.
+   Шукаємо в тексті самої книжки — books/<slug>/text.json (текст кожної сторінки підручника), а не в конспекті.
+   Тексти вантажаться, щойно торкнулися поля; кожен підручник додає свої результати, щойно завантажився.
    Для читалки вантажиться лише її підручник (окремий індекс на кожен slug). Усе в браузері — без серверів.
    Українські закінчення: «фотосинтезу» знаходить «фотосинтез», «клітини» — «клітина» (обрізаємо закінчення запиту
-   і шукаємо початок слова). Кілька слів — сторінка має містити всі.
-   Перехід: посилання '#slug.n' (app.js слухає hashchange; у межах того ж підручника — просто гортає). */
+   і шукаємо початок слова). Кілька слів — сторінка має містити всі; де слова стоять поруч — вище в списку.
+   Перехід: посилання '#slug.n' (app.js слухає hashchange; у межах того ж підручника — просто гортає),
+   а запит передаємо в find.js — він підсвітить знайдене прямо на сторінці. */
 (() => {
   'use strict';
 
@@ -36,58 +37,31 @@
   const indexes = new Map();
   function getIndex(slug) {
     const key = slug || '*';
-    if (!indexes.has(key)) indexes.set(key, { slug: slug || null, books: null, docs: null, loadingTheses: null, loadingText: null, textReady: false });
+    if (!indexes.has(key)) indexes.set(key, { slug: slug || null, books: null, docs: null, loading: null, done: 0, textReady: false, onBook: new Set() });
     return indexes.get(key);
   }
 
-  function loadTheses(ix) {
-    if (ix.loadingTheses) return ix.loadingTheses;
-    ix.loadingTheses = (async () => {
+  // тексти сторінок; кожен підручник, щойно завантажився, одразу потрапляє в пошук (ix.onBook — перемалювати список)
+  function loadIndex(ix) {
+    if (ix.loading) return ix.loading;
+    ix.loading = (async () => {
       ix.books = (await getJSON('books.json')).subjects.filter(b => b.pages && (!ix.slug || b.slug === ix.slug));
-      const all = await Promise.all(ix.books.map(b => getJSON(`books/${b.slug}/theses.json`).then(t => [b, t.pages || {}]).catch(() => [b, {}])));
-      const docs = [];
-      for (const [b, pages] of all) {
-        for (const [k, t] of Object.entries(pages)) {
-          const n = parseInt(k, 10);
-          if (!n || !t) continue;
-          const terms = (t.terms || []).map(x => `${x.term} — ${x.def}`).join(' • ');
-          docs.push({
-            slug: b.slug, n, label: label(b, n), subject: b.subject, color: b.color,
-            title: t.title || '',
-            raw: [...(t.points || []), terms, t.example].filter(Boolean).join(' • '),   // заголовок показуємо окремо
-            tt: norm(t.title), th: norm([...(t.points || []), t.example].filter(Boolean).join(' ')), tm: norm(terms), tx: '',
-          });
-        }
-      }
-      docs.sort((a, b) => a.slug.localeCompare(b.slug) || a.n - b.n);
-      ix.docs = docs;
-    })();
-    return ix.loadingTheses;
-  }
-
-  function loadText(ix) {
-    if (ix.loadingText) return ix.loadingText;
-    ix.loadingText = (async () => {
-      await loadTheses(ix);
-      const byKey = new Map(ix.docs.map(d => [`${d.slug}.${d.n}`, d]));
+      ix.docs = [];
       await Promise.all(ix.books.map(async b => {
-        let t;
-        try { t = await getJSON(`books/${b.slug}/text.json`); } catch { return; }
+        let t = {};
+        try { t = await getJSON(`books/${b.slug}/text.json`); } catch {}
         for (const [k, txt] of Object.entries(t)) {
           const n = parseInt(k, 10);
-          if (!n || !txt) continue;
-          let d = byKey.get(`${b.slug}.${n}`);
-          if (!d) {   // сторінка без тез — шукаємо лише в тексті
-            d = { slug: b.slug, n, label: label(b, n), subject: b.subject, color: b.color, title: '', raw: '', tt: '', th: '', tm: '', tx: '' };
-            ix.docs.push(d); byKey.set(`${b.slug}.${n}`, d);
-          }
-          d.rawText = String(txt);
-          d.tx = norm(txt);
+          if (!n || !txt || !String(txt).trim()) continue;
+          ix.docs.push({ slug: b.slug, n, label: label(b, n), subject: b.subject, color: b.color, rawText: String(txt), tx: norm(txt) });
         }
+        ix.done++;
+        ix.onBook.forEach(f => f());
       }));
       ix.textReady = true;
     })();
-    return ix.loadingText;
+    ix.loading.catch(() => { ix.loading = null; });
+    return ix.loading;
   }
 
   // запит → основи слів: довгим словам обрізаємо закінчення (знайде інші відмінки)
@@ -100,52 +74,56 @@
     });
   }
 
-  // скільки разів основа трапляється на початку слова
-  function hits(hay, stem) {
-    if (!hay) return 0;
-    let c = 0, i = hay.indexOf(stem);
-    while (i !== -1 && c < 20) {
-      if (!i || !LETTER.test(hay[i - 1])) c++;
+  // де основа трапляється на початку слова (до 30 місць)
+  function positions(hay, stem) {
+    const out = [];
+    let i = hay.indexOf(stem);
+    while (i !== -1 && out.length < 30) {
+      if (!i || !LETTER.test(hay[i - 1])) out.push(i);
       i = hay.indexOf(stem, i + stem.length);
     }
-    return c;
+    return out;
   }
 
   function search(q, ix = getIndex(null)) {
     const ss = stems(q);
     if (!ss.length || !ix.docs) return [];
+    const phrase = ss.length > 1 ? norm(q).trim() : '';
     const res = [];
     for (const d of ix.docs) {
       let score = 0, ok = true;
+      const pos = [];
       for (const s of ss) {
-        const h = hits(d.tt, s) * 12 + hits(d.tm, s) * 6 + hits(d.th, s) * 4 + Math.min(hits(d.tx, s), 8);
-        if (!h) { ok = false; break; }
-        score += h;
+        const p = positions(d.tx, s);
+        if (!p.length) { ok = false; break; }
+        score += Math.min(p.length, 10);
+        pos.push(p);
       }
-      if (ok) res.push({ d, score });
+      if (!ok) continue;
+      if (phrase && d.tx.includes(phrase)) score += 25;          // уся фраза дослівно
+      else if (pos.length > 1) {                                 // усі слова поруч (у межах ~60 символів)
+        const near = pos[0].some(a => pos.slice(1).every(ps => ps.some(b => Math.abs(b - a) < 60)));
+        if (near) score += 12;
+      }
+      res.push({ d, score });
     }
     res.sort((a, b) => b.score - a.score || a.d.slug.localeCompare(b.d.slug) || a.d.n - b.d.n);
     return res;
   }
 
-  // фрагмент навколо першого збігу (з тез, якщо є, інакше з тексту сторінки), збіги — <mark>
+  // фрагмент тексту сторінки навколо першого збігу, збіги — <mark>
   function snippet(d, ss) {
-    for (const raw of [d.raw, d.rawText || '']) {
-      if (!raw) continue;
-      const flat = raw.replace(/-\s*\n\s*/g, '').replace(/\s+/g, ' ');
-      const low = norm(flat);
-      let at = -1;
-      for (const s of ss) {
-        let i = low.indexOf(s);
-        while (i > 0 && LETTER.test(low[i - 1])) i = low.indexOf(s, i + 1);
-        if (i !== -1 && (at === -1 || i < at)) at = i;
-      }
-      if (at === -1) continue;
-      const from = Math.max(0, at - 50), to = Math.min(flat.length, at + 110);
-      const piece = (from ? '…' : '') + flat.slice(from, to) + (to < flat.length ? '…' : '');
-      return markAll(esc(piece), ss);
+    const flat = d.rawText.replace(/-\s*\n\s*/g, '').replace(/\s+/g, ' ');
+    const low = norm(flat);
+    let at = -1;
+    for (const s of ss) {
+      const p = positions(low, s)[0];
+      if (p != null && (at === -1 || p < at)) at = p;
     }
-    return '';
+    if (at === -1) at = 0;
+    const from = Math.max(0, at - 50), to = Math.min(flat.length, at + 130);
+    const piece = (from ? '…' : '') + flat.slice(from, to) + (to < flat.length ? '…' : '');
+    return markAll(esc(piece), ss);
   }
 
   // підсвітити збіги (початок слова + решта слова) у вже екранованому тексті
@@ -186,12 +164,12 @@
     const ix = ui.ix(), ss = stems(q);
     const show = on => { box.hidden = !on; document.querySelector(ui.wrap)?.classList.toggle('has-res', on); };
     if (!ss.length) { show(false); box.innerHTML = ''; return; }
-    if (!ix.docs) { show(true); box.innerHTML = `<p class="srch-note">${ui.book ? 'Завантажую підручник…' : 'Завантажую підручники…'}</p>`; return; }
+    if (!ix.docs || (ui.book && !ix.textReady)) { show(true); box.innerHTML = `<p class="srch-note">${ui.book ? 'Завантажую підручник…' : 'Завантажую підручники…'}</p>`; return; }
     const res = search(q, ix);
-    const more = ix.textReady ? '' : '<p class="srch-note srch-wait">Шукаю також у повному тексті сторінок…</p>';
+    const more = ix.textReady || ui.book ? '' : `<p class="srch-note srch-wait">Завантажую тексти підручників… ${ix.done} з ${ix.books?.length || '…'}</p>`;
     show(true);
     if (!res.length) {
-      box.innerHTML = `<p class="srch-note">${ix.textReady ? `Нічого не знайшлося за запитом «${esc(q.trim())}». Спробуй інше слово або коротшу форму.` : 'У тезах не знайшлося…'}</p>${more}`;
+      box.innerHTML = `<p class="srch-note">${ix.textReady ? `Нічого не знайшлося за запитом «${esc(q.trim())}». Спробуй інше слово або коротшу форму.` : 'Поки не знайшлося…'}</p>${more}`;
       return;
     }
     const top = res.slice(0, ui.book ? 60 : 40);
@@ -209,7 +187,6 @@
           <li role="option" id="${ui.pfx}-opt-${i}" aria-selected="false">
             <a class="srch-item${here ? ' is-here' : ''}" href="#${d.slug}.${d.n}"${ui.book ? '' : ` style="--sc:${esc(d.color || 'var(--cy-c)')}"`} tabindex="-1"${here ? ' aria-current="page"' : ''}>
               <span class="srch-meta">${ui.book ? `<b>${page}</b>${here ? '<span class="srch-here">ти тут</span>' : ''}` : `<b>${esc(d.subject)}</b><span>${page}</span>`}</span>
-              ${d.title ? `<span class="srch-title">${markAll(esc(d.title), ss)}</span>` : ''}
               <span class="srch-snip">${snippet(d, ss)}</span>
             </a>
           </li>`;
@@ -218,6 +195,13 @@
   }
 
   const timers = new WeakMap(), lastQ = new Map();
+  for (const ui of [UI.home, UI.book]) {
+    let t = 0;
+    ui.rerender = () => {
+      if (t) return;
+      t = setTimeout(() => { t = 0; const q = lastQ.get(ui); if (q && document.getElementById(ui.input)?.value === q) render(ui, q); }, 250);
+    };
+  }
   function onInput(ui, input) {
     const q = input.value;
     lastQ.set(ui, q);
@@ -227,9 +211,8 @@
       render(ui, q);
       if (!stems(q).length) return;
       const ix = ui.ix();
-      try { await loadTheses(ix); } catch { return; }
-      if (lastQ.get(ui) === q) render(ui, q);
-      loadText(ix).then(() => { if (lastQ.get(ui) === q) render(ui, q); }, () => {});
+      if (!ix.onBook.has(ui.rerender)) ix.onBook.add(ui.rerender);   // кожен завантажений підручник доповнює список
+      loadIndex(ix).then(() => { if (lastQ.get(ui) === q) render(ui, q); }, () => {});
     }, 180));
   }
 
@@ -293,7 +276,7 @@
   document.addEventListener('focusin', e => {
     const ui = uiOf(e.target);
     if (!ui || (e.target.id !== ui.input)) return;
-    loadTheses(ui.ix()).catch(() => {});
+    loadIndex(ui.ix()).catch(() => {});
     if (ui.book) {   // повернулись у поле з уже введеним запитом — показати список знову
       openReader(false);
       if (e.target.value.trim()) render(ui, e.target.value);
@@ -311,9 +294,21 @@
     }
     const w = rs();
     if (!w) return;
-    if (e.target.closest('#rs-results .srch-item')) { closeReader(); return; }   // перехід за посиланням — список ховаємо
+    if (e.target.closest('#rs-results .srch-item')) { closeReader(); return; }   // перехід за посиланням — список ховаємо (запит для підсвітки — у слухачі нижче)
     if (!w.contains(e.target)) closeReader({ blur: false });                     // клік повз пошук
   });
+
+  // перехід за підказкою: запам'ятати запит — find.js підсвітить його на відкритій сторінці
+  document.addEventListener('click', e => {
+    const a = e.target.closest('.srch-item');
+    if (!a || !window.Find) return;
+    const ui = uiOf(a), m = a.getAttribute('href').match(/^#([a-z0-9-]+)\.(\d+)$/i);
+    const q = ui && document.getElementById(ui.input)?.value;
+    if (!m || !q) return;
+    window.Find.request({ slug: m[1], n: +m[2], q });
+    // та сама сторінка, що вже відкрита, — hashchange не буде, підсвічуємо одразу
+    if (location.hash === a.getAttribute('href')) setTimeout(() => window.Find.again(), 0);
+  }, true);
 
   document.addEventListener('keydown', e => {
     const bookInput = document.getElementById(UI.book.input), homeInput = document.getElementById(UI.home.input);
@@ -339,5 +334,5 @@
     }
   });
 
-  window.Search = { html, readerHtml, search, stems };
+  window.Search = { html, readerHtml, search, stems, markAll };
 })();
