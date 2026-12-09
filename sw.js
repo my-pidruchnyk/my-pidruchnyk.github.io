@@ -1,0 +1,90 @@
+/* 📲 Service worker «Мого підручника» — завдяки йому сайт встановлюється як застосунок і працює без інтернету.
+   Що він робить (лише з файлами нашого сайту; сторонні — шрифти, лічильник — не чіпає):
+   • сторінка сайту (index.html): спершу з мережі, без мережі — збережена копія; якщо й її немає — сторінка «Немає з'єднання»;
+   • скрипти/стилі/іконки з ?v=…: беремо з кешу (нова версія = нова адреса, тож старе не «залипає»);
+   • books.json, тези, тексти, переклади: спершу з мережі, без мережі — збережені;
+   • картинки сторінок підручників: з кешу, а нові — з мережі й зберігаємо (до PAGES_MAX останніх),
+     тож уже відкриті сторінки читаються й без інтернету.
+   Голос (assets/voice) і розпізнавання (assets/vendor/tesseract) мають свої кеші — тут не дублюємо.
+   Нова версія сайту → змінити VERSION, щоб прибрати старий кеш файлів. */
+const VERSION = '18.0';
+const APP = 'p8-app-' + VERSION;      // оболонка: index.html, скрипти, стилі, іконки
+const DATA = 'p8-data';               // books.json, theses/text/translation.json
+const PAGES = 'p8-pages';             // картинки сторінок
+const PAGES_MAX = 400;                // ≈ 80 МБ
+
+const OFFLINE = `<!doctype html><html lang="uk"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050816">
+<title>Немає з'єднання · Мій підручник</title><style>
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;box-sizing:border-box;
+background:radial-gradient(circle at 50% 30%,#14205a,#050816 70%);color:#eaf6ff;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-align:center}
+.c{max-width:340px}img{width:88px;height:88px;border-radius:22px;margin:0 auto 20px;display:block;box-shadow:0 0 40px #7cf5c355}
+h1{font-size:22px;margin:0 0 8px}p{color:#a9b4d6;margin:0 0 24px;line-height:1.5}
+button{border:0;border-radius:14px;padding:14px 22px;font-size:16px;font-weight:700;color:#050816;background:#7cf5c3;cursor:pointer}
+</style></head><body><div class="c"><img src="/assets/icons/icon-192.png" alt=""><h1>Немає з'єднання</h1>
+<p>Схоже, зник інтернет. Перевір мережу — і спробуй ще раз. Сторінки, які ти вже відкривав, читаються й без інтернету.</p>
+<button onclick="location.reload()">Спробувати знову</button></div></body></html>`;
+
+self.addEventListener('install', e => {
+  e.waitUntil(caches.open(APP).then(c => c.addAll(['/', '/assets/icons/icon-192.png'])).catch(() => {}).then(() => self.skipWaiting()));
+});
+
+self.addEventListener('activate', e => {
+  e.waitUntil((async () => {
+    for (const k of await caches.keys()) if (k.startsWith('p8-app-') && k !== APP) await caches.delete(k);
+    await self.clients.claim();
+  })());
+});
+
+async function networkFirst(req, cacheName, key = req) {
+  const cache = await caches.open(cacheName);
+  try {
+    const res = await fetch(req);
+    if (res.ok) cache.put(key, res.clone());
+    return res;
+  } catch (err) {
+    const hit = await cache.match(key, { ignoreSearch: cacheName === DATA });
+    if (hit) return hit;
+    throw err;
+  }
+}
+
+async function cacheFirst(req, cacheName, trim) {
+  const cache = await caches.open(cacheName);
+  const hit = await cache.match(req);
+  if (hit) return hit;
+  const res = await fetch(req);
+  if (res.ok) {
+    await cache.put(req, res.clone());
+    if (trim) trimPages(cache);
+  }
+  return res;
+}
+
+let trimming = false;
+async function trimPages(cache) {   // лишаємо PAGES_MAX найсвіжіших (ключі йдуть у порядку додавання)
+  if (trimming) return;
+  trimming = true;
+  try {
+    const keys = await cache.keys();
+    for (let i = 0; i < keys.length - PAGES_MAX; i++) await cache.delete(keys[i]);
+  } finally { trimming = false; }
+}
+
+self.addEventListener('fetch', e => {
+  const req = e.request;
+  if (req.method !== 'GET' || req.headers.has('range')) return;
+  const url = new URL(req.url);
+  if (url.origin !== location.origin) return;
+  const p = url.pathname;
+
+  if (req.mode === 'navigate') {
+    e.respondWith(networkFirst(req, APP, '/').catch(async () =>
+      (await caches.match('/')) || new Response(OFFLINE, { status: 503, headers: { 'Content-Type': 'text/html; charset=utf-8' } })));
+    return;
+  }
+  if (p.startsWith('/assets/voice/') || p.startsWith('/assets/vendor/tesseract/') || p.startsWith('/bot/') || p.startsWith('/api/')) return;
+  if (/^\/books\/[^/]+\/pages\/[^/]+\.(webp|jpe?g|png)$/.test(p)) { e.respondWith(cacheFirst(req, PAGES, true)); return; }
+  if (p.endsWith('.json')) { e.respondWith(networkFirst(req, DATA)); return; }
+  if (url.search.includes('v=') || p.startsWith('/assets/icons/')) { e.respondWith(cacheFirst(req, APP)); return; }
+});

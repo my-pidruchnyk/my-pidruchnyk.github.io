@@ -4313,3 +4313,53 @@ html.m-off .find-box.cur { animation: none; }
   .find-bar .fb-st { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .find-bar .fb-q { max-width: 30vw; }
 }
+
+/* ---------------------------------------------------------------- 📲 «Встанови застосунок» (assets/pwa.js)
+   Плаваюча картка внизу головної; кольори — від теми (--paper, --ink, --pen). */
+.pwa-card {
+  position: fixed;
+  left: 50%;
+  bottom: max(14px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  z-index: 60;
+  width: min(560px, calc(100% - 20px));
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px 12px 14px;
+  border-radius: 20px;
+  background: color-mix(in srgb, var(--desk, #050816) 92%, transparent);
+  border: 1px solid color-mix(in srgb, var(--pen, #7cf5c3) 45%, transparent);
+  box-shadow: 0 12px 40px rgb(0 0 0 / .45), 0 0 30px color-mix(in srgb, var(--pen, #7cf5c3) 18%, transparent);
+  color: var(--ink, #eaf6ff);
+  font: 500 13px/1.4 var(--f-body, system-ui);
+  backdrop-filter: blur(10px);
+  animation: pwa-in .4s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+@keyframes pwa-in { from { opacity: 0; transform: translate(-50%, 24px); } }
+html.m-off .pwa-card { animation: none; }
+
+.pwa-card img { flex: none; border-radius: 12px; }
+.pwa-txt { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.pwa-txt b { font-size: 15px; font-weight: 800; }
+.pwa-txt > span { color: var(--ink-soft, #a9b4d6); }
+.pwa-share { display: inline-block; padding: 0 4px; border-radius: 4px; background: var(--chip, rgb(255 255 255 / .08)); color: var(--ink, #fff); }
+.pwa-btns { flex: none; display: grid; gap: 6px; justify-items: stretch; }
+
+.pwa-btns button {
+  border: 0;
+  border-radius: 12px;
+  padding: 9px 14px;
+  font: 700 13px/1 var(--f-body, system-ui);
+  cursor: pointer;
+}
+
+.pwa-go { background: var(--pen, #7cf5c3); color: var(--desk, #050816); }
+.pwa-later { background: transparent; color: var(--ink-soft, #a9b4d6); }
+.pwa-later:hover { color: var(--ink, #fff); }
+
+@media (max-width: 480px) {
+  .pwa-card { flex-wrap: wrap; }
+  .pwa-btns { width: 100%; grid-auto-flow: column; }
+}
