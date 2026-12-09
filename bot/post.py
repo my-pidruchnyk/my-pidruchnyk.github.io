@@ -455,22 +455,35 @@ def main() -> None:
                 "link_preview_options": {"is_disabled": True}, "reply_markup": buttons(),
             })
         else:
-            msg = tg(token, "sendPoll", {
-                "chat_id": target, "question": body["question"],
+            poll = {
+                "question": body["question"],
                 "options": [{"text": o} for o in body["options"]],
                 "type": "quiz", "correct_option_id": body["correct"], "is_anonymous": True,
                 "explanation": body["explanation"],
                 "reply_markup": {"inline_keyboard": [[{"text": "📖 Відкрити сторінку", "url": body["url"]}]]},
-            })
+            }
+            msg = tg(token, "sendPoll", {"chat_id": target, **poll})
         print(f"Опубліковано в {target}: {desc} (message_id {msg['message_id']}).")
         if desc.startswith("гайд") and not a.chat_id and guide_day > last_day:
             save_state({"guide_last_day": guide_day, "guide_last_date": now.date().isoformat()})
         if desc.startswith("нове на сайті") and not a.chat_id:
             save_state({"features_done": sorted(done | {feature.stem})})
         if group and not a.chat_id:
-            tg(token, "forwardMessage", {"chat_id": group, "from_chat_id": msg["chat"]["id"],
-                                         "message_id": msg["message_id"]})
-            print(f"  переслано в чат {group}.")
+            # вікторину з каналу Telegram часом не дає переслати («the message can't be forwarded») —
+            # тоді надсилаємо її в чат напряму; збій пересилання не валить увесь запуск (пост у каналі вже є)
+            try:
+                tg(token, "forwardMessage", {"chat_id": group, "from_chat_id": msg["chat"]["id"],
+                                             "message_id": msg["message_id"]})
+                print(f"  переслано в чат {group}.")
+            except SystemExit as err:
+                if kind != "text":
+                    try:
+                        tg(token, "sendPoll", {"chat_id": group, **poll})
+                        print(f"  переслати не вдалося ({err}) — надіслано в чат {group} напряму.")
+                        continue
+                    except SystemExit as err2:
+                        err = err2
+                print(f"::warning::Не вдалося переслати в чат: {err}")
 
 
 if __name__ == "__main__":
