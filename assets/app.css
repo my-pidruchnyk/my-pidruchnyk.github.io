@@ -4399,3 +4399,6 @@ html, body { overflow-x: clip; }
   .cy-top { gap: 8px; }
   .cy-top .gear-btn { width: 46px; height: 46px; }
 }
+
+/* © унизу головної */
+.cy-foot { margin: 40px auto 90px; text-align: center; font-size: 12px; line-height: 1.6; opacity: .55; max-width: 560px; }

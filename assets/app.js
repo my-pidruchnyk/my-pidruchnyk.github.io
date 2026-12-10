@@ -1027,6 +1027,8 @@
                 }).join('')}
               </div>
             </section>`).join('')}
+          <footer class="cy-foot">© ${new Date().getFullYear()} «Мій підручник» · Усі права захищено.
+            Тексти й ілюстрації підручників належать їхнім авторам і видавництвам.</footer>
         </div>
       </main>`;
     app.querySelectorAll('.cy-card:not([disabled]), .cy-go[data-slug]').forEach(el =>

@@ -3,3 +3,14 @@ __pycache__/
 
 # інструменти розробки (Flutter SDK, Java, Android SDK) — локально, не в репозиторій
 .tools/
+
+# 🔒 секрети й особисте — НІКОЛИ не відправляти на GitHub
+.gemini/
+.claude/
+*.keystore
+*.jks
+keystore-password*
+*password*.txt
+*.env
+.env*
+TG_bots/
