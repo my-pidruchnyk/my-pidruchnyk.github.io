@@ -4402,3 +4402,48 @@ html, body { overflow-x: clip; }
 
 /* © унизу головної */
 .cy-foot { margin: 40px auto 90px; text-align: center; font-size: 12px; line-height: 1.6; opacity: .55; max-width: 560px; }
+
+/* 🔍 сенсорний екран: замість «Збільшити/Вмістити» — дотик до сторінки відкриває її на весь екран (assets/pageview.js);
+   бічні зони гортання ховаємо, щоб дотик ішов на сторінку (гортати — свайпом або ‹ › у шапці) */
+@media (pointer: coarse) {
+  .stage-tools #zoom { display: none; }
+  .stage:not(.zoom) .hit { display: none; }
+  .stage:not(.zoom) .sheet { cursor: zoom-in; }
+}
+html.pv-open, html.pv-open body { overflow: hidden; }
+.pv {
+  position: fixed; inset: 0; z-index: 1000;
+  background: rgb(3 5 14 / calc(.96 * var(--pv-fade, 1)));
+  touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: contain;
+  animation: pv-in .18s ease;
+}
+@keyframes pv-in { from { opacity: 0; } }
+.pv-box { position: absolute; left: 0; top: 0; transform-origin: 0 0; }   /* без will-change: після жесту браузер перемальовує сторінку чітко */
+.pv-sheet { margin: 0 !important; max-width: none !important; box-shadow: 0 10px 40px rgb(0 0 0 / .5); }
+.pv-sheet img { width: 100% !important; height: 100% !important; max-width: none !important; max-height: none !important; }
+.pv :is(.pv-x, .pv-nav) {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 46px; height: 46px; border-radius: 50%; border: 0; padding: 0;
+  background: rgb(20 24 40 / .78); color: #fff; font-size: 20px; line-height: 1;
+  box-shadow: 0 2px 12px rgb(0 0 0 / .4); backdrop-filter: blur(6px); cursor: pointer;
+}
+.pv-nav { font-size: 26px; }
+.pv-x { position: absolute; top: max(12px, env(safe-area-inset-top, 0px)); right: 12px; }
+.pv-bar {
+  position: absolute; left: 50%; bottom: max(14px, env(safe-area-inset-bottom, 0px)); transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+}
+.pv-lbl {
+  padding: 6px 12px; border-radius: 999px; background: rgb(20 24 40 / .78); color: #fff;
+  font: 600 13px/1.3 system-ui, sans-serif; white-space: nowrap; max-width: 52vw; overflow: hidden; text-overflow: ellipsis;
+}
+.pv-hint {
+  position: absolute; left: 50%; top: max(20px, env(safe-area-inset-top, 0px)); transform: translateX(-50%);
+  padding: 6px 12px; border-radius: 999px; background: rgb(20 24 40 / .78); color: #fff;
+  font: 500 13px/1.3 system-ui, sans-serif; pointer-events: none; white-space: nowrap;
+  animation: pv-hint 3.2s ease forwards;
+}
+@keyframes pv-hint { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.pv.touched .pv-hint { display: none; }
+/* збільшено — кнопки не заважають читати */
+.pv.zoomed .pv-bar { opacity: .35; }

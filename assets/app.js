@@ -1136,6 +1136,16 @@
       if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) turn(dx < 0 ? 1 : -1);
       x0 = null;
     }, { passive: true });
+    // сенсорний екран: дотик до сторінки — на весь екран, там двома пальцями збільшувати (assets/pageview.js)
+    $('stage').addEventListener('click', e => {
+      if (!matchMedia('(pointer: coarse)').matches || !window.PageView) return;
+      if (e.target.closest('button, a, input, .stage-tools, .find-bar') || $('stage').classList.contains('zoom')) return;
+      window.PageView.open({
+        sheet: () => document.getElementById('sheet'),
+        turn,
+        label: () => `${b.subject} · с. ${label(b, state.page) || state.page}`,
+      });
+    });
     window.PageTr?.init(b);   // переклад сторінок (лише англійська, assets/translate.js)
     show(state.page, 0);
   }
@@ -1195,6 +1205,7 @@
     go(b.slug, n);
     renderNotes();
     window.Find?.onPage(b, n);   // перейшли з пошуку — підсвітити знайдене на сторінці (assets/find.js)
+    window.PageView?.refresh();  // відкрито на весь екран — показати нову сторінку і там
     // наперед — сусідні сторінки (гортання без очікування); з «Економією трафіку» телефона — не вантажимо зайвого
     if (!navigator.connection?.saveData) for (const k of [n + 1, n + 2, n - 1]) if (k >= 1 && k <= b.pages) new Image().src = pageUrl(b.slug, k);
   }
