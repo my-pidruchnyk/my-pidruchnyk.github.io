@@ -4307,8 +4307,9 @@ html.m-off .find-box.cur { animation: none; }
 }
 
 @media (max-width: 600px) {
-  /* на телефоні внизу — широка «Збільшити», тож смужка зверху */
-  .find-bar, .stage.zoom .find-bar { left: 8px; right: 8px; top: 6px; bottom: auto; max-width: none; font-size: 12px; gap: 5px; padding-left: 10px; }
+  /* на телефоні: верх рамки сторінки накриває шапка (у довгих назв предметів вона в 3 рядки),
+     а в самому низу — «Збільшити»/«Переклад», тож смужка — внизу, одразу над ними */
+  .find-bar, .stage.zoom .find-bar { left: 8px; right: 8px; top: auto; bottom: 64px; max-width: none; font-size: 12px; gap: 5px; padding-left: 10px; }
   .find-bar .fb-st { flex: 1; }
   .find-bar .fb-st { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
   .find-bar .fb-q { max-width: 30vw; }
@@ -4347,7 +4348,10 @@ html.m-off .pwa-card { animation: none; }
 .pwa-share { display: inline-block; padding: 0 4px; border-radius: 4px; background: var(--chip, rgb(255 255 255 / .08)); color: var(--ink, #fff); }
 .pwa-btns { flex: none; display: grid; gap: 6px; justify-items: stretch; }
 
-.pwa-btns button {
+.pwa-btns :is(button, a) {
+  display: block;
+  text-align: center;
+  text-decoration: none;
   border: 0;
   border-radius: 12px;
   padding: 9px 14px;
@@ -4356,10 +4360,42 @@ html.m-off .pwa-card { animation: none; }
 }
 
 .pwa-go { background: var(--pen, #7cf5c3); color: var(--desk, #050816); }
+.pwa-apk:not(.pwa-go) { background: transparent; color: var(--ink, #fff); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--pen, #7cf5c3) 60%, transparent); }
+.pwa-apk:not(.pwa-go):hover { background: color-mix(in srgb, var(--pen, #7cf5c3) 14%, transparent); }
 .pwa-later { background: transparent; color: var(--ink-soft, #a9b4d6); }
 .pwa-later:hover { color: var(--ink, #fff); }
 
 @media (max-width: 480px) {
   .pwa-card { flex-wrap: wrap; }
   .pwa-btns { width: 100%; grid-auto-flow: column; }
+}
+
+/* ---------------------------------------------------------------- 📱 Адаптивність під будь-який екран
+   Телефони з великим шрифтом (Android «Розмір шрифту» 130 % збільшує весь текст сайту), вузькі телефони,
+   планшети, ноутбуки. Правило: кнопки ніколи не виїжджають за край — шапка переносить їх на новий рядок,
+   а заголовок зменшується під ширину. Відступ від «чубчика» й рядка стану — env(safe-area-inset-*). */
+html, body { overflow-x: clip; }
+
+.cy-wrap { padding-top: max(24px, env(safe-area-inset-top, 0px)); }
+.bar { padding-top: max(10px, env(safe-area-inset-top, 0px)); }
+
+.cy-top { flex-wrap: wrap; row-gap: 10px; }
+.cy-top h1 { min-width: 0; }
+.cy-top :is(.cy-teacher-btn, .gear-wrap, .soc-wrap) { flex: none; }
+
+/* кнопки шапки — щонайменше 44×44 (зручно влучити пальцем) */
+.cy-top .cy-teacher-btn { min-height: 44px; }
+.bar :is(.back, .cy-teacher-btn, #rs-toggle, .pager button) { min-height: 40px; }
+
+@media (max-width: 600px) {
+  .cy-wrap { padding-left: 16px; padding-right: 16px; }
+  html .cy-top h1 { font-size: clamp(18px, 6.2vw, 26px); }
+  .cy-top .cy-teacher-btn { min-width: 44px; justify-content: center; padding: 8px 12px; }
+}
+
+/* вузький телефон або великий шрифт: «8 клас» ховаємо — номер класу й так на шестерні */
+@media (max-width: 420px) {
+  .cy-lv { display: none; }
+  .cy-top { gap: 8px; }
+  .cy-top .gear-btn { width: 46px; height: 46px; }
 }

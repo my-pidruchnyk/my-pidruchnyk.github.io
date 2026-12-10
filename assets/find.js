@@ -26,8 +26,10 @@
     try { sessionStorage.setItem('p8-find', JSON.stringify(pending)); } catch {}
   }
 
-  // ---------------------------------------------------------------- Tesseract (лінивo, один «працівник» на весь сайт)
-  let workerP = null;
+  // ---------------------------------------------------------------- Tesseract (лінивo; один «працівник» на мову)
+  // мова розпізнавання: англійський підручник — англійська (eng), решта — українська (ukr)
+  const LANG = slug => (slug === 'english' ? 'eng' : 'ukr');
+  const workers = new Map();   // мова → Promise<worker>
   const progressFns = new Set();
   function loadScript(src) {
     return new Promise((ok, fail) => {
@@ -37,25 +39,27 @@
       document.head.appendChild(s);
     });
   }
-  function worker() {
-    workerP ??= (async () => {
-      await loadScript(DIR + 'tesseract.min.js?v=5.1.1');
-      return Tesseract.createWorker('ukr', 1, {
-        workerPath: DIR + 'worker.min.js',
-        corePath: DIR + 'tesseract-core-simd-lstm.wasm.js',
-        langPath: DIR.replace(/\/$/, ''),
-        gzip: true,
-        workerBlobURL: false,
-        logger: m => progressFns.forEach(f => f(m)),
-      });
-    })().catch(e => { workerP = null; throw e; });
-    return workerP;
+  function worker(lang) {
+    if (!workers.has(lang)) {
+      workers.set(lang, (async () => {
+        await loadScript(DIR + 'tesseract.min.js?v=5.1.1');
+        return Tesseract.createWorker(lang, 1, {
+          workerPath: DIR + 'worker.min.js',
+          corePath: DIR + 'tesseract-core-simd-lstm.wasm.js',
+          langPath: DIR.replace(/\/$/, ''),
+          gzip: true,
+          workerBlobURL: false,
+          logger: m => progressFns.forEach(f => f(m)),
+        });
+      })().catch(e => { workers.delete(lang); throw e; }));
+    }
+    return workers.get(lang);
   }
 
   async function ocr(slug, n, img) {
     const key = `${slug}.${n}`;
     if (ocrCache.has(key)) return ocrCache.get(key);
-    const w = await worker();
+    const w = await worker(LANG(slug));
     const { data } = await w.recognize(img);
     const words = (data.words || []).map(x => ({ t: x.text, ...x.bbox })).filter(x => x.t && x.x1 > x.x0);
     ocrCache.set(key, words);
@@ -202,7 +206,7 @@
     try {
       if (!img.complete || !img.naturalWidth) await new Promise((ok, fail) => { img.addEventListener('load', ok, { once: true }); img.addEventListener('error', fail, { once: true }); });
       if (me !== active) return;
-      const first = !workerP;
+      const first = !workers.has(LANG(book.slug));
       const prog = m => {
         if (me !== active) return;
         if (m.status === 'recognizing text') status(`розпізнаю сторінку… ${Math.round(m.progress * 100)}%`);

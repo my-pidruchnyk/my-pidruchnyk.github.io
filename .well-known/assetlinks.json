@@ -1,0 +1,10 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "io.github.mypidruchnyk.app",
+      "sha256_cert_fingerprints": ["02:D6:7D:0C:8D:A1:F4:E8:BF:53:62:5C:27:A6:8B:6B:C1:53:E8:B7:4B:54:C2:11:E2:AA:1C:CE:37:17:63:0A"]
+    }
+  }
+]
