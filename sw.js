@@ -2,16 +2,18 @@
    Що він робить (лише з файлами нашого сайту; сторонні — шрифти, лічильник — не чіпає):
    • сторінка сайту (index.html): спершу з мережі, без мережі — збережена копія; якщо й її немає — сторінка «Немає з'єднання»;
    • скрипти/стилі/іконки з ?v=…: беремо з кешу (нова версія = нова адреса, тож старе не «залипає»);
-   • books.json, тези, тексти, переклади: спершу з мережі, без мережі — збережені;
+   • books.json, тези, тексти, переклади: одразу зі збереженого, а свіжу копію з GitHub беремо у фоні
+     не частіше ніж раз на DATA_TTL (6 год) — так 30–100 учнів не смикають GitHub щоразу, а оновлення все одно доходять;
    • картинки сторінок підручників: з кешу, а нові — з мережі й зберігаємо (до PAGES_MAX останніх),
      тож уже відкриті сторінки читаються й без інтернету.
    Голос (assets/voice) і розпізнавання (assets/vendor/tesseract) мають свої кеші — тут не дублюємо.
    Нова версія сайту → змінити VERSION, щоб прибрати старий кеш файлів. */
-const VERSION = '18.1';
+const VERSION = '18.2';
 const APP = 'p8-app-' + VERSION;      // оболонка: index.html, скрипти, стилі, іконки
 const DATA = 'p8-data';               // books.json, theses/text/translation.json
 const PAGES = 'p8-pages';             // картинки сторінок
-const PAGES_MAX = 400;                // ≈ 80 МБ
+const PAGES_MAX = 400;                // ≈ 60 МБ (сторінка ~145 КБ)
+const DATA_TTL = 6 * 3600e3;          // як часто перевіряти тези/тексти на GitHub
 
 const OFFLINE = `<!doctype html><html lang="uk"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#050816">
@@ -47,6 +49,24 @@ async function networkFirst(req, cacheName, key = req) {
     if (hit) return hit;
     throw err;
   }
+}
+
+// дані (json): відповідь — одразу з кешу; якщо копія старша за DATA_TTL — тихо оновлюємо її з мережі.
+// Немає в кеші — з мережі (і зберігаємо). Час збереження — у заголовку x-sw-time.
+async function staleWhileRevalidate(e, req) {
+  const cache = await caches.open(DATA);
+  const hit = await cache.match(req);   // з ?v=… — нова версія сайту = нова адреса = свіжі дані одразу
+  const refresh = async () => {
+    const res = await fetch(req);
+    if (res.ok) {
+      const h = new Headers(res.headers); h.set('x-sw-time', String(Date.now()));
+      await cache.put(req, new Response(await res.clone().blob(), { status: res.status, statusText: res.statusText, headers: h }));
+    }
+    return res;
+  };
+  if (!hit) return refresh();
+  if (Date.now() - (+hit.headers.get('x-sw-time') || 0) > DATA_TTL) e.waitUntil(refresh().catch(() => {}));
+  return hit;
 }
 
 async function cacheFirst(req, cacheName, trim) {
@@ -85,6 +105,6 @@ self.addEventListener('fetch', e => {
   }
   if (p.startsWith('/assets/voice/') || p.startsWith('/assets/vendor/tesseract/') || p.startsWith('/bot/') || p.startsWith('/api/')) return;
   if (/^\/books\/[^/]+\/pages\/[^/]+\.(webp|jpe?g|png)$/.test(p)) { e.respondWith(cacheFirst(req, PAGES, true)); return; }
-  if (p.endsWith('.json')) { e.respondWith(networkFirst(req, DATA)); return; }
+  if (p.endsWith('.json') && !p.startsWith('/.well-known/')) { e.respondWith(staleWhileRevalidate(e, req)); return; }
   if (url.search.includes('v=') || p.startsWith('/assets/icons/')) { e.respondWith(cacheFirst(req, APP)); return; }
 });
