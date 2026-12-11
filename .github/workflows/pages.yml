@@ -1,0 +1,39 @@
+# 🌐 Публікація сайту на GitHub Pages.
+# Стандартна публікація GitHub має ліміт 10 хв на викладання, а наш сайт (~700 МБ сторінок підручників)
+# копіюється довше, тож вона почала падати з «Timeout reached». Тут той самий процес, але з лімітом 40 хв.
+# Комміти бота з «[skip ci]» (журнал bot/state.json) сайт не перевикладають — сайту вони не потрібні.
+name: Сайт — публікація
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false   # нову публікацію не обриваємо посередині — наступна стане в чергу
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Прибрати те, що сайту не потрібне (бот, інструменти, службове)
+        run: rm -rf .git .github bot tools docs
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: .
+      - id: deploy
+        uses: actions/deploy-pages@v4
+        with:
+          timeout: 2400000   # 40 хв замість стандартних 10
