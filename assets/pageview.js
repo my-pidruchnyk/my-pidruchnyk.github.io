@@ -4,6 +4,7 @@
    • одним пальцем — пересувати збільшену сторінку;
    • свайп уліво/вправо (коли не збільшено) — наступна / попередня сторінка;
    • свайп униз, ✕ або кнопка «Назад» телефона — закрити.
+   • телефон лежачи — сторінка на всю ширину, гортай її пальцем згори вниз; свайп убік — інша сторінка.
    Показує копію листа (.sheet) — з підсвіткою пошуку й перекладом, якщо вони ввімкнені.
    API: PageView.open({ sheet, turn(d), label() }), PageView.refresh(), PageView.isOpen(). */
 (() => {
@@ -12,7 +13,7 @@
   let ui = null;        // { root, box, lbl }
   let opts = null;
   let W = 0, H = 0;     // розмір листа в пікселях (як у читалці)
-  let s = 1, s0 = 1, tx = 0, ty = 0;
+  let s = 1, s0 = 1, s1 = 1, tx = 0, ty = 0;   // s0 — уся сторінка в екрані, s1 — початковий масштаб
   const pts = new Map();
   let g = null;         // поточний жест
   let lastTap = 0;
@@ -63,9 +64,11 @@
 
   function fit() {
     s0 = Math.min(innerWidth / W, innerHeight / H);
-    s = s0;
-    tx = (innerWidth - W * s) / 2;
-    ty = (innerHeight - H * s) / 2;
+    // телефон лежачи (екран ширший за висоту) — сторінка на всю ширину, читаємо згори вниз, гортаючи пальцем
+    s1 = innerWidth > innerHeight ? Math.max(s0, innerWidth / W) : s0;
+    s = s1;
+    tx = 0; ty = 0;
+    bound();
     apply();
   }
 
@@ -79,7 +82,7 @@
   function apply(anim) {
     ui.box.style.transition = anim ? 'transform .22s ease' : 'none';
     ui.box.style.transform = `translate(${tx}px, ${ty}px) scale(${s})`;
-    ui.root.classList.toggle('zoomed', s > s0 * 1.02);
+    ui.root.classList.toggle('zoomed', s > s1 * 1.02);
   }
 
   function zoomAt(ns, cx, cy, anim) {
@@ -122,7 +125,7 @@
     if (g.pinch) return;
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
     if (Math.hypot(dx, dy) > 8) g.moved = true;
-    if (s > s0 * 1.02) {        // збільшено — тягнемо сторінку
+    if (W * s > innerWidth + 1 || H * s > innerHeight + 1) {   // сторінка більша за екран — тягнемо її
       tx = g.tx + dx; ty = g.ty + dy;
       bound();
       apply();
@@ -150,19 +153,21 @@
       return;
     }
     const dx = e.clientX - g.x, dy = e.clientY - g.y;
-    const zoomed = s > s0 * 1.02;
+    const zoomed = s > s1 * 1.02;
+    const fitsW = W * s <= innerWidth + 1, fitsH = H * s <= innerHeight + 1;
     ui.root.style.removeProperty('--pv-fade');
     if (!g.moved) {               // дотик без руху: подвійний — збільшити/повернути
       const now = Date.now();
       if (now - lastTap < 300) {
         lastTap = 0;
-        if (zoomed) { s = s0; bound(); apply(true); }
-        else zoomAt(s0 * 2.5, e.clientX, e.clientY, true);
+        if (zoomed) { zoomAt(s1, e.clientX, e.clientY, true); }
+        else zoomAt(s1 * 2.5, e.clientX, e.clientY, true);
       } else lastTap = now;
-    } else if (!zoomed) {
-      if (dy > 110 && Math.abs(dy) > Math.abs(dx)) { g = null; history.back(); return; }
-      if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) opts.turn(dx < 0 ? 1 : -1);
-      apply(true);
+    } else {
+      // свайп униз закриває, лише коли сторінку видно цілком; свайп убік гортає, коли сторінка вміщається по ширині
+      if (fitsH && dy > 110 && Math.abs(dy) > Math.abs(dx)) { g = null; history.back(); return; }
+      if (fitsW && Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) opts.turn(dx < 0 ? 1 : -1);
+      else if (fitsH) apply(true);
     }
     g = null;
   }

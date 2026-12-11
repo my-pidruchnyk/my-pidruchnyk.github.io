@@ -4447,3 +4447,50 @@ html.pv-open, html.pv-open body { overflow: hidden; }
 .pv.touched .pv-hint { display: none; }
 /* збільшено — кнопки не заважають читати */
 .pv.zoomed .pv-bar { opacity: .35; }
+
+/* 📱 Вікна (Тести, СР, КР, Екзамени, Банк помилок, Вхід для вчителя, PDF) і тест завжди вміщаються в екран
+   на будь-якому пристрої та з будь-яким розміром шрифту: шапка з ✕ лишається на місці, вміст гортається пальцем. */
+.auth-modal-overlay,
+.quiz-overlay {
+  padding: max(10px, env(safe-area-inset-top, 0px)) 10px max(10px, env(safe-area-inset-bottom, 0px));
+}
+html .auth-modal-overlay .auth-modal-box {
+  max-height: calc(100vh - 20px);
+  max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+html .auth-modal-overlay .auth-modal-box > * { flex: none; }
+html .auth-modal-overlay .auth-modal-box > .auth-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: none;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+html .quiz-overlay .quiz-dialog {
+  max-height: calc(100vh - 20px);
+  max-height: calc(100dvh - 20px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 600px) {
+  html .auth-modal-overlay .auth-modal-box { width: 100%; }
+  html .auth-modal-overlay .auth-modal-head { padding: 12px 14px; }
+  html .auth-modal-overlay .auth-modal-box > .auth-modal-body { padding: 16px 14px; gap: 14px; }
+  .auth-modal-overlay .auth-modal-close { width: 40px; height: 40px; flex: none; }
+}
+/* тест на вузькому екрані: кнопки шапки (PDF, A−/A+, ✕) переносяться на свій рядок, а не виїжджають за край;
+   запитання не ширші за вікно */
+.quiz-header { flex-wrap: wrap; row-gap: 10px; }
+.quiz-header > * { min-width: 0; }
+.quiz-header-actions { margin-left: auto; flex-wrap: wrap; justify-content: flex-end; }
+.quiz-body { grid-template-columns: minmax(0, 1fr); }
+.quiz-body > *, .quiz-questions-list, .quiz-q-card { min-width: 0; max-width: 100%; }
+.quiz-opt-btn { min-width: 0; overflow-wrap: anywhere; }
+.quiz-overlay .quiz-close-btn { min-width: 40px; min-height: 40px; }
+@media (max-width: 600px) {
+  .quiz-q-card, .quiz-options-grid { grid-template-columns: minmax(0, 1fr); }
+  .quiz-header .quiz-title { flex: 1 1 100%; order: 2; }
+  .quiz-header-actions { order: 3; }
+}
