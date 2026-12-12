@@ -31,9 +31,20 @@
     const m = location.hash.slice(1).match(/^([a-z0-9-]+)(?:\.(\d+))?$/i);
     return m ? { slug: m[1], page: m[2] ? +m[2] : null } : null;
   }
+  // З головної в підручник — новий запис в історії, щоб «Назад» (жест чи ◁ на телефоні) повертав на головну,
+  // а не закривав застосунок; гортання сторінок усередині підручника — без нових записів.
   function go(slug, page) {
     const h = slug ? `#${slug}.${page}` : '#';
-    if (location.hash !== h) history.replaceState(null, '', h === '#' ? location.pathname + location.search : h);
+    if (location.hash === h) return;
+    const url = h === '#' ? location.pathname + location.search : h;
+    if (slug && !parseHash()) history.pushState({ p8book: 1 }, '', url);
+    else history.replaceState(history.state, '', url);
+  }
+  // відкрили одразу підручник (посилання, оновлення сторінки) — підкладаємо головну під нього в історію
+  if (parseHash() && !history.state?.p8book) {
+    const h = location.hash;
+    history.replaceState(null, '', location.pathname + location.search);
+    history.pushState({ p8book: 1 }, '', h);
   }
 
   /* ---------- Вибір предмета: «Дія» × кіберпанк (макет design/landing-ideas/04a) ---------- */
@@ -270,7 +281,7 @@
         </div>
       </div>`;
     const $ = id => document.getElementById(id);
-    $('back').onclick = () => { go(); renderHome(); };
+    $('back').onclick = () => { if (history.state?.p8book) history.back(); else { go(); renderHome(); } };
     $('btn-teacher-reader')?.addEventListener('click', () => window.TeacherAuth?.openAuthModal());
     $('prev').onclick = $('hitl').onclick = $('zprev').onclick = () => turn(-1);
     $('next').onclick = $('hitr').onclick = $('znext').onclick = () => turn(1);
