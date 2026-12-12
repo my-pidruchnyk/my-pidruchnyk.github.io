@@ -11,23 +11,32 @@
   // заборонено (overflow: hidden) — і вона стрибала на самий верх. Прокрутку ведемо самі: лишається, де була.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   let stack = [];        // відкриті вікна в порядку відкриття
+  let onHist = 0;        // скільки записів вікон зараз лежить в історії браузера
   let ownPops = 0;       // скільки popstate спричинили ми самі (history.go) — їх пропускаємо
-  let byBack = 0;        // скільки вікон закриваємо через «Назад» (їхні записи історія вже прибрала)
 
   const openNow = () => [...document.querySelectorAll(SEL)]
     .filter(o => !o.classList.contains('m-ghost') && o.getAttribute('aria-hidden') === 'false' && o.childElementCount > 0);
 
+  // Вікно закрилось і одразу відкрило сторінку (закладка, банк помилок, «відкрити сторінку» з тесту):
+  // новий запис сторінки ставимо НА МІСЦЕ запису закритого вікна, а не поверх — інакше наш history.go(-1)
+  // повертав назад на головну, і сторінка одразу зникала.
+  const rawPush = history.pushState.bind(history);
+  history.pushState = function (st, title, url) {
+    const stale = onHist - openNow().length;
+    if (!(st && st.p8modal) && stale > 0) {
+      onHist -= stale;   // зайві записи (якщо їх кілька) лишаються безпечними копіями попередньої сторінки
+      stack = stack.filter(o => openNow().includes(o));
+      return history.replaceState(st, title, url);
+    }
+    return rawPush(st, title, url);
+  };
+
   function sync() {
     const open = openNow();
-    const added = open.filter(o => !stack.includes(o));
-    const gone = stack.filter(o => !open.includes(o));
-    stack = stack.filter(o => open.includes(o)).concat(added);
-    const fromBack = Math.min(byBack, gone.length);
-    byBack -= fromBack;
-    // вікно замінило вікно (напр. «Банк помилок» → тест) — запис історії той самий, нічого не робимо
-    const delta = added.length - (gone.length - fromBack);
-    if (delta > 0) for (let i = 0; i < delta; i++) history.pushState({ ...(history.state || {}), p8modal: 1 }, '');
-    else if (delta < 0) { ownPops++; history.go(delta); }
+    stack = stack.filter(o => open.includes(o)).concat(open.filter(o => !stack.includes(o)));
+    const want = open.length;
+    if (want > onHist) { for (let i = onHist; i < want; i++) rawPush({ ...(history.state || {}), p8modal: 1 }, ''); onHist = want; }
+    else if (want < onHist) { ownPops++; history.go(want - onHist); onHist = want; }
   }
   let queued = false;
   new MutationObserver(() => {
@@ -38,18 +47,13 @@
 
   addEventListener('popstate', () => {
     if (ownPops) { ownPops--; return; }
+    if (onHist > 0) onHist--;   // «Назад» уже прибрав запис верхнього вікна
     const top = stack[stack.length - 1];
     if (!top || window.PageView?.isOpen?.()) return;
-    byBack++;
     const btn = top.querySelector('.auth-modal-close, #quiz-btn-close, [data-close]');
     if (btn) btn.click();
     else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    // вікно не закрилось (наприклад, спитало підтвердження) — повертаємо його запис в історію
-    setTimeout(() => {
-      if (top.isConnected && top.getAttribute('aria-hidden') === 'false' && top.childElementCount > 0 && byBack > 0) {
-        byBack--;
-        history.pushState({ ...(history.state || {}), p8modal: 1 }, '');
-      }
-    }, 400);
+    // вікно не закрилось (наприклад, спитало підтвердження) — sync поверне його запис в історію
+    setTimeout(sync, 400);
   });
 })();
