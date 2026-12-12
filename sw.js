@@ -9,7 +9,7 @@
      «Зберегти в телефоні» (assets/offline.js), лежить окремо в p8-book-<slug> і не підрізається.
    Голос (assets/voice) і розпізнавання (assets/vendor/tesseract) мають свої кеші — тут не дублюємо.
    Нова версія сайту → змінити VERSION, щоб прибрати старий кеш файлів. */
-const VERSION = '19.2';
+const VERSION = '19.4';
 const APP = 'p8-app-' + VERSION;      // оболонка: index.html, скрипти, стилі, іконки
 const DATA = 'p8-data';               // books.json, theses/text/translation.json
 const PAGES = 'p8-pages';             // картинки сторінок
@@ -122,8 +122,8 @@ self.addEventListener('fetch', e => {
   if (/^\/books\/[^/]+\/pages\/[^/]+\.(webp|jpe?g|png)$/.test(p)) {
     // спершу — збережений цілий підручник (p8-book-<slug>, offline.js), далі — звичайний кеш сторінок
     e.respondWith((async () => {
-      const book = await caches.open('p8-book-' + p.split('/')[2]);
-      return (await book.match(req, { ignoreSearch: true })) || cacheFirst(req, PAGES, true);
+      // caches.match з cacheName не створює порожнього кешу для підручника, якого не зберігали
+      return (await caches.match(req, { cacheName: 'p8-book-' + p.split('/')[2], ignoreSearch: true })) || cacheFirst(req, PAGES, true);
     })().catch(() => new Response(NO_PAGE, { headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'no-store' } })));
     return;
   }

@@ -5,8 +5,8 @@
    Marks.hubCard() — картка на головній, Marks.openList() — вікно «Мої закладки». */
 (() => {
   'use strict';
+  const { esc } = window.P8;   // assets/core.js
   const KEY = 'p8:marks';
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
   const save = m => { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch { /* приватний режим */ } };
   const get = (slug, n) => load()[`${slug}.${n}`] || {};

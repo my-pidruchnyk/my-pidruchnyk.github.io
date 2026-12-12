@@ -5,10 +5,8 @@
    - Використовується у всіх 4 розділах (Тести, СР, КР, Екзамени) */
 (() => {
   'use strict';
+  const { esc } = window.P8;   // assets/core.js
 
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
 
   function shuffle(arr) {
     const a = [...arr];
@@ -91,7 +89,7 @@
             <div class="pdf-cfg-group">
               <label class="pdf-cfg-label" for="pdf-variants-count">Кількість варіантів:</label>
               <select id="pdf-variants-count" class="pdf-select">
-                <option value="1">1 варіант (${options.questions ? options.questions.length : 10} питань)</option>
+                <option value="1">1 варіант (питань: ${options.questions ? options.questions.length : 10})</option>
                 <option value="2" selected>2 варіанти (перемішані запитання)</option>
               </select>
             </div>

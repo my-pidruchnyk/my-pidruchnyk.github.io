@@ -150,6 +150,13 @@ export default {
 
       // ---------- учень ----------
       if (p === '/join' && req.method === 'POST') {
+        // захист від засмічення класу: не більше 100 приєднань за годину з однієї адреси
+        // (уся школа часто виходить в інтернет з однієї адреси, тож поріг високий)
+        const ip = req.headers.get('CF-Connecting-IP') || 'x', jip = 'join:' + ip;
+        await env.DB.prepare('DELETE FROM attempts WHERE ts < ?').bind(now - 864e5).run();
+        const { n: joins } = await env.DB.prepare('SELECT COUNT(*) AS n FROM attempts WHERE ip = ? AND ts > ?').bind(jip, now - 3600e3).first();
+        if (joins >= 100) return fail(req, 429, 'Забагато спроб. Спробуй за годину.');
+        await env.DB.prepare('INSERT INTO attempts (ip, ts) VALUES (?, ?)').bind(jip, now).run();
         const b = await body(req);
         const code = String(b.code ?? '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
         const name = cleanName(b.name);

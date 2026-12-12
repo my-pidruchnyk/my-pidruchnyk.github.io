@@ -9,9 +9,9 @@
    Нічого не надсилається на сервери. Якщо розпізнавання не вдалося — лишається підсвітка в тексті сторінки. */
 (() => {
   'use strict';
+  const { esc } = window.P8;   // assets/core.js
 
   const DIR = new URL('assets/vendor/tesseract/', location.href).href;
-  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const clean = s => String(s ?? '').toLowerCase().replace(/[’ʼ`‘´]/g, "'").replace(/ё/g, 'е').replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}'-]+$/gu, '');
 
   let pending = null;     // {slug, n, q} — куди щойно перейшли з пошуку

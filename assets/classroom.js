@@ -8,10 +8,10 @@
    Зберігається в браузері: 'p8:class' = { id, secret, className, code, synced }. */
 (() => {
   'use strict';
+  const { esc } = window.P8;   // assets/core.js
   const API = () => window.P8_API;
   const KEY = 'p8:class';
   const SYNC_EVERY = 60e3;   // не частіше ніж раз на хвилину — 100 учнів не навантажать сервер
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const me = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
   const setMe = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch { /* */ } };
   let books = null;

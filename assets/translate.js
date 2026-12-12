@@ -14,10 +14,10 @@
   const key = () => 'p8:tr:' + (mq.matches ? 'mob' : 'desk');
   const isOn = () => { const v = localStorage.getItem(key()); return v == null ? !mq.matches : v === '1'; };
   const has = b => !!b && BOOKS.includes(b.slug);
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const { esc } = window.P8;   // assets/core.js
 
   function load(slug) {
-    return cache[slug] ??= fetch(`books/${slug}/translation.json?v=19.2`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    return cache[slug] ??= fetch(`books/${slug}/translation.json?v=19.4`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   }
 
   function markup(b) {

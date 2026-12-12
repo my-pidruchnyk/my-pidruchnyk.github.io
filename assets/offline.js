@@ -92,7 +92,7 @@
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
     job = null;
-    if (fails && !me.stop) alert(`Не вдалося зберегти ${fails} сторінок — натисни «Докачати», коли буде стабільний інтернет.`);
+    if (fails && !me.stop) alert(`Не вдалося зберегти сторінок: ${fails} — натисни «Докачати», коли буде стабільний інтернет.`);
     paint(book);
   }
 

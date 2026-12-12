@@ -7,17 +7,11 @@
    - Прямий експорт згенерованого тесту в PDF через модуль PdfExport */
 (() => {
   'use strict';
+  const { esc, store, pl } = window.P8;   // assets/core.js
 
   const FS = [0.85, 1, 1.15, 1.3, 1.5, 1.75];
 
-  const store = {
-    get(k) { try { return JSON.parse(localStorage.getItem('p8:' + k)); } catch { return null; } },
-    set(k, v) { try { localStorage.setItem('p8:' + k, JSON.stringify(v)); } catch {} },
-  };
 
-  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({
-    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-  }[c]));
 
   function shuffle(arr) {
     const a = [...arr];
@@ -51,11 +45,7 @@
 
   const correctTextOf = q => q.type === 'input' ? String(q.expectedAnswer ?? '') : String(q.options?.[q.correctIndex] ?? '');
 
-  // 1 питання, 2–4 питання, 5+ питань (11–14 — питань)
-  function questionsWord(n) {
-    const d = n % 10, h = n % 100;
-    return (d === 1 && h !== 11) || (d >= 2 && d <= 4 && (h < 12 || h > 14)) ? 'питання' : 'питань';
-  }
+  const questionsWord = n => pl(n, 'питання', 'питання', 'питань');   // 1 питання, 2–4 питання, 5+ питань
 
   const MistakeBank = {
     all() { const v = store.get(MB_KEY); return Array.isArray(v) ? v : []; },
@@ -973,7 +963,7 @@
               <span class="quiz-page-tag">${esc(this.pageLabel)}</span>
             </div>
             <h2 id="quiz-title" class="quiz-title">
-              ${this.isSubmitted ? 'Результати тесту' : (this.pageLabel ? `${esc(this.pageLabel)} (${this.questions.length} завдань)` : `Тест на ${this.questions.length} питань`)}
+              ${this.isSubmitted ? 'Результати тесту' : (this.pageLabel ? `${esc(this.pageLabel)} (${this.questions.length} ${questionsWord(this.questions.length).replace('питан', 'завдан')})` : `Тест на ${this.questions.length} ${questionsWord(this.questions.length)}`)}
             </h2>
             <div class="quiz-header-actions">
               <button type="button" class="qpdf-btn" id="quiz-btn-pdf" title="Завантажити цей тест у PDF">📄 PDF</button>

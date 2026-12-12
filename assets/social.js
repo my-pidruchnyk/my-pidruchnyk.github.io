@@ -4,6 +4,7 @@
    Стилі — у кінці assets/app.css (кольори з поточної теми через --cy-*). */
 (() => {
   'use strict';
+  const { esc } = window.P8;   // assets/core.js
 
   const LINKS = [
     {
@@ -104,7 +105,6 @@
      текст копіюється, відкривається гілка чату — лишається вставити й дописати, що не так.
      Посилання на гілку (t.me/c/…) відкривається лише учасникам чату — тому поруч «Приєднатися до чату». */
   const INVITE = 'https://t.me/+LvAKNmPzuSFkNDZi';
-  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   let reportFrom = null;
 
   function reportText(info) {

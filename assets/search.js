@@ -10,8 +10,8 @@
    а запит передаємо в find.js — він підсвітить знайдене прямо на сторінці. */
 (() => {
   'use strict';
+  const { esc, plural } = window.P8;   // assets/core.js
 
-  const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const norm = s => String(s ?? '')
     .replace(/-\s*\n\s*/g, '')                 // перенос слова в тексті сторінки: «фото-\nсинтез»
     .toLowerCase()
@@ -135,10 +135,6 @@
     return out;
   }
 
-  const plural = (n, one, few, many) => {
-    const a = n % 10, b = n % 100;
-    return `${n} ${a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many}`;
-  };
 
   // ---------------------------------------------------------------- два місця пошуку
   const curHash = () => {

@@ -7,6 +7,7 @@
           app.js → Progress.html() — блок під привітанням на головній. */
 (() => {
   'use strict';
+  const { plural } = window.P8;   // assets/core.js
 
   const KEY = 'p8:progress';
   const READ_MS = 8000;
@@ -94,10 +95,6 @@
     };
   }
 
-  const plural = (n, one, few, many) => {
-    const a = n % 10, b = n % 100;
-    return `${n} ${a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many}`;
-  };
 
   function html() {
     const s = stats();
