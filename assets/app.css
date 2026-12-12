@@ -4610,3 +4610,17 @@ code { font-family: var(--f-mono, monospace); letter-spacing: .08em; }
 .fire { display: block; object-fit: contain; pointer-events: none; }
 .em-fire .fire { width: 1.9em; height: 1.9em; margin: -0.3em -0.35em -0.1em; }
 .em-fire { vertical-align: -0.5em; }
+
+/* намальовані емблеми (Gemini) — свій набір для кожної теми; браузер вантажить лише файл поточної теми */
+:root { --emi: url(icons/emblems/neon.webp?v=20.1); }
+html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=20.1); }
+html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=20.1); }
+html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=20.1); }
+html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=20.1); }
+html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=20.1); }
+html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=20.1); }
+html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=20.1); }
+html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=20.1); }
+html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=20.1); }
+html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=20.1); }
+.emblem.emi { display: block; flex: none; background: var(--emi) 0 0 / 500% 500% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }

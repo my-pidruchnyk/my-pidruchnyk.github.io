@@ -70,7 +70,14 @@
   // шестикутник із заокругленими кутами, вписаний у 48×48
   const HEX = 'M24 2.5c1.2 0 2.3.3 3.3.9l14 8.1c2 1.2 3.3 3.3 3.3 5.7v13.6c0 2.4-1.3 4.5-3.3 5.7l-14 8.1c-2 1.2-4.6 1.2-6.6 0l-14-8.1c-2-1.2-3.3-3.3-3.3-5.7V17.2c0-2.4 1.3-4.5 3.3-5.7l14-8.1c1-.6 2.1-.9 3.3-.9z';
   let uid = 0;
+  // великі значки (предмети й розділи головної) — намальовані картинки, окремий набір для кожної теми:
+  // assets/icons/emblems/<тема>.webp — спрайт 5×5 у цьому порядку; тема підставляє свій файл через --emi в app.css
+  const PIC = ['ukr-mova', 'ukr-lit', 'zar-lit', 'english', 'algebra', 'geometria', 'fizyka', 'khimiia',
+    'biolohiia', 'heohrafiia', 'istoriia-ukr', 'vsesvitnia', 'hromadianska', 'pidpryiemnytstvo', 'informatyka',
+    'tekhnolohii', 'mystetstvo', 'zdorovia', 'tests', 'sr', 'kr', 'exams', 'marks', 'mistakes'];
   function Emblem(name, size = 44) {
+    const k = size >= 32 ? PIC.indexOf(name) : -1;
+    if (k >= 0) return `<span class="emblem emi" style="width:${size}px;height:${size}px;background-position:${(k % 5) * 25}% ${Math.floor(k / 5) * 25}%" aria-hidden="true"></span>`;
     const id = 'em' + (++uid);
     const glyph = G[name] || G.book;
     return `<svg class="emblem" width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -104,7 +111,7 @@
   // 🔥 — не медаль, а справжній живий вогонь: 8 кадрів полум'я (намальовані Gemini, фон прибрано),
   // зібрані в анімований WebP з прозорим тлом (assets/icons/fire.webp, ≈40 КБ).
   function Fire(size = 20) {
-    return `<img class="fire" src="assets/icons/fire.webp?v=20.0" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
+    return `<img class="fire" src="assets/icons/fire.webp?v=20.1" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
   }
   window.Fire = Fire;
   const RX = /\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu;
