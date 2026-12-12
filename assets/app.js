@@ -411,28 +411,31 @@
       : '';
     // ⭐ закладка й 📝 нотатка (assets/marks.js)
     const marks = window.Marks ? window.Marks.head(state.book.slug, n) : '';
+    // ліві поля: ⚡ ТЕСТ, 📝 нотатка, 📥 офлайн — один стовпчик кнопок
+    const quiz = t && window.Quiz?.hasQuestions(t, state.book, state.page)
+      ? `<button class="nb-margin-quiz" id="btn-quiz-launch" type="button" aria-label="Пройти тест до сторінки (12 питань)" title="Пройти тест (12 питань)">
+          <span class="nb-mq-ico" aria-hidden="true">⚡</span>
+          <span class="nb-mq-txt">ТЕСТ</span>
+          <span class="nb-mq-cnt">12</span>
+        </button>` : '';
+    const side = quiz + (window.Marks?.marginBtn(state.book.slug, n) || '') + (window.Offline?.marginBtn() || '');
+    if (side) html += `<div class="nb-margin">${side}</div>`;
+    // блоки нотатки й збереження — одразу під рядком кнопок (відкриваються кнопками з полів)
+    const extras = (window.Marks ? window.Marks.body(state.book.slug, n) : '') + (window.Offline ? window.Offline.html() : '');
     if (!t) {
-      html += `<div class="nb-head">${font}${marks}${report}</div>`;
+      html += `<div class="nb-head">${font}${marks}${report}</div>` + extras;
       html += state.thesesOffline
         ? `<div class="empty"><b>Немає інтернету</b><span>Конспект цього підручника ще не збережений у телефоні. Відкрий підручник один раз з інтернетом — і далі він працюватиме й без нього.</span></div>`
         : `<div class="empty"><b>Тез ще немає</b><span>Для сторінки ${lb || n} конспект ще не згенеровано. Сторінку можна читати зліва.</span></div>`;
     } else {
-      if (window.Quiz && window.Quiz.hasQuestions(t, state.book, state.page)) {
-        html += `<button class="nb-margin-quiz" id="btn-quiz-launch" type="button" aria-label="Пройти тест до сторінки (12 питань)" title="Пройти тест (12 питань)">
-          <span class="nb-mq-ico" aria-hidden="true">⚡</span>
-          <span class="nb-mq-txt">ТЕСТ</span>
-          <span class="nb-mq-cnt">12</span>
-        </button>`;
-      }
       html += `<div class="nb-head"><span class="nb-kind">${esc(KIND[t.kind] || 'Сторінка')}</span>${font}${speak}${marks}${report}</div>`;
+      html += extras;
       if (t.title) html += `<h2>${esc(t.title)}</h2>`;
       if (t.points?.length) html += `<ul class="points">${t.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`;
       if (t.formulas?.length) html += `<h3>Формули</h3>${t.formulas.map(f => `<div class="formula">${esc(f)}</div>`).join(' ')}`;
       if (t.terms?.length) html += `<h3>Запам'ятай</h3><dl class="terms">${t.terms.map(x => `<div><dt>${esc(x.term)}</dt><dd>${esc(x.def)}</dd></div>`).join('')}</dl>`;
       if (t.example) html += `<h3>Приклад</h3><p class="example">${esc(t.example)}</p>`;
     }
-    if (window.Marks) html += window.Marks.body(state.book.slug, n);
-    if (window.Offline) html += window.Offline.html();   // 📥 зберегти весь підручник (assets/offline.js)
     html += `<details class="raw" id="raw"><summary>Текст сторінки</summary><pre id="rawtext">…</pre></details>`;
     el.innerHTML = html;
     window.PageTr?.notes(state.book, n, el);   // словничок сторінки (лише англійська)
@@ -451,6 +454,13 @@
     };
     window.Marks?.bind(el, state.book, n, lb, t?.title);
     window.Offline?.paint(state.book);
+    const offBtn = document.getElementById('btn-off'), offBox = document.getElementById('nb-off');
+    if (offBtn && offBox) offBtn.onclick = () => {
+      offBox.hidden = !offBox.hidden;
+      offBtn.setAttribute('aria-expanded', String(!offBox.hidden));
+      offBtn.classList.toggle('on', !offBox.hidden);
+      if (!offBox.hidden) offBox.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    };
     document.getElementById('btn-quiz-launch')?.addEventListener('click', triggerQuiz);
     document.getElementById('btn-tts')?.addEventListener('click', e => window.Speech?.toggle(e.currentTarget, el));
     document.getElementById('btn-report')?.addEventListener('click', e => window.Social?.report({

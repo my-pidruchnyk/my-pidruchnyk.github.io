@@ -22,9 +22,13 @@
   function head(slug, n) {
     const r = get(slug, n);
     return `<button type="button" class="nb-mark${r.star ? ' on' : ''}" id="btn-star" aria-pressed="${!!r.star}"
-        title="${r.star ? 'Прибрати закладку' : 'Додати закладку на цю сторінку'}"><span aria-hidden="true">${r.star ? '★' : '☆'}</span><span class="nb-mark-t"> Закладка</span></button>
-      <button type="button" class="nb-mark${r.note ? ' on' : ''}" id="btn-note" aria-expanded="${!!r.note}"
-        title="Моя нотатка до сторінки"><span aria-hidden="true">📝</span><span class="nb-mark-t"> Нотатка</span></button>`;
+        title="${r.star ? 'Прибрати закладку' : 'Додати закладку на цю сторінку'}"><span aria-hidden="true">${r.star ? '★' : '☆'}</span><span class="nb-mark-t"> Закладка</span></button>`;
+  }
+  // 📝 на лівих полях — під кнопкою «ТЕСТ»
+  function marginBtn(slug, n) {
+    const r = get(slug, n);
+    return `<button type="button" class="nb-margin-quiz nb-mb${r.note ? ' on' : ''}" id="btn-note" aria-expanded="${!!r.note}"
+        title="Моя нотатка до сторінки" aria-label="Моя нотатка до сторінки"><span class="nb-mq-ico" aria-hidden="true">📝</span><span class="nb-mq-txt">НОТАТКА</span></button>`;
   }
   function body(slug, n) {
     const r = get(slug, n);
@@ -139,5 +143,5 @@
     ov.querySelector('.auth-modal-close').focus();
   }
 
-  window.Marks = { head, body, bind, hubCard, openList, count };
+  window.Marks = { head, marginBtn, body, bind, hubCard, openList, count };
 })();

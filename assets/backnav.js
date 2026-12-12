@@ -7,6 +7,9 @@
 (() => {
   'use strict';
   const SEL = '.auth-modal-overlay, .quiz-overlay';
+  // браузер при «Назад» повертає збережену прокрутку, але поки вікно ще відкрите, сторінку прокручувати
+  // заборонено (overflow: hidden) — і вона стрибала на самий верх. Прокрутку ведемо самі: лишається, де була.
+  if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
   let stack = [];        // відкриті вікна в порядку відкриття
   let ownPops = 0;       // скільки popstate спричинили ми самі (history.go) — їх пропускаємо
   let byBack = 0;        // скільки вікон закриваємо через «Назад» (їхні записи історія вже прибрала)

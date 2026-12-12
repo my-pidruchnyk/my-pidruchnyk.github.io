@@ -18,7 +18,12 @@
   }
   const mb = bytes => (bytes / 1048576).toFixed(0);
 
-  function html() { return ok ? `<div class="nb-off" id="nb-off" aria-live="polite"></div>` : ''; }
+  function html() { return ok ? `<div class="nb-off" id="nb-off" aria-live="polite" hidden></div>` : ''; }
+  // 📥 на лівих полях — під кнопкою «ТЕСТ»; відкриває/ховає блок збереження
+  function marginBtn() {
+    return ok ? `<button type="button" class="nb-margin-quiz nb-mb" id="btn-off" aria-expanded="false"
+        title="Зберегти підручник у телефоні (читати без інтернету)" aria-label="Зберегти підручник у телефоні"><span class="nb-mq-ico" aria-hidden="true">📥</span><span class="nb-mq-txt">ОФЛАЙН</span></button>` : '';
+  }
 
   async function paint(book) {
     const el = document.getElementById('nb-off');
@@ -96,5 +101,5 @@
     paint(book);
   }
 
-  window.Offline = { html, paint, saved: savedCount };
+  window.Offline = { html, marginBtn, paint, saved: savedCount };
 })();
