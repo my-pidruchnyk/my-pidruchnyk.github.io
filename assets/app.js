@@ -1053,7 +1053,9 @@
     if (!b || !ready(b)) { go(); renderHome(); return; }
     state.book = b; state.texts = null;
     state.page = Math.min(Math.max(page || store.get('last:' + slug) || 1, 1), b.pages);
-    try { state.theses = (await getJSON(`books/${slug}/theses.json`)).pages || {}; } catch { state.theses = {}; }
+    state.thesesOffline = false;
+    try { state.theses = (await getJSON(`books/${slug}/theses.json`)).pages || {}; }
+    catch { state.theses = {}; state.thesesOffline = !navigator.onLine; }   // без інтернету й не збережено — скажемо про це чесно
     renderReader();
   }
 
@@ -1228,7 +1230,9 @@
       : '';
     if (!t) {
       html += `<div class="nb-head">${font}${report}</div>`;
-      html += `<div class="empty"><b>Тез ще немає</b><span>Для сторінки ${lb || n} конспект ще не згенеровано. Сторінку можна читати зліва.</span></div>`;
+      html += state.thesesOffline
+        ? `<div class="empty"><b>Немає інтернету</b><span>Конспект цього підручника ще не збережений у телефоні. Відкрий підручник один раз з інтернетом — і далі він працюватиме й без нього.</span></div>`
+        : `<div class="empty"><b>Тез ще немає</b><span>Для сторінки ${lb || n} конспект ще не згенеровано. Сторінку можна читати зліва.</span></div>`;
     } else {
       if (window.Quiz && window.Quiz.hasQuestions(t, state.book, state.page)) {
         html += `<button class="nb-margin-quiz" id="btn-quiz-launch" type="button" aria-label="Пройти тест до сторінки (12 питань)" title="Пройти тест (12 питань)">

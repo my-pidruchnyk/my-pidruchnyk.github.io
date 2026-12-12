@@ -8,7 +8,7 @@
      тож уже відкриті сторінки читаються й без інтернету.
    Голос (assets/voice) і розпізнавання (assets/vendor/tesseract) мають свої кеші — тут не дублюємо.
    Нова версія сайту → змінити VERSION, щоб прибрати старий кеш файлів. */
-const VERSION = '18.8';
+const VERSION = '18.9';
 const APP = 'p8-app-' + VERSION;      // оболонка: index.html, скрипти, стилі, іконки
 const DATA = 'p8-data';               // books.json, theses/text/translation.json
 const PAGES = 'p8-pages';             // картинки сторінок
@@ -70,14 +70,15 @@ async function staleWhileRevalidate(e, req) {
 }
 
 // без інтернету сторінки, якої ще не відкривали, немає — замість «зламаної» картинки показуємо пояснення (не зберігаємо)
-const NO_PAGE = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1600"><rect width="1200" height="1600" fill="#0d1230"/>
+const NO_PAGE = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1600" viewBox="0 0 1200 1600"><rect width="1200" height="1600" fill="#0d1230"/>
 <rect x="40" y="40" width="1120" height="1520" rx="36" fill="none" stroke="#2a3a7a" stroke-width="6" stroke-dasharray="24 18"/>
 <text x="600" y="640" font-size="200" text-anchor="middle">📡</text>
 <g font-family="system-ui,-apple-system,Segoe UI,Roboto,sans-serif" text-anchor="middle" fill="#eaf6ff">
 <text x="600" y="840" font-size="64" font-weight="700">Немає інтернету</text>
 <text x="600" y="940" font-size="44" fill="#9fb3d9">Цю сторінку ще не відкривали з інтернетом,</text>
 <text x="600" y="1000" font-size="44" fill="#9fb3d9">тож вона не збережена в телефоні.</text>
-<text x="600" y="1110" font-size="44" fill="#7cf5c3">А конспект цієї сторінки працює й без інтернету ✓</text></g></svg>`;
+<text x="600" y="1110" font-size="44" fill="#7cf5c3">Конспект працює, якщо цей підручник</text>
+<text x="600" y="1170" font-size="44" fill="#7cf5c3">уже відкривали з інтернетом</text></g></svg>`;
 
 async function cacheFirst(req, cacheName, trim) {
   const cache = await caches.open(cacheName);
