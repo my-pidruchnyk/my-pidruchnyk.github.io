@@ -32,10 +32,10 @@
     return n;
   }
 
-  function touchDay(kind) {
+  function touchDay(kind, inc = 1) {
     const k = dayKey();
     const day = st.days[k] || (st.days[k] = { pages: 0, tests: 0 });
-    day[kind]++;
+    day[kind] += inc;
     st.best = Math.max(st.best || 0, streak());
     save();
   }
@@ -48,8 +48,9 @@
     timer = setTimeout(() => {
       st = load();                                        // інша вкладка могла щось додати
       const list = st.pages[slug] || (st.pages[slug] = []);
-      if (!list.includes(n)) list.push(n);
-      touchDay('pages');
+      const fresh = !list.includes(n);
+      if (fresh) list.push(n);
+      touchDay('pages', fresh ? 1 : 0);   // повторно відкрита сторінка — день навчання так, але «сьогодні +1» ні
     }, READ_MS);
   }
   function leave() { clearTimeout(timer); }
