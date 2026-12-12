@@ -4494,3 +4494,16 @@ html .quiz-overlay .quiz-dialog {
   .quiz-header .quiz-title { flex: 1 1 100%; order: 2; }
   .quiz-header-actions { order: 3; }
 }
+/* вміст вікон не ширший за вікно (СР/КР/Екзамени на телефоні обрізались праворуч) */
+html .auth-modal-overlay .auth-modal-box > .auth-modal-body { grid-template-columns: minmax(0, 1fr); overflow-x: hidden; }
+html .auth-modal-overlay .auth-modal-body > *,
+html .auth-modal-overlay .auth-modal-body :is(.pdf-cfg-group, .em-section, label) { min-width: 0; max-width: 100%; }
+html .auth-modal-overlay .auth-modal-body :is(select, input:not([type="checkbox"]):not([type="radio"])) { max-width: 100%; min-width: 0; }
+html .auth-modal-overlay .auth-modal-body :is(.em-subj-chips, .wm-vbtns) { flex-wrap: wrap; }
+/* повзунки СР/КР/Екзаменів: на вузькому екрані підпис зверху, повзунок і число — під ним */
+@media (max-width: 420px) {
+  .wm-slider-row { flex-wrap: wrap; row-gap: 2px; }
+  .wm-sl-lbl { min-width: 0; flex: 1 1 100%; }
+  .wm-slider-row input[type=range] { min-width: 0; }
+  .wm-sl-val { flex: none; }
+}

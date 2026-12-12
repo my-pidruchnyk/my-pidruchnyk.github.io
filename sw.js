@@ -8,7 +8,7 @@
      тож уже відкриті сторінки читаються й без інтернету.
    Голос (assets/voice) і розпізнавання (assets/vendor/tesseract) мають свої кеші — тут не дублюємо.
    Нова версія сайту → змінити VERSION, щоб прибрати старий кеш файлів. */
-const VERSION = '18.5';
+const VERSION = '18.6';
 const APP = 'p8-app-' + VERSION;      // оболонка: index.html, скрипти, стилі, іконки
 const DATA = 'p8-data';               // books.json, theses/text/translation.json
 const PAGES = 'p8-pages';             // картинки сторінок

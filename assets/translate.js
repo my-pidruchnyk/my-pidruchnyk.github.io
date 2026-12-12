@@ -17,7 +17,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
   function load(slug) {
-    return cache[slug] ??= fetch(`books/${slug}/translation.json?v=18.5`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    return cache[slug] ??= fetch(`books/${slug}/translation.json?v=18.6`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   }
 
   function markup(b) {
