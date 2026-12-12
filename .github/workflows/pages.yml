@@ -29,7 +29,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Прибрати те, що сайту не потрібне (бот, інструменти, службове)
-        run: rm -rf .git .github bot tools docs
+        run: rm -rf .git .github bot tools docs server
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

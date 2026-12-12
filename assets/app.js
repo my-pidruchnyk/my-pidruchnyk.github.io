@@ -935,6 +935,7 @@
             <span class="cy-me" aria-hidden="true">${state.books.grade}</span>
           </header>
           ${window.Progress ? window.Progress.html() : ''}
+          ${window.Classroom ? window.Classroom.homeHtml() : ''}
           <section class="cy-hello">${hello}</section>
           
           <!-- 4 ключові розділи контролю знань (хаби) -->
@@ -1037,6 +1038,7 @@
       el.addEventListener('click', () => openBook(el.dataset.slug)));
     document.getElementById('to-list')?.addEventListener('click', () => document.getElementById('list').scrollIntoView({ behavior: 'smooth' }));
     document.getElementById('btn-teacher-top')?.addEventListener('click', () => window.TeacherAuth?.openAuthModal());
+    window.Classroom?.onHome();   // «👥 Мій клас» + надіслати вчителю свіжий підсумок (assets/classroom.js)
     app.querySelectorAll('.cy-hub-card').forEach(card => {
       const hub = card.dataset.hub;
       card.addEventListener('click', () => {

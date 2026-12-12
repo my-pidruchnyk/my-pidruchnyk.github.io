@@ -1,0 +1,11 @@
+# Сервер «Мого підручника» на Cloudflare Workers: справжній вхід учителя й класи.
+# Розгортання: cd server && npx wrangler deploy   (секрети — npx wrangler secret put …, у git їх немає)
+name = "pidruchnyk-api"
+main = "src/index.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pidruchnyk-db"
+database_id = "1404d749-116e-47b0-af2d-87eeec2aa167"

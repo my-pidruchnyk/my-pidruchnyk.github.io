@@ -55,13 +55,17 @@
   function leave() { clearTimeout(timer); }
 
   // ---- тести ----
-  function test({ correct = 0, total = 0 } = {}) {
+  function test({ correct = 0, total = 0, slug = '' } = {}) {
     if (!total) return;
     st = load();
     st.tests.count++;
     st.tests.correct += correct;
     st.tests.total += total;
+    // по предметах — для вчителя класу (assets/classroom.js); «різне» — тест з кількох предметів
+    const subj = (st.subj ||= {}), k = slug || 'різне', x = (subj[k] ||= { n: 0, c: 0, t: 0 });
+    x.n++; x.c += correct; x.t += total;
     touchDay('tests');
+    window.Classroom?.sync();
   }
 
   function stats() {
@@ -82,6 +86,9 @@
       tests: st.tests.count,
       accuracy: st.tests.total ? Math.round(st.tests.correct / st.tests.total * 100) : null,
       daysTotal: Object.keys(st.days).length,
+      lastDay: Object.keys(st.days).sort().pop() || null,
+      pagesBy: Object.fromEntries(Object.entries(st.pages).map(([k, l]) => [k, l.length])),
+      testsBy: st.subj || {},
       week,
     };
   }

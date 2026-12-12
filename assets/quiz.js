@@ -788,6 +788,7 @@
       window.Progress?.test({
         correct: this.questions.filter((q, i) => isAnswerCorrect(q, this.answers[i])).length,
         total: this.questions.length,
+        slug: this.book?.slug || '',
       });
       this.render();
       this.applyFontScale();

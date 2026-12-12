@@ -1,5 +1,5 @@
 /* Модуль авторизації вчителів та навігаційних розділів (Auth & Hubs)
-   - Авторизація викладача за кодом доступу (збереження сесії в localStorage)
+   - Авторизація викладача за кодом доступу: код перевіряє сервер (server/src/index.js), сесія — токен на 30 днів у localStorage
    - Індикація статусу вчителя у шапці сайту
    - Підтримка ролей для майбутнього доступу до PDF-відповідей
    - Навігаційні заглушки для розділів «Тести», «СР», «КР», «Екзамени» */
@@ -11,27 +11,14 @@
     set(k, v) { try { localStorage.setItem('p8:' + k, JSON.stringify(v)); } catch {} },
   };
 
-  // Очищення старих сесій (скидання для всіх попередніх користувачів)
-  const AUTH_VERSION = 'v3_secure_reset';
+  // Адреса сервера (server/ — Cloudflare Worker). Для перевірок можна підмінити: localStorage 'p8:api'.
+  const API = window.P8_API = store.get('api') || 'https://pidruchnyk-api.my-pidruchnyk.workers.dev';
+  // Очищення старих сесій: з v4 код учителя перевіряє лише сервер (раніше — хеш у цьому файлі, його можна було підібрати)
+  const AUTH_VERSION = 'v4_server';
   if (store.get('authVersion') !== AUTH_VERSION) {
     store.set('teacherAuth', null);
     store.set('authVersion', AUTH_VERSION);
   }
-
-  // Криптографічний хеш SHA-256 пароля доступу (сам пароль відсутній у вихідному коді)
-  const TEACHER_HASH = '5a5db6f1347483b1019bc66cd976640ea38bc7c1115f8dbc349847288f5c60d1';
-
-  async function sha256Hex(str) {
-    if (window.crypto && crypto.subtle) {
-      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(str));
-      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
-    }
-    // Простий резервний хеш якщо SubtleCrypto недоступний
-    let h = 0;
-    for (let i = 0; i < str.length; i++) h = ((h << 5) - h + str.charCodeAt(i)) | 0;
-    return String(h);
-  }
-
   const HUB_INFO = {
     tests: {
       title: 'Тести до підручників',
@@ -76,29 +63,28 @@
 
     isAuthorized() {
       const s = store.get('teacherAuth');
-      return !!(s && s.authorized === true);
+      return !!(s && s.authorized === true && s.token && s.exp > Date.now());
     }
-
     getTeacherData() {
       return store.get('teacherAuth');
     }
-
+    token() { return this.isAuthorized() ? store.get('teacherAuth').token : null; }
+    // код перевіряє сервер; повертає '' — успіх, або текст помилки
     async login(passcode) {
-      if (!passcode) return false;
-      const clean = String(passcode).trim().toUpperCase();
-      const hash = await sha256Hex(clean);
-      if (hash === TEACHER_HASH) {
-        store.set('teacherAuth', {
-          authorized: true,
-          role: 'teacher',
-          loginTime: Date.now()
-        });
+      const code = String(passcode || '').trim();
+      if (!code) return 'Введіть код доступу.';
+      if (!navigator.onLine) return 'Для входу потрібен інтернет.';
+      try {
+        const r = await fetch(API + '/teacher/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || !d.token) return d.error || 'Не вдалося увійти. Спробуйте ще раз.';
+        store.set('teacherAuth', { authorized: true, role: 'teacher', token: d.token, loginTime: Date.now(), exp: Date.now() + (d.days || 30) * 864e5 - 36e5 });
         this.updateHeaderButtons();
-        return true;
+        return '';
+      } catch {
+        return 'Немає зв\'язку з сервером. Перевірте інтернет.';
       }
-      return false;
     }
-
     logout() {
       store.set('teacherAuth', null);
       this.updateHeaderButtons();
@@ -154,13 +140,14 @@
               <div class="auth-status-card">
                 <div class="auth-status-badge">✓ Статус підтверджено</div>
                 <h4>Викладач 8 класу</h4>
-                <p>Ваша сесія активна. Статус вчителя зберігається на цьому пристрої.</p>
+                <p>Вхід підтверджено сервером. Сесія діє 30 днів на цьому пристрої.</p>
                 <div class="auth-privilege-info">
-                  <strong>Доступ до матеріалів:</strong>
-                  <span>У наступних етапах тут буде активовано прямий доступ до відповідей та розв'язків у PDF до підручників і робіт.</span>
+                  <strong>Що доступно:</strong>
+                  <span>Відповіді в PDF до СР, КР та екзаменів і «👥 Мої класи» — прогрес учнів вашого класу.</span>
                 </div>
               </div>
               <div class="auth-actions">
+                ${window.Classroom ? '<button type="button" class="auth-submit-btn" id="btn-my-classes">👥 Мої класи</button>' : ''}
                 <button type="button" class="auth-logout-btn" id="btn-auth-logout">Вийти з кабінету</button>
                 <button type="button" class="auth-cancel-btn" id="btn-auth-cancel">Закрити</button>
               </div>
@@ -193,6 +180,10 @@
       document.getElementById('btn-auth-cancel')?.addEventListener('click', () => this.closeModal());
 
       if (isAuth) {
+        document.getElementById('btn-my-classes')?.addEventListener('click', () => {
+          this.closeModal();
+          window.Classroom?.openTeacher();
+        });
         document.getElementById('btn-auth-logout')?.addEventListener('click', () => {
           this.logout();
           this.closeModal();
@@ -205,13 +196,13 @@
         form?.addEventListener('submit', async () => {
           const submitBtn = document.getElementById('btn-auth-submit');
           if (submitBtn) submitBtn.disabled = true;
-          const ok = await this.login(input.value);
+          const errText = await this.login(input.value);
           if (submitBtn) submitBtn.disabled = false;
-          if (ok) {
-            this.closeModal();
+          if (!errText) {
+            this.openAuthModal();   // одразу кабінет: «Мої класи»
           } else {
             const err = document.getElementById('auth-error-msg');
-            if (err) err.hidden = false;
+            if (err) { err.textContent = errText; err.hidden = false; }
             input.focus();
             input.select();
           }

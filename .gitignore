@@ -14,3 +14,7 @@ keystore-password*
 *.env
 .env*
 TG_bots/
+
+node_modules/
+server/.wrangler/
+server/.dev.vars
