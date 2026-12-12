@@ -6,5 +6,6 @@
   "guide_start": "2026-12-02",
   "post_hour_utc": 7,
   "quiz_daily": true,
+  "updates_daily": false,
   "goatcounter_code": "mypidruchnyk"
 }

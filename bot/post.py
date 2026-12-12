@@ -416,7 +416,9 @@ def main() -> None:
             text += updates_footer(commits)
         posts.append(("text", text, f"гайд, день {guide_day} з {len(GUIDE)}"))
     else:
-        if commits and not a.quiz:
+        # технічний пост «Оновлення сайту» (список комітів) — лише якщо ввімкнено в config.json або --updates;
+        # для учнів пишемо короткі людські пости в bot/features/
+        if commits and not a.quiz and (CONFIG.get("updates_daily", True) or a.updates):
             posts.append(("text", updates_post(commits, end.date()),
                           f"оновлення: {plural(len(commits), 'коміт', 'коміти', 'комітів')}"))
         if (CONFIG.get("quiz_daily", True) and not a.updates) or a.quiz:
