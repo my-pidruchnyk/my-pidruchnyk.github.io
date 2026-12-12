@@ -406,29 +406,29 @@
       : '';
     // «Знайшли помилку?» — готовий текст про цю сторінку + перехід у гілку чату (assets/social.js)
     const report = window.Social?.report
-      ? `<button type="button" class="nb-report" id="btn-report" title="Знайшли помилку в тезах? Напишіть нам"
-           aria-label="Повідомити про помилку в тезах цієї сторінки"><span aria-hidden="true">⚠️</span> Помилка?</button>`
+      ? `<button type="button" class="nb-margin-quiz nb-mb" id="btn-report" title="Знайшли помилку в тезах? Напишіть нам"
+           aria-label="Повідомити про помилку в тезах цієї сторінки"><span class="nb-mq-ico" aria-hidden="true">⚠️</span><span class="nb-mq-txt">ПОМИЛКА</span></button>`
       : '';
     // ⭐ закладка й 📝 нотатка (assets/marks.js)
     const marks = window.Marks ? window.Marks.head(state.book.slug, n) : '';
-    // ліві поля: ⚡ ТЕСТ, 📝 нотатка, 📥 офлайн — один стовпчик кнопок
+    // ліві поля: ⚡ ТЕСТ, ☆ закладка, 📝 нотатка, 📥 офлайн, ⚠️ помилка — один стовпчик кнопок
     const quiz = t && window.Quiz?.hasQuestions(t, state.book, state.page)
       ? `<button class="nb-margin-quiz" id="btn-quiz-launch" type="button" aria-label="Пройти тест до сторінки (12 питань)" title="Пройти тест (12 питань)">
           <span class="nb-mq-ico" aria-hidden="true">⚡</span>
           <span class="nb-mq-txt">ТЕСТ</span>
           <span class="nb-mq-cnt">12</span>
         </button>` : '';
-    const side = quiz + (window.Marks?.marginBtn(state.book.slug, n) || '') + (window.Offline?.marginBtn() || '');
+    const side = quiz + (window.Marks?.marginBtn(state.book.slug, n) || '') + (window.Offline?.marginBtn() || '') + report;
     if (side) html += `<div class="nb-margin">${side}</div>`;
     // блоки нотатки й збереження — одразу під рядком кнопок (відкриваються кнопками з полів)
     const extras = (window.Marks ? window.Marks.body(state.book.slug, n) : '') + (window.Offline ? window.Offline.html() : '');
     if (!t) {
-      html += `<div class="nb-head">${font}${marks}${report}</div>` + extras;
+      html += `<div class="nb-head">${font}${marks}</div>` + extras;
       html += state.thesesOffline
         ? `<div class="empty"><b>Немає інтернету</b><span>Конспект цього підручника ще не збережений у телефоні. Відкрий підручник один раз з інтернетом — і далі він працюватиме й без нього.</span></div>`
         : `<div class="empty"><b>Тез ще немає</b><span>Для сторінки ${lb || n} конспект ще не згенеровано. Сторінку можна читати зліва.</span></div>`;
     } else {
-      html += `<div class="nb-head"><span class="nb-kind">${esc(KIND[t.kind] || 'Сторінка')}</span>${font}${speak}${marks}${report}</div>`;
+      html += `<div class="nb-head"><span class="nb-kind">${esc(KIND[t.kind] || 'Сторінка')}</span>${font}${speak}${marks}</div>`;
       html += extras;
       if (t.title) html += `<h2>${esc(t.title)}</h2>`;
       if (t.points?.length) html += `<ul class="points">${t.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`;

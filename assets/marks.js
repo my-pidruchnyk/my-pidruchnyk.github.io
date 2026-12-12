@@ -19,15 +19,13 @@
   }
   const count = () => Object.keys(load()).length;
 
-  function head(slug, n) {
-    const r = get(slug, n);
-    return `<button type="button" class="nb-mark${r.star ? ' on' : ''}" id="btn-star" aria-pressed="${!!r.star}"
-        title="${r.star ? 'Прибрати закладку' : 'Додати закладку на цю сторінку'}"><span aria-hidden="true">${r.star ? '★' : '☆'}</span><span class="nb-mark-t"> Закладка</span></button>`;
-  }
-  // 📝 на лівих полях — під кнопкою «ТЕСТ»
+  function head() { return ''; }   // ☆ і 📝 тепер на лівих полях (marginBtn)
+  // ☆ закладка й 📝 нотатка на лівих полях — під кнопкою «ТЕСТ»
   function marginBtn(slug, n) {
     const r = get(slug, n);
-    return `<button type="button" class="nb-margin-quiz nb-mb${r.note ? ' on' : ''}" id="btn-note" aria-expanded="${!!r.note}"
+    return `<button type="button" class="nb-margin-quiz nb-mb${r.star ? ' on' : ''}" id="btn-star" aria-pressed="${!!r.star}"
+        title="${r.star ? 'Прибрати закладку' : 'Додати закладку на цю сторінку'}" aria-label="Закладка на цю сторінку"><span class="nb-mq-ico" aria-hidden="true">${r.star ? '★' : '☆'}</span><span class="nb-mq-txt">ЗАКЛАДКА</span></button>
+      <button type="button" class="nb-margin-quiz nb-mb${r.note ? ' on' : ''}" id="btn-note" aria-expanded="${!!r.note}"
         title="Моя нотатка до сторінки" aria-label="Моя нотатка до сторінки"><span class="nb-mq-ico" aria-hidden="true">📝</span><span class="nb-mq-txt">НОТАТКА</span></button>`;
   }
   function body(slug, n) {
@@ -48,7 +46,7 @@
       put(book.slug, n, { ...meta, star: on });
       star.classList.toggle('on', on);
       star.setAttribute('aria-pressed', String(on));
-      star.querySelector('span').textContent = on ? '★' : '☆';
+      star.querySelector('.nb-mq-ico').textContent = on ? '★' : '☆';
       star.title = on ? 'Прибрати закладку' : 'Додати закладку на цю сторінку';
     };
     nb.onclick = () => {
