@@ -771,14 +771,17 @@ html .stage .stage-tools button.zoom-nav::before {
 }
 
 /* Кнопка тесту на полях зошита (прямо під номером сторінки) */
+/* кнопки сторінки (тест, закладка, нотатка, офлайн, помилка) — рядок над конспектом */
 .nb-margin {
-  position: absolute;
-  left: 7px;
-  top: 104px;
-  z-index: 2;
   display: flex;
-  flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  margin: 0 0 12px;
+}
+.nb-margin .nb-margin-quiz {
+  flex: 1 1 0;
+  width: auto;
+  min-width: 0;
+  max-width: 110px;
 }
 .nb-margin-quiz {
   position: relative;
@@ -4489,7 +4492,7 @@ html .auth-modal-overlay .auth-modal-body :is(.em-subj-chips, .wm-vbtns) { flex-
 .nb-off:empty, .nb-off[hidden] { display: none; }
 /* 📝 і 📥 на полях: увімкнені — підсвічені */
 .nb-margin-quiz.nb-mb.on { border-color: #ffb84d; box-shadow: 0 0 14px color-mix(in srgb, #ffb84d 45%, transparent); }
-.nb-mb .nb-mq-txt { font-size: 7.5px; letter-spacing: 0; }
+.nb-mb .nb-mq-txt { letter-spacing: .02em; }
 .nb-off-t { flex: 1 1 200px; min-width: 0; }
 .nb-off-b {
   border: 0;
