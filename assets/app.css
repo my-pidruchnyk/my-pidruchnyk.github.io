@@ -4507,3 +4507,111 @@ html .auth-modal-overlay .auth-modal-body :is(.em-subj-chips, .wm-vbtns) { flex-
   .wm-slider-row input[type=range] { min-width: 0; }
   .wm-sl-val { flex: none; }
 }
+
+/* ========================================================
+   ⭐ Закладки й 📝 нотатки (assets/marks.js) та 📥 «Зберегти підручник у телефоні» (assets/offline.js)
+   ======================================================== */
+/* шість карток-розділів на головній — по три в ряд */
+@media (min-width: 601px) {
+  .cy-hubs-grid { grid-template-columns: repeat(3, 1fr); }
+  .cy-hubs-grid > .cy-hub-card,
+  .cy-hubs-grid > .cy-hub-card:nth-child(n+4) { grid-column: auto; }
+}
+.cy-hubs-grid > .cy-hub-card:nth-child(6) { animation-delay: .24s; }
+.cy-hub-card.hub-marks .cy-hub-badge { border-color: color-mix(in srgb, #ffb84d 50%, transparent); color: #ffb84d; }
+
+.nb-mark {
+  height: 23px;
+  padding: 0 10px;
+  border-radius: 99px;
+  border: 1px solid color-mix(in srgb, #ffb84d 45%, var(--desk-edge));
+  background: transparent;
+  color: var(--ink);
+  font: 700 11px/1 var(--f-mono);
+  letter-spacing: .03em;
+  cursor: pointer;
+  transition: background-color .2s ease, border-color .2s ease, scale .25s cubic-bezier(.34, 1.56, .64, 1);
+}
+.nb-mark.on { border-color: #ffb84d; background: color-mix(in srgb, #ffb84d 22%, transparent); }
+.nb-mark:hover { border-color: #ffb84d; }
+.nb-mark:active { scale: .94; }
+#btn-star span:first-child { color: #ffb84d; font-size: 13px; }
+@media (max-width: 420px) { .nb-mark-t { display: none; } }
+
+.nb-note {
+  margin: 14px 0 4px;
+  padding: 10px 12px;
+  border: 1px dashed color-mix(in srgb, #ffb84d 60%, var(--desk-edge));
+  border-radius: 12px;
+  background: color-mix(in srgb, #ffb84d 6%, transparent);
+}
+.nb-note[hidden] { display: none; }
+.nb-note label { display: block; font-weight: 700; font-size: .9em; margin-bottom: 6px; }
+.nb-note label small { font-weight: 400; opacity: .7; }
+.nb-note textarea {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  min-height: 64px;
+  border-radius: 8px;
+  border: 1px solid var(--desk-edge);
+  background: var(--paper, #fff);
+  color: var(--ink);
+  font: inherit;
+  font-size: max(16px, .95em);   /* 16px — щоб телефон не збільшував екран при наборі */
+  padding: 8px 10px;
+}
+.nb-note-st { display: block; min-height: 1.2em; margin-top: 4px; opacity: .7; font-size: .8em; }
+
+.nb-off {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  margin: 16px 0 6px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid color-mix(in srgb, var(--n, #00f0ff) 35%, var(--desk-edge));
+  background: color-mix(in srgb, var(--n, #00f0ff) 6%, transparent);
+  font-size: .85em;
+}
+.nb-off:empty { display: none; }
+.nb-off-t { flex: 1 1 200px; min-width: 0; }
+.nb-off-b {
+  border: 0;
+  border-radius: 99px;
+  padding: 7px 14px;
+  font: 700 12px/1 var(--f-mono);
+  cursor: pointer;
+  color: #050816;
+  background: var(--n, #00f0ff);
+}
+.nb-off-b.ghost { background: transparent; color: var(--ink); border: 1px solid var(--desk-edge); }
+.nb-off-bar { flex: 1 1 100%; height: 6px; border-radius: 99px; background: color-mix(in srgb, var(--ink) 12%, transparent); overflow: hidden; }
+.nb-off-bar i { display: block; height: 100%; background: var(--n, #00f0ff); transition: width .2s ease; }
+
+.mk-box { max-width: 560px; }
+.mk-book + .mk-book { margin-top: 14px; }
+.mk-book h4 { margin: 0 0 6px; font-size: 14px; opacity: .8; }
+.mk-row { display: flex; gap: 6px; align-items: stretch; margin-bottom: 6px; }
+.mk-go {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / .12);
+  background: rgb(255 255 255 / .04);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.mk-go:hover { border-color: #ffb84d; }
+.mk-ico { color: #ffb84d; }
+.mk-txt { min-width: 0; overflow-wrap: anywhere; }
+.mk-txt i { display: block; font-style: normal; opacity: .75; margin-top: 4px; white-space: pre-wrap; font-size: .9em; }
+.mk-del { flex: none; width: 40px; border-radius: 12px; border: 1px solid rgb(255 255 255 / .12); background: transparent; cursor: pointer; }
+.mk-empty { opacity: .8; line-height: 1.5; }

@@ -5,10 +5,11 @@
    • books.json, тези, тексти, переклади: одразу зі збереженого, а свіжу копію з GitHub беремо у фоні
      не частіше ніж раз на DATA_TTL (6 год) — так 30–100 учнів не смикають GitHub щоразу, а оновлення все одно доходять;
    • картинки сторінок підручників: з кешу, а нові — з мережі й зберігаємо (до PAGES_MAX останніх),
-     тож уже відкриті сторінки читаються й без інтернету.
+     тож уже відкриті сторінки читаються й без інтернету; цілий підручник, збережений кнопкою
+     «Зберегти в телефоні» (assets/offline.js), лежить окремо в p8-book-<slug> і не підрізається.
    Голос (assets/voice) і розпізнавання (assets/vendor/tesseract) мають свої кеші — тут не дублюємо.
    Нова версія сайту → змінити VERSION, щоб прибрати старий кеш файлів. */
-const VERSION = '18.9';
+const VERSION = '19.0';
 const APP = 'p8-app-' + VERSION;      // оболонка: index.html, скрипти, стилі, іконки
 const DATA = 'p8-data';               // books.json, theses/text/translation.json
 const PAGES = 'p8-pages';             // картинки сторінок
@@ -107,6 +108,7 @@ self.addEventListener('fetch', e => {
   if (req.method !== 'GET' || req.headers.has('range')) return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return;
+  if (url.searchParams.has('offline')) return;   // «Зберегти підручник» (offline.js) качає сам у свій кеш
   const p = url.pathname;
 
   if (req.mode === 'navigate') {
@@ -118,7 +120,11 @@ self.addEventListener('fetch', e => {
   }
   if (p.startsWith('/assets/voice/') || p.startsWith('/assets/vendor/tesseract/') || p.startsWith('/bot/') || p.startsWith('/api/')) return;
   if (/^\/books\/[^/]+\/pages\/[^/]+\.(webp|jpe?g|png)$/.test(p)) {
-    e.respondWith(cacheFirst(req, PAGES, true).catch(() => new Response(NO_PAGE, { headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'no-store' } })));
+    // спершу — збережений цілий підручник (p8-book-<slug>, offline.js), далі — звичайний кеш сторінок
+    e.respondWith((async () => {
+      const book = await caches.open('p8-book-' + p.split('/')[2]);
+      return (await book.match(req, { ignoreSearch: true })) || cacheFirst(req, PAGES, true);
+    })().catch(() => new Response(NO_PAGE, { headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'no-store' } })));
     return;
   }
   if (p.endsWith('.json') && !p.startsWith('/.well-known/')) { e.respondWith(staleWhileRevalidate(e, req)); return; }

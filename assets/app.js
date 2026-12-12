@@ -992,6 +992,8 @@
                 </div>
               </button>
 
+              ${window.Marks ? window.Marks.hubCard() : ''}
+
               <!-- Банк помилок: колір — з активної теми (CSS-змінні), лічильник оновлює quiz.js (MistakeBank) -->
               <button type="button" class="cy-hub-card hub-mistakes" data-hub="mistakes">
                 <div class="cy-hub-head">
@@ -1042,6 +1044,7 @@
         else if (hub === 'kr') showWorkModal('kr');
         else if (hub === 'exams') showExamsModal();
         else if (hub === 'mistakes') window.Quiz?.openMistakesChooser();
+        else if (hub === 'marks') window.Marks?.openList(state.books.subjects, (slug, page) => openBook(slug, page));
         else window.TeacherAuth?.openHubModal(hub);
       });
     });
@@ -1228,8 +1231,10 @@
       ? `<button type="button" class="nb-report" id="btn-report" title="Знайшли помилку в тезах? Напишіть нам"
            aria-label="Повідомити про помилку в тезах цієї сторінки"><span aria-hidden="true">⚠️</span> Помилка?</button>`
       : '';
+    // ⭐ закладка й 📝 нотатка (assets/marks.js)
+    const marks = window.Marks ? window.Marks.head(state.book.slug, n) : '';
     if (!t) {
-      html += `<div class="nb-head">${font}${report}</div>`;
+      html += `<div class="nb-head">${font}${marks}${report}</div>`;
       html += state.thesesOffline
         ? `<div class="empty"><b>Немає інтернету</b><span>Конспект цього підручника ще не збережений у телефоні. Відкрий підручник один раз з інтернетом — і далі він працюватиме й без нього.</span></div>`
         : `<div class="empty"><b>Тез ще немає</b><span>Для сторінки ${lb || n} конспект ще не згенеровано. Сторінку можна читати зліва.</span></div>`;
@@ -1241,13 +1246,15 @@
           <span class="nb-mq-cnt">12</span>
         </button>`;
       }
-      html += `<div class="nb-head"><span class="nb-kind">${esc(KIND[t.kind] || 'Сторінка')}</span>${font}${speak}${report}</div>`;
+      html += `<div class="nb-head"><span class="nb-kind">${esc(KIND[t.kind] || 'Сторінка')}</span>${font}${speak}${marks}${report}</div>`;
       if (t.title) html += `<h2>${esc(t.title)}</h2>`;
       if (t.points?.length) html += `<ul class="points">${t.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>`;
       if (t.formulas?.length) html += `<h3>Формули</h3>${t.formulas.map(f => `<div class="formula">${esc(f)}</div>`).join(' ')}`;
       if (t.terms?.length) html += `<h3>Запам'ятай</h3><dl class="terms">${t.terms.map(x => `<div><dt>${esc(x.term)}</dt><dd>${esc(x.def)}</dd></div>`).join('')}</dl>`;
       if (t.example) html += `<h3>Приклад</h3><p class="example">${esc(t.example)}</p>`;
     }
+    if (window.Marks) html += window.Marks.body(state.book.slug, n);
+    if (window.Offline) html += window.Offline.html();   // 📥 зберегти весь підручник (assets/offline.js)
     html += `<details class="raw" id="raw"><summary>Текст сторінки</summary><pre id="rawtext">…</pre></details>`;
     el.innerHTML = html;
     window.PageTr?.notes(state.book, n, el);   // словничок сторінки (лише англійська)
@@ -1264,6 +1271,8 @@
         });
       }
     };
+    window.Marks?.bind(el, state.book, n, lb, t?.title);
+    window.Offline?.paint(state.book);
     document.getElementById('btn-quiz-launch')?.addEventListener('click', triggerQuiz);
     document.getElementById('btn-tts')?.addEventListener('click', e => window.Speech?.toggle(e.currentTarget, el));
     document.getElementById('btn-report')?.addEventListener('click', e => window.Social?.report({
