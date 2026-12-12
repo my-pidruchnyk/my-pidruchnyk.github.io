@@ -105,6 +105,7 @@
               <span class="t-txt">${isTeacher ? 'Вчитель ✓' : 'Вхід для вчителя'}</span>
             </button>
             ${window.Social ? window.Social.html() : ''}
+            ${window.Pwa ? window.Pwa.headBtn() : ''}
             <span class="cy-me" aria-hidden="true">${state.books.grade}</span>
           </header>
           ${window.Progress ? window.Progress.html() : ''}

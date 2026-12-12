@@ -4612,15 +4612,83 @@ code { font-family: var(--f-mono, monospace); letter-spacing: .08em; }
 .em-fire { vertical-align: -0.5em; }
 
 /* намальовані емблеми (Gemini) — свій набір для кожної теми; браузер вантажить лише файл поточної теми */
-:root { --emi: url(icons/emblems/neon.webp?v=20.2); }
-html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=20.2); }
-html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=20.2); }
-html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=20.2); }
-html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=20.2); }
-html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=20.2); }
-html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=20.2); }
-html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=20.2); }
-html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=20.2); }
-html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=20.2); }
-html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=20.2); }
+:root { --emi: url(icons/emblems/neon.webp?v=20.3); }
+html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=20.3); }
+html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=20.3); }
+html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=20.3); }
+html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=20.3); }
+html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=20.3); }
+html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=20.3); }
+html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=20.3); }
+html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=20.3); }
+html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=20.3); }
+html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=20.3); }
 .emblem.emi { display: block; flex: none; background: var(--emi) 0 0 / 500% 500% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }
+
+/* ========================================================
+   «Застосунок» (assets/pwa.js → Pwa.headBtn): кнопка з логотипом Android у шапці головної
+   і віконце: «Завантажити APK», на ПК — QR-код для телефона й «Встановити на цей комп'ютер».
+   Кольори — з активної теми (--cy-*), акцент — зелений Android.
+   ======================================================== */
+.app-wrap { position: relative; flex: none; }
+.cy-app-btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 6px 14px 6px 6px; border-radius: 99px;
+  border: 1px solid color-mix(in srgb, #3ddc84 55%, var(--cy-edge));
+  background: color-mix(in srgb, #3ddc84 10%, var(--cy-glass, rgb(255 255 255 / .06)));
+  color: var(--cy-ink, var(--ink)); font: 700 12px/1 var(--f-mono); letter-spacing: .03em; cursor: pointer;
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease, translate .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+.cy-app-btn:hover, .cy-app-btn[aria-expanded="true"] {
+  border-color: #3ddc84; background: color-mix(in srgb, #3ddc84 20%, var(--cy-glass, transparent));
+  box-shadow: 0 0 16px rgb(61 220 132 / .4);
+}
+.cy-app-btn:hover { translate: 0 -1px; }
+.app-logo { width: 24px; height: 24px; flex: none; transition: rotate .45s cubic-bezier(.34, 1.56, .64, 1), scale .45s cubic-bezier(.34, 1.56, .64, 1); }
+.cy-app-btn:hover .app-logo, .cy-app-btn[aria-expanded="true"] .app-logo { rotate: 10deg; scale: 1.1; }
+.app-menu {
+  position: absolute; top: calc(100% + 12px); left: 50%; z-index: 60;
+  width: min(300px, calc(100vw - 24px)); padding: 12px; border-radius: 18px;
+  border: 1px solid color-mix(in srgb, #3ddc84 45%, var(--cy-edge));
+  background: var(--tm-bg, rgb(15 12 32 / .96)); color: var(--cy-ink, var(--ink));
+  box-shadow: 0 18px 50px rgb(0 0 0 / .45), 0 0 30px rgb(61 220 132 / .15);
+  -webkit-backdrop-filter: blur(18px); backdrop-filter: blur(18px);
+  transform-origin: 50% -10px; translate: -50% -8px; opacity: 0; scale: .9;
+  transition: opacity .18s ease, scale .32s cubic-bezier(.34, 1.56, .64, 1), translate .25s ease;
+  display: grid; gap: 10px;
+}
+.app-menu[hidden] { display: none; }
+.app-menu.open { opacity: 1; scale: 1; translate: -50% 0; }
+.app-menu::before {
+  content: ""; position: absolute; top: -7px; left: calc(50% - 6px); width: 12px; height: 12px; rotate: 45deg;
+  background: inherit; border-left: 1px solid color-mix(in srgb, #3ddc84 45%, var(--cy-edge));
+  border-top: 1px solid color-mix(in srgb, #3ddc84 45%, var(--cy-edge)); -webkit-backdrop-filter: none; backdrop-filter: none;
+}
+.app-head { display: flex; align-items: center; gap: 8px; font: 700 12px/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--cy-soft, var(--ink-soft)); }
+.app-head .app-logo { width: 20px; height: 20px; }
+.app-msg { margin: 0; font-size: 13px; line-height: 1.45; }
+.app-dl {
+  display: flex; align-items: center; justify-content: center; gap: 8px; padding: 11px 14px; border-radius: 12px;
+  background: linear-gradient(135deg, #3ddc84, #2bb673); color: #062b17; font-weight: 800; font-size: 15px; text-decoration: none;
+  box-shadow: 0 6px 18px rgb(61 220 132 / .35); transition: translate .2s ease, box-shadow .2s ease;
+}
+.app-dl:hover { translate: 0 -1px; box-shadow: 0 8px 24px rgb(61 220 132 / .5); }
+.app-dl small { font-weight: 700; opacity: .7; }
+.app-qr { display: flex; align-items: center; gap: 12px; font-size: 12.5px; line-height: 1.4; color: var(--cy-soft, var(--ink-soft)); }
+.app-qr img { flex: none; width: 104px; height: 104px; padding: 6px; border-radius: 10px; background: #fff; }
+.app-pc {
+  padding: 9px 12px; border-radius: 12px; border: 1px solid color-mix(in srgb, #3ddc84 45%, var(--cy-edge));
+  background: none; color: inherit; font: inherit; font-weight: 700; font-size: 13px; cursor: pointer;
+}
+.app-pc[hidden] { display: none; }
+.app-pc:hover { background: color-mix(in srgb, #3ddc84 12%, transparent); }
+.app-note { font-size: 11.5px; line-height: 1.4; color: var(--cy-soft, var(--ink-soft)); }
+/* телефон: шапка в один рядок — кнопка кругла, лише значок; віконце — під нею, біля правого краю */
+@media (max-width: 600px) {
+  .cy-app-btn { padding: 4px; }
+  .cy-app-btn .t-txt { display: none; }
+  .cy-app-btn .app-logo { width: 28px; height: 28px; }
+  .app-menu { left: auto; right: -56px; translate: 0 -8px; }
+  .app-menu.open { translate: 0 0; }
+  .app-menu::before { left: auto; right: 72px; }
+}
