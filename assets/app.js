@@ -63,6 +63,7 @@
     pidpryiemnytstvo: 'підприємництво', informatyka: 'інформатику', tekhnolohii: 'технології', mystetstvo: 'мистецтво', zdorovia: "«Здоров'я, безпека та добробут»",
   };
   const num = n => n.toLocaleString('uk-UA');
+  const EM = (name, size) => window.Emblem ? window.Emblem(name, size) : '';   // емблеми замість смайликів (assets/emblems.js)
 
   /* ---- Модал Екзамени (Крок 4) ---- */
   function renderHome() {
@@ -115,7 +116,7 @@
             <div class="cy-hubs-grid">
               <button type="button" class="cy-hub-card active" data-hub="tests" style="--hub-c: #00f0ff;">
                 <div class="cy-hub-head">
-                  <span class="cy-hub-ico" aria-hidden="true">⚡</span>
+                  <span class="cy-hub-ico" aria-hidden="true">${EM('tests', 40)}</span>
                   <span class="cy-hub-badge ready">Активно</span>
                 </div>
                 <h4 class="cy-hub-title">Тести</h4>
@@ -128,7 +129,7 @@
 
               <button type="button" class="cy-hub-card" data-hub="sr" style="--hub-c: #7dff4d;">
                 <div class="cy-hub-head">
-                  <span class="cy-hub-ico" aria-hidden="true">📝</span>
+                  <span class="cy-hub-ico" aria-hidden="true">${EM('sr', 40)}</span>
                   <span class="cy-hub-badge ready">Активно</span>
                 </div>
                 <h4 class="cy-hub-title">Самостійні роботи (СР)</h4>
@@ -141,7 +142,7 @@
 
               <button type="button" class="cy-hub-card" data-hub="kr" style="--hub-c: #ff2bd6;">
                 <div class="cy-hub-head">
-                  <span class="cy-hub-ico" aria-hidden="true">📊</span>
+                  <span class="cy-hub-ico" aria-hidden="true">${EM('kr', 40)}</span>
                   <span class="cy-hub-badge ready">Активно</span>
                 </div>
                 <h4 class="cy-hub-title">Контрольні роботи (КР)</h4>
@@ -154,7 +155,7 @@
 
               <button type="button" class="cy-hub-card" data-hub="exams" style="--hub-c: #ffe14d;">
                 <div class="cy-hub-head">
-                  <span class="cy-hub-ico" aria-hidden="true">🎓</span>
+                  <span class="cy-hub-ico" aria-hidden="true">${EM('exams', 40)}</span>
                   <span class="cy-hub-badge ready">Активно</span>
                 </div>
                 <h4 class="cy-hub-title">Екзамени</h4>
@@ -170,7 +171,7 @@
               <!-- Банк помилок: колір — з активної теми (CSS-змінні), лічильник оновлює quiz.js (MistakeBank) -->
               <button type="button" class="cy-hub-card hub-mistakes" data-hub="mistakes">
                 <div class="cy-hub-head">
-                  <span class="cy-hub-ico" aria-hidden="true">🔁</span>
+                  <span class="cy-hub-ico" aria-hidden="true">${EM('mistakes', 40)}</span>
                   <span class="cy-hub-badge mb-badge${window.MistakeBank?.count() ? ' has' : ''}" data-mistakes-badge>${window.MistakeBank?.badgeText() || 'Порожньо'}</span>
                 </div>
                 <h4 class="cy-hub-title">Банк помилок</h4>
@@ -195,7 +196,7 @@
                     ? `<span>${b.pages} с. · тези</span>${b.demo ? '<span class="demo">демо</span>' : ''}${last > 1 && label(b, last) ? `<span class="res">▶ с. ${label(b, last)}</span>` : ''}`
                     : `<span>${esc(b.note || 'чекає на PDF')}</span>`;
                   return `<button class="cy-card" data-slug="${esc(b.slug)}" ${ready(b) ? '' : 'disabled'}>
-                      <span class="cy-ico" aria-hidden="true">${ICON[b.slug] || '📘'}</span>
+                      <span class="cy-ico" aria-hidden="true">${EM(b.slug, 46) || ICON[b.slug] || '📘'}</span>
                       <span><b>${esc(b.subject)}</b><span class="cy-meta">${meta}</span></span>
                       <span class="cy-arr" aria-hidden="true">→</span>
                     </button>`;
@@ -407,14 +408,14 @@
     // «Знайшли помилку?» — готовий текст про цю сторінку + перехід у гілку чату (assets/social.js)
     const report = window.Social?.report
       ? `<button type="button" class="nb-margin-quiz nb-mb" id="btn-report" title="Знайшли помилку в тезах? Напишіть нам"
-           aria-label="Повідомити про помилку в тезах цієї сторінки"><span class="nb-mq-ico" aria-hidden="true">⚠️</span><span class="nb-mq-txt">ПОМИЛКА</span></button>`
+           aria-label="Повідомити про помилку в тезах цієї сторінки"><span class="nb-mq-ico" aria-hidden="true">${EM('report', 26) || '⚠️'}</span><span class="nb-mq-txt">ПОМИЛКА</span></button>`
       : '';
     // ⭐ закладка й 📝 нотатка (assets/marks.js)
     const marks = window.Marks ? window.Marks.head(state.book.slug, n) : '';
     // ліві поля: ⚡ ТЕСТ, ☆ закладка, 📝 нотатка, 📥 офлайн, ⚠️ помилка — один стовпчик кнопок
     const quiz = t && window.Quiz?.hasQuestions(t, state.book, state.page)
       ? `<button class="nb-margin-quiz" id="btn-quiz-launch" type="button" aria-label="Пройти тест до сторінки (12 питань)" title="Пройти тест (12 питань)">
-          <span class="nb-mq-ico" aria-hidden="true">⚡</span>
+          <span class="nb-mq-ico" aria-hidden="true">${EM('tests', 26) || '⚡'}</span>
           <span class="nb-mq-txt">ТЕСТ</span>
           <span class="nb-mq-cnt">12</span>
         </button>` : '';

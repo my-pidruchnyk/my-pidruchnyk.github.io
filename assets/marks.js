@@ -19,14 +19,15 @@
   }
   const count = () => Object.keys(load()).length;
 
+  const EM = (name, size) => window.Emblem ? window.Emblem(name, size) : '';   // assets/emblems.js
   function head() { return ''; }   // ☆ і 📝 тепер на лівих полях (marginBtn)
   // ☆ закладка й 📝 нотатка на лівих полях — під кнопкою «ТЕСТ»
   function marginBtn(slug, n) {
     const r = get(slug, n);
     return `<button type="button" class="nb-margin-quiz nb-mb${r.star ? ' on' : ''}" id="btn-star" aria-pressed="${!!r.star}"
-        title="${r.star ? 'Прибрати закладку' : 'Додати закладку на цю сторінку'}" aria-label="Закладка на цю сторінку"><span class="nb-mq-ico" aria-hidden="true">${r.star ? '★' : '☆'}</span><span class="nb-mq-txt">ЗАКЛАДКА</span></button>
+        title="${r.star ? 'Прибрати закладку' : 'Додати закладку на цю сторінку'}" aria-label="Закладка на цю сторінку"><span class="nb-mq-ico" aria-hidden="true">${EM(r.star ? 'star-on' : 'star', 26) || (r.star ? '★' : '☆')}</span><span class="nb-mq-txt">ЗАКЛАДКА</span></button>
       <button type="button" class="nb-margin-quiz nb-mb${r.note ? ' on' : ''}" id="btn-note" aria-expanded="${!!r.note}"
-        title="Моя нотатка до сторінки" aria-label="Моя нотатка до сторінки"><span class="nb-mq-ico" aria-hidden="true">📝</span><span class="nb-mq-txt">НОТАТКА</span></button>`;
+        title="Моя нотатка до сторінки" aria-label="Моя нотатка до сторінки"><span class="nb-mq-ico" aria-hidden="true">${EM('note', 26) || '📝'}</span><span class="nb-mq-txt">НОТАТКА</span></button>`;
   }
   function body(slug, n) {
     const r = get(slug, n);
@@ -46,7 +47,7 @@
       put(book.slug, n, { ...meta, star: on });
       star.classList.toggle('on', on);
       star.setAttribute('aria-pressed', String(on));
-      star.querySelector('.nb-mq-ico').textContent = on ? '★' : '☆';
+      star.querySelector('.nb-mq-ico').innerHTML = EM(on ? 'star-on' : 'star', 26) || (on ? '★' : '☆');
       star.title = on ? 'Прибрати закладку' : 'Додати закладку на цю сторінку';
     };
     nb.onclick = () => {
@@ -70,7 +71,7 @@
     const c = count();
     return `<button type="button" class="cy-hub-card hub-marks" data-hub="marks" style="--hub-c:#ffb84d;">
         <div class="cy-hub-head">
-          <span class="cy-hub-ico" aria-hidden="true">⭐</span>
+          <span class="cy-hub-ico" aria-hidden="true">${EM('marks', 40) || '⭐'}</span>
           <span class="cy-hub-badge${c ? ' has' : ''}" data-marks-badge>${c ? c : 'Порожньо'}</span>
         </div>
         <h4 class="cy-hub-title">Мої закладки</h4>

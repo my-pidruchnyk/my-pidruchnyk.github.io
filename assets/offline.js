@@ -22,7 +22,7 @@
   // 📥 на лівих полях — під кнопкою «ТЕСТ»; відкриває/ховає блок збереження
   function marginBtn() {
     return ok ? `<button type="button" class="nb-margin-quiz nb-mb" id="btn-off" aria-expanded="false"
-        title="Зберегти підручник у телефоні (читати без інтернету)" aria-label="Зберегти підручник у телефоні"><span class="nb-mq-ico" aria-hidden="true">📥</span><span class="nb-mq-txt">ОФЛАЙН</span></button>` : '';
+        title="Зберегти підручник у телефоні (читати без інтернету)" aria-label="Зберегти підручник у телефоні"><span class="nb-mq-ico" aria-hidden="true">${window.Emblem ? window.Emblem('offline', 26) : '📥'}</span><span class="nb-mq-txt">ОФЛАЙН</span></button>` : '';
   }
 
   async function paint(book) {

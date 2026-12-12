@@ -4584,3 +4584,29 @@ code { font-family: var(--f-mono, monospace); letter-spacing: .08em; }
 .cl-tb th:first-child, .cl-tb td:first-child { text-align: left; }
 .cl-meta { margin: 0 14px 12px; font-size: .85em; opacity: .85; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
 .cl-kick { border: 1px solid rgb(255 120 140 / .5); color: #ff9aa8; background: transparent; border-radius: 99px; padding: 5px 12px; cursor: pointer; font: inherit; }
+
+/* ---------- Емблеми замість смайликів (assets/emblems.js) ----------
+   Медаль-шестикутник: градієнт від кольору картки (--em → --hub-c → --n) до його темнішого відтінку.
+   Теми перефарбовують --n/--hub-c/--g1…--g6 — тож емблеми самі беруть барви кожної теми. */
+.emblem { display: block; overflow: visible; }
+.emblem .em-a { stop-color: color-mix(in srgb, var(--em, var(--hub-c, var(--n, #00f0ff))) 80%, #120a2a); }
+.emblem .em-b { stop-color: color-mix(in srgb, var(--em, var(--hub-c, var(--n, #00f0ff))) 48%, #120a2a); }
+/* білий символ із легкою тінню — читається навіть на блідих кольорах тем (крейда, креслення) */
+.emblem g { filter: drop-shadow(0 1px 1.2px rgb(0 0 0 / .45)); }
+.cy-ico:has(.emblem) { border: 0; box-shadow: none; background: none; filter: drop-shadow(0 4px 10px color-mix(in srgb, var(--n) 45%, transparent)); }
+.cy-hub-ico:has(.emblem) { filter: drop-shadow(0 5px 12px color-mix(in srgb, var(--hub-c, #00f0ff) 50%, transparent)); }
+.nb-mq-ico:has(.emblem) { animation: none; filter: none; }
+.nb-mq-ico .emblem { width: 26px; height: 26px; }
+/* кнопки сторінки — кожна свого кольору з палітри теми */
+#btn-quiz-launch { --em: var(--g1, #00f0ff); }
+#btn-star { --em: var(--g4, #ffe14d); }
+#btn-note { --em: var(--g5, #ff8a3d); }
+#btn-off { --em: var(--g3, #7dff4d); }
+#btn-report { --em: var(--g2, #ff2bd6); }
+/* смайлик у тексті → маленька медаль на рівні рядка */
+.em-in { display: inline-block; vertical-align: -0.32em; line-height: 0; }
+.em-in .emblem { width: 1.35em; height: 1.35em; }
+/* 🔥 живий вогонь (анімований WebP, Fire() у assets/emblems.js); полум'я займає середину кадру — тому трохи більший */
+.fire { display: block; object-fit: contain; pointer-events: none; }
+.em-fire .fire { width: 1.9em; height: 1.9em; margin: -0.3em -0.35em -0.1em; }
+.em-fire { vertical-align: -0.5em; }
