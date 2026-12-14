@@ -127,12 +127,12 @@
   }
 
   // підсвітити збіги (початок слова + решта слова) у вже екранованому тексті
+  // усі слова запиту — одним проходом: інакше друге слово (напр. «mark») знаходилося б у вже вставленому тегові <mark>
   function markAll(out, ss) {
-    for (const s of ss) {
-      const re = new RegExp(`(^|[^\\p{L}\\p{N}'])(${s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\p{L}'-]*)`, 'giu');
-      out = out.replace(re, '$1<mark>$2</mark>');
-    }
-    return out;
+    const alt = [...ss].filter(Boolean).sort((x, y) => y.length - x.length).map(s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+    if (!alt) return out;
+    const re = new RegExp(`(^|[^\\p{L}\\p{N}'])(?<!&#?\\w*|&#39;)((?:${alt})[\\p{L}'-]*)`, 'giu');
+    return out.replace(re, '$1<mark>$2</mark>');
   }
 
 

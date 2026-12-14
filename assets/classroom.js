@@ -181,23 +181,25 @@
       body.innerHTML = '<p class="cl-load">Завантажую…</p>';
       let d;
       try { d = await call('/teacher/classes/' + code, { token: tok() }); } catch (x) { return fail(x); }
-      const pct = (c, t) => t ? Math.round(c / t * 100) + '%' : '—';
+      // дані учня приходять із сервера як є — у HTML пускаємо лише числа (інакше рядок з <img onerror> виконався б у вчителя)
+      const N = v => (Number.isFinite(+v) ? +v : 0);
+      const pct = (c, t) => N(t) ? Math.round(N(c) / N(t) * 100) + '%' : '—';
       const rows = await Promise.all(d.students.map(async s => {
         const x = s.data || {};
         const subj = new Set([...Object.keys(x.pagesBy || {}), ...Object.keys(x.testsBy || {}), ...Object.keys(x.mistBy || {})]);
         const det = (await Promise.all([...subj].map(async k => {
           const t = x.testsBy?.[k];
-          return `<tr><td>${esc(await bookName(k))}</td><td>${x.pagesBy?.[k] || 0}</td><td>${t ? `${t.n} · ${pct(t.c, t.t)}` : '—'}</td><td>${x.mistBy?.[k] || 0}</td></tr>`;
+          return `<tr><td>${esc(await bookName(k))}</td><td>${N(x.pagesBy?.[k])}</td><td>${t ? `${N(t.n)} · ${pct(t.c, t.t)}` : '—'}</td><td>${N(x.mistBy?.[k])}</td></tr>`;
         }))).join('');
         return `<details class="cl-st"><summary>
             <b>${esc(s.name)}</b>
-            <span title="Серія днів">🔥 ${x.streak || 0}</span>
-            <span title="Прочитано сторінок">📖 ${x.read || 0}</span>
-            <span title="Тести · правильних">⚡ ${x.tests || 0}${x.acc >= 0 ? ` · ${x.acc}%` : ''}</span>
-            <span title="Помилок у банку">🔁 ${x.mistakes || 0}</span>
+            <span title="Серія днів">🔥 ${N(x.streak)}</span>
+            <span title="Прочитано сторінок">📖 ${N(x.read)}</span>
+            <span title="Тести · правильних">⚡ ${N(x.tests)}${N(x.acc) > 0 || x.acc === 0 ? ` · ${N(x.acc)}%` : ''}</span>
+            <span title="Помилок у банку">🔁 ${N(x.mistakes)}</span>
             <small>${s.last_seen ? 'був ' + ago(s.last_seen) : ''}</small></summary>
           ${det ? `<table class="cl-tb"><thead><tr><th>Предмет</th><th>Сторінок</th><th>Тести · %</th><th>Помилок</th></tr></thead><tbody>${det}</tbody></table>` : '<p class="cl-note">Учень ще нічого не читав.</p>'}
-          <p class="cl-meta">Днів навчання: ${x.days || 0} · рекорд серії: ${x.best || 0} · востаннє вчився: ${esc(x.lastDay || '—')}
+          <p class="cl-meta">Днів навчання: ${N(x.days)} · рекорд серії: ${N(x.best)} · востаннє вчився: ${esc(x.lastDay || '—')}
             <button type="button" class="cl-kick" data-kick="${esc(s.id)}" data-name="${esc(s.name)}">Прибрати з класу</button></p>
         </details>`;
       }));
