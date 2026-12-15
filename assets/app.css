@@ -4612,17 +4612,17 @@ code { font-family: var(--f-mono, monospace); letter-spacing: .08em; }
 .em-fire { vertical-align: -0.5em; }
 
 /* намальовані емблеми (Gemini) — свій набір для кожної теми; браузер вантажить лише файл поточної теми */
-:root { --emi: url(icons/emblems/neon.webp?v=20.9); }
-html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=20.9); }
-html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=20.9); }
-html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=20.9); }
-html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=20.9); }
-html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=20.9); }
-html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=20.9); }
-html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=20.9); }
-html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=20.9); }
-html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=20.9); }
-html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=20.9); }
+:root { --emi: url(icons/emblems/neon.webp?v=21.0); }
+html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=21.0); }
+html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=21.0); }
+html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=21.0); }
+html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=21.0); }
+html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=21.0); }
+html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=21.0); }
+html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=21.0); }
+html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=21.0); }
+html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=21.0); }
+html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=21.0); }
 .emblem.emi { display: block; flex: none; background: var(--emi) 0 0 / 500% 500% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }
 
 /* ========================================================
@@ -4729,3 +4729,17 @@ html[data-theme] .auth-submit-btn.p8-danger { background: #d93a4f; color: #fff; 
 .cl-chip small { opacity: .75; }
 .cl-exp { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
 .cl-exp-st { flex: 1 1 100%; opacity: .75; font-size: .85em; }
+
+/* 🖥 Великий екран (або зменшений масштаб у браузері): верхня частина головної — ширша,
+   шість карток-розділів в один ряд; список підручників і підвал лишаються звичної ширини */
+@media (min-width: 1500px) {
+  .cy-wrap { max-width: min(1760px, 94vw); }
+  .cy-wrap > .cy-group, .cy-wrap > .cy-foot { max-width: 1116px; margin-left: auto; margin-right: auto; }
+  .cy-hubs-grid { grid-template-columns: repeat(6, 1fr); }
+}
+
+/* «Мій клас» на головній: значок, текст і кнопка — разом посередині плашки, а не по краях (на телефоні — як було) */
+@media (min-width: 641px) {
+  .cy-class { justify-content: center; gap: 14px 22px; }
+  .cy-class > .cl-t { flex: 0 1 auto; }
+}
