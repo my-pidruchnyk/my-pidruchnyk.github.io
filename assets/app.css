@@ -4612,17 +4612,17 @@ code { font-family: var(--f-mono, monospace); letter-spacing: .08em; }
 .em-fire { vertical-align: -0.5em; }
 
 /* намальовані емблеми (Gemini) — свій набір для кожної теми; браузер вантажить лише файл поточної теми */
-:root { --emi: url(icons/emblems/neon.webp?v=20.6); }
-html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=20.6); }
-html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=20.6); }
-html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=20.6); }
-html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=20.6); }
-html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=20.6); }
-html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=20.6); }
-html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=20.6); }
-html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=20.6); }
-html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=20.6); }
-html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=20.6); }
+:root { --emi: url(icons/emblems/neon.webp?v=20.7); }
+html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=20.7); }
+html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=20.7); }
+html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=20.7); }
+html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=20.7); }
+html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=20.7); }
+html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=20.7); }
+html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=20.7); }
+html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=20.7); }
+html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=20.7); }
+html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=20.7); }
 .emblem.emi { display: block; flex: none; background: var(--emi) 0 0 / 500% 500% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }
 
 /* ========================================================
@@ -4691,4 +4691,32 @@ html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=20.6); }
   .app-menu { left: auto; right: -56px; translate: 0 -8px; }
   .app-menu.open { translate: 0 0; }
   .app-menu::before { left: auto; right: 72px; }
+}
+
+/* Вікно підтвердження / повідомлення (P8.ask / P8.say у core.js) — замість системних confirm()/alert() */
+.auth-modal-overlay.p8-dlg { z-index: 2147482600; }   /* поверх інших вікон сайту (закладки, тест, кабінет) */
+.p8-dlg-box { max-width: 420px; }
+.p8-dlg .auth-modal-body { gap: 20px; }
+.p8-dlg-t {
+  margin: 0;
+  font-size: 1.05em;
+  line-height: 1.5;
+  color: var(--ink);
+  white-space: pre-line;
+}
+.p8-dlg-btns {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.p8-dlg-btns > button { min-height: 44px; }
+.auth-submit-btn.p8-danger {
+  background: linear-gradient(90deg, #ff4d6d, #ff2bd6);
+  color: #fff;
+  box-shadow: 0 0 16px rgb(255 77 109 / .4);
+}
+html[data-theme] .auth-submit-btn.p8-danger { background: #d93a4f; color: #fff; box-shadow: none; }
+@media (max-width: 420px) {
+  .p8-dlg-btns > button { flex: 1; }
 }

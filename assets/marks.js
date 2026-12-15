@@ -127,12 +127,13 @@
     const close = () => { ov.remove(); document.removeEventListener('keydown', onKey); };
     const onKey = e => { if (e.key === 'Escape') close(); };
     document.addEventListener('keydown', onKey);
-    ov.addEventListener('click', e => {
+    ov.addEventListener('click', async e => {
       if (e.target.closest('[data-close]')) return close();
       const go = e.target.closest('.mk-go');
       if (go) { close(); open(go.dataset.slug, +go.dataset.page); return; }
       const del = e.target.closest('.mk-del');
-      if (del && confirm('Видалити цю закладку разом із нотаткою?')) {
+      if (del && await P8.ask('Видалити цю закладку разом із нотаткою?', { ok: 'Видалити', danger: true })) {
+        if (!del.isConnected) return;   // вікно закладок уже закрили
         const mm = load(); delete mm[del.dataset.key]; save(mm); refreshHub();
         const row = del.closest('.mk-row'), sec = row.closest('.mk-book');
         row.remove();

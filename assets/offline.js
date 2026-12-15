@@ -43,11 +43,11 @@
       el.innerHTML = `<span class="nb-off-t">📥 Читати без інтернету? Збережи весь підручник (≈ ${est} МБ, ${book.pages} с.)</span>
         <button type="button" class="nb-off-b" data-off="save">Зберегти в телефоні</button>`;
     }
-    el.onclick = e => {
+    el.onclick = async e => {
       const a = e.target.closest('[data-off]')?.dataset.off;
       if (a === 'save') start(book);
       else if (a === 'stop') { if (job) job.stop = true; }
-      else if (a === 'del' && confirm('Прибрати збережений підручник з телефону? Онлайн він і далі працюватиме.')) {
+      else if (a === 'del' && await P8.ask('Прибрати збережений підручник з телефону? Онлайн він і далі працюватиме.', { ok: 'Прибрати' })) {
         caches.delete(cname(book.slug)).then(() => paint(book));
       }
     };
@@ -55,8 +55,9 @@
 
   async function start(book) {
     if (job) return;
-    if (!navigator.onLine) { alert('Немає інтернету — збережи підручник, коли з\'явиться мережа.'); return; }
-    if (navigator.connection?.saveData && !confirm('Увімкнено «Економію трафіку». Все одно завантажити підручник (≈ ' + Math.round(book.pages * 0.15) + ' МБ)?')) return;
+    if (!navigator.onLine) { P8.say('Немає інтернету — збережи підручник, коли з\'явиться мережа.'); return; }
+    if (navigator.connection?.saveData && !await P8.ask('Увімкнено «Економію трафіку». Все одно завантажити підручник (≈ ' + Math.round(book.pages * 0.15) + ' МБ)?', { ok: 'Завантажити' })) return;
+    if (job) return;   // поки думали — вже почали (друга кнопка)
     try { await navigator.storage?.persist?.(); } catch { /* не критично */ }
     const me = job = { slug: book.slug, stop: false };
     const cache = await caches.open(cname(book.slug));
@@ -89,7 +90,7 @@
           done++;
         } catch (e) {
           fails++;
-          if (e?.name === 'QuotaExceededError') { me.stop = true; alert('У телефоні закінчилось місце для збереження.'); }
+          if (e?.name === 'QuotaExceededError') { if (!me.stop) P8.say('У телефоні закінчилось місце для збереження.'); me.stop = true; }
           if (fails > 20) me.stop = true;   // зник інтернет — не мучимо телефон
         }
         draw();
@@ -97,7 +98,7 @@
     };
     await Promise.all([worker(), worker(), worker(), worker()]);
     job = null;
-    if (fails && !me.stop) alert(`Не вдалося зберегти сторінок: ${fails} — натисни «Докачати», коли буде стабільний інтернет.`);
+    if (fails && !me.stop) P8.say(`Не вдалося зберегти сторінок: ${fails} — натисни «Докачати», коли буде стабільний інтернет.`);
     paint(book);
   }
 

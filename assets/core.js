@@ -3,6 +3,9 @@
    P8.store.get/set(k)  — localStorage з префіксом 'p8:' і JSON (приватний режим / немає місця — тихо ігнорує);
    P8.pl(n, a, b, c)    — українська множина: pl(5, 'варіант', 'варіанти', 'варіантів') → 'варіантів';
    P8.plural(n, a, b, c) — те саме разом із числом: '5 варіантів'.
+   P8.ask(текст, {ok, cancel, danger}) → Promise<true|false> — підтвердження у вікні в стилі сайту
+                         (замість системного confirm(), що на Android пише «Подтвердите действие на https://…»);
+   P8.say(текст)        → Promise — повідомлення з однією кнопкою (замість alert()).
    Підключається першим (index.html), до решти скриптів. */
 (() => {
   'use strict';
@@ -17,5 +20,49 @@
     return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
   };
   const plural = (n, one, few, many) => `${n} ${pl(n, one, few, many)}`;
-  window.P8 = Object.freeze({ esc, store, pl, plural });
+  // вікно поверх усього (і поверх інших вікон сайту); «Назад» на телефоні = «Скасувати» (backnav.js тисне [data-close])
+  function dialog(text, { ok = 'Так', cancel = 'Скасувати', danger = false, title = '' } = {}) {
+    return new Promise(done => {
+      const ov = document.createElement('div');
+      ov.className = 'auth-modal-overlay p8-dlg';
+      ov.setAttribute('aria-hidden', 'true');
+      ov.innerHTML = `<div class="auth-modal-backdrop" data-close></div>
+        <div class="auth-modal-box p8-dlg-box" role="${cancel ? 'alertdialog' : 'dialog'}" aria-modal="true" aria-describedby="p8-dlg-t">
+          ${title ? `<header class="auth-modal-head"><h3 class="auth-modal-title">${esc(title)}</h3></header>` : ''}
+          <div class="auth-modal-body"><p class="p8-dlg-t" id="p8-dlg-t"></p>
+            <div class="p8-dlg-btns">
+              ${cancel ? `<button type="button" class="auth-cancel-btn" data-close>${esc(cancel)}</button>` : ''}
+              <button type="button" class="auth-submit-btn${danger ? ' p8-danger' : ''}" data-ok>${esc(ok)}</button>
+            </div></div></div>`;
+      ov.querySelector('.p8-dlg-t').textContent = text;
+      const lock = !document.body.classList.contains('auth-modal-open');
+      if (lock) document.body.classList.add('auth-modal-open');
+      const back = document.activeElement;
+      const end = v => {
+        document.removeEventListener('keydown', key, true);
+        ov.setAttribute('aria-hidden', 'true');
+        ov.innerHTML = '';   // для backnav.js вікно вже закрите
+        ov.remove();
+        if (lock) document.body.classList.remove('auth-modal-open');
+        back?.focus?.({ preventScroll: true });
+        done(v);
+      };
+      const key = e => {
+        if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); end(!cancel); }
+      };
+      document.addEventListener('keydown', key, true);   // раніше за Esc інших вікон — закриваємо лише це
+      ov.addEventListener('click', e => {
+        if (e.target.closest('[data-ok]')) end(true);
+        else if (e.target.closest('[data-close]')) end(false);
+      });
+      document.body.appendChild(ov);
+      requestAnimationFrame(() => ov.setAttribute('aria-hidden', 'false'));
+      // видалення — фокус на «Скасувати», щоб випадковий Enter нічого не стер
+      ov.querySelector(danger && cancel ? '.auth-cancel-btn' : '[data-ok]').focus({ preventScroll: true });
+    });
+  }
+  const ask = (text, o) => dialog(text, o);
+  const say = (text, o) => dialog(text, { ok: 'Зрозуміло', ...o, cancel: '' });
+
+  window.P8 = Object.freeze({ esc, store, pl, plural, ask, say });
 })();

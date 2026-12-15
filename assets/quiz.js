@@ -919,8 +919,8 @@
       modal.querySelector('#mb-ok')?.addEventListener('click', close);
       modal.querySelector('#mb-all')?.addEventListener('click', () => { close(); this.openMistakes(null); });
       modal.querySelectorAll('.mb-subj').forEach(b => b.addEventListener('click', () => { close(); this.openMistakes(b.dataset.subject); }));
-      modal.querySelector('#mb-clear')?.addEventListener('click', () => {
-        if (confirm(`Видалити всі ${n} ${questionsWord(n)} з «Банку помилок»? Цю дію не можна скасувати.`)) {
+      modal.querySelector('#mb-clear')?.addEventListener('click', async () => {
+        if (await P8.ask(`Видалити всі ${n} ${questionsWord(n)} з «Банку помилок»? Цю дію не можна скасувати.`, { ok: 'Видалити', danger: true })) {
           MistakeBank.clear();
           close();
         }

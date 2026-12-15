@@ -352,7 +352,7 @@
     // ⚡ Кнопка Генерації
     document.getElementById('em-gen').addEventListener('click', async () => {
       if (selectedSlugs.length === 0) {
-        alert('Будь ласка, оберіть хоча б один предмет для екзамену.');
+        P8.say('Будь ласка, оберіть хоча б один предмет для екзамену.');
         return;
       }
 

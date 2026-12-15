@@ -89,11 +89,11 @@
         <span class="cl-t"><b>Клас «${esc(m.className)}» · ${esc(m.name || '')}</b><small>Вчитель бачить твій прогрес · оновлено ${ago(m.synced)}</small></span>
         <button type="button" class="cl-btn ghost" data-cl="leave">Вийти</button>`;
     }
-    el.onclick = e => {
+    el.onclick = async e => {
       const a = e.target.closest('[data-cl]')?.dataset.cl;
       if (a === 'join') openJoin();
       else if (a === 'forget') { setMe(null); paint(); }
-      else if (a === 'leave' && confirm('Вийти з класу? Вчитель більше не бачитиме твій прогрес, а твої дані на сервері буде видалено. Сам прогрес у телефоні лишиться.')) {
+      else if (a === 'leave' && await P8.ask('Вийти з класу? Вчитель більше не бачитиме твій прогрес, а твої дані на сервері буде видалено. Сам прогрес у телефоні лишиться.', { ok: 'Вийти', danger: true })) {
         call('/leave', { method: 'POST', body: { id: m.id, secret: m.secret } }).catch(() => {});
         setMe(null); paint();
       }
@@ -210,7 +210,7 @@
       body.querySelector('#cl-back').onclick = list;
       body.onclick = async e => {
         const k = e.target.closest('[data-kick]');
-        if (k && confirm(`Прибрати ${k.dataset.name} з класу? Його дані на сервері буде видалено.`)) {
+        if (k && await P8.ask(`Прибрати ${k.dataset.name} з класу? Його дані на сервері буде видалено.`, { ok: 'Прибрати', danger: true })) {
           try { await call('/teacher/students/' + k.dataset.kick, { method: 'DELETE', token: tok() }); one(code); } catch (x) { fail(x); }
         }
       };
@@ -219,7 +219,7 @@
       const o = e.target.closest('[data-code]');
       if (o) return one(o.dataset.code);
       const del = e.target.closest('[data-del]');
-      if (del && confirm(`Видалити клас «${del.dataset.name}» разом з усіма учнями? Це не можна скасувати.`)) {
+      if (del && await P8.ask(`Видалити клас «${del.dataset.name}» разом з усіма учнями? Це не можна скасувати.`, { ok: 'Видалити', danger: true })) {
         try { await call('/teacher/classes/' + del.dataset.del, { method: 'DELETE', token: tok() }); list(); } catch (x) { fail(x); }
       }
     });
