@@ -209,7 +209,7 @@
         <p class="cl-note">Учні вводять цей код на головній у блоці «👥 Мій клас». Дані оновлюються, коли учень заходить на сайт. Натисніть на учня — деталі по предметах.</p>
         ${d.students.length ? `${rep.html}
         <div class="cl-exp">
-          <button type="button" class="cl-btn" data-exp="csv">⬇ Завантажити таблицю</button>
+          <button type="button" class="cl-btn" data-exp="csv">⬇ Завантажити таблицю Excel</button>
           <button type="button" class="cl-btn ghost" data-exp="copy">📋 Копіювати</button>
           <small class="cl-exp-st" aria-live="polite">Відкривається в Excel чи Google Таблицях</small>
         </div>` : ''}
@@ -220,7 +220,7 @@
         if (x) {
           const st = body.querySelector('.cl-exp-st');
           if (x.dataset.exp === 'csv') {
-            download(`Клас ${d.name} — ${new Date().toLocaleDateString('uk-UA')}.csv`, toCsv(rep.table));
+            download(`Клас ${d.name} — ${new Date().toLocaleDateString('uk-UA')}.xlsx`, window.Xlsx.blob(rep.sheets));
             st.textContent = 'Файл збережено в «Завантаження». Якщо не з\'явився — натисніть «Копіювати» і вставте в таблицю.';
           } else {
             st.textContent = await copy(rep.table.map(r => r.map(cell).join('\t')).join('\n'))
@@ -246,7 +246,7 @@
   }
 
   /* ---------------- вивантаження для вчителя ----------------
-     Таблиця: учень → загальні показники + по кожному предмету (сторінки, тести, % правильних, помилки).
+     Таблиця (Excel, assets/xlsx.js): учень → загальні показники + по кожному предмету (сторінки, тести, % правильних, помилки).
      Підсумок над списком: найслабші предмети класу за % правильних і хто давно не заходив. */
   async function report(d, N) {
     const subj = new Set();
@@ -281,15 +281,86 @@
           `<span class="cl-chip${w.p < 60 ? ' low' : ''}">${esc(w.n)} — ${w.p}% <small>(${P8.plural(w.who, 'учень', 'учні', 'учнів')})</small></span>`).join(' ')}</p>` : ''}
         ${away.length ? `<p><b>Не заходили понад тиждень:</b> ${away.map(esc).join(', ')}</p>` : ''}
       </div>` : '';
-    return { table, html };
+    return { table, html, sheets: sheets(d, N, order, agg, weak, away) };
+  }
+
+  // гарна таблиця Excel: аркуш «Учні» (кольорові відсотки, закріплена шапка, фільтри, середнє по класу) і «Підсумок»
+  function sheets(d, N, order, agg, weak, away) {
+    const X = window.Xlsx, WEEK = 7 * 864e5, now = Date.now();
+    const pctCell = (c, t) => {
+      if (!N(t)) return { v: '', s: 'pct' };
+      const v = Math.round(N(c) / N(t) * 100) / 100;
+      return { v, s: v >= 0.8 ? 'good' : v >= 0.6 ? 'mid' : 'low' };
+    };
+    const accCell = a => (a === 0 || N(a) > 0 ? pctCell(N(a), 100) : { v: '', s: 'pct' });
+    const BASE = ['Учень', 'Був на сайті', 'Серія днів', 'Рекорд серії', 'Днів навчання', 'Прочитано сторінок', 'Тестів', '% правильних', 'Помилок у банку'];
+    const SUB = ['Сторінок', 'Тестів', '% прав.', 'Помилок'];
+    const nb = BASE.length, last = nb + order.length * 4 - 1, wide = X.col(Math.max(last, 8));
+    const title = [{ v: `Клас ${d.name} — звіт «Мій підручник»`, s: 'title' }];
+    const sub = [{ v: `Станом на ${new Date().toLocaleString('uk-UA', { dateStyle: 'long', timeStyle: 'short' })} · учнів: ${d.students.length} · код класу ${d.code}`, s: 'sub' }];
+    const h1 = BASE.map(v => ({ v, s: 'head' })), h2 = BASE.map(() => ({ v: '', s: 'head' }));
+    const merges = BASE.map((_, i) => `${X.col(i)}3:${X.col(i)}4`);
+    order.forEach(([, n], j) => {
+      const c0 = nb + j * 4;
+      h1.push({ v: n, s: 'head' }, { v: '', s: 'head' }, { v: '', s: 'head' }, { v: '', s: 'head' });
+      SUB.forEach(v => h2.push({ v, s: 'head2' }));
+      merges.push(`${X.col(c0)}3:${X.col(c0 + 3)}3`);
+    });
+    merges.push(`A1:${wide}1`, `A2:${wide}2`);
+    const rows = [title, sub, h1, h2];
+    const studs = [...d.students].sort((a, b) => String(a.name).localeCompare(String(b.name), 'uk'));
+    studs.forEach((s, i) => {
+      const x = s.data || {}, z = i % 2 ? 'zebra' : 'num';
+      const seen = s.last_seen ? { v: X.day(s.last_seen), s: now - s.last_seen > WEEK ? 'dateOld' : 'date' } : { v: 'ще не заходив', s: 'never' };
+      const r = [{ v: String(s.name || ''), s: i % 2 ? 'nameZ' : 'name' }, seen,
+        { v: N(x.streak), s: z }, { v: N(x.best), s: z }, { v: N(x.days), s: z }, { v: N(x.read), s: z }, { v: N(x.tests), s: z },
+        accCell(x.acc), { v: N(x.mistakes), s: z }];
+      for (const [k] of order) {
+        const tt = x.testsBy?.[k];
+        r.push({ v: N(x.pagesBy?.[k]), s: z }, { v: tt ? N(tt.n) : 0, s: z }, tt ? pctCell(tt.c, tt.t) : { v: '', s: 'pct' }, { v: N(x.mistBy?.[k]), s: z });
+      }
+      rows.push(r);
+    });
+    // середнє по класу: числа — середнє на учня, % — усі правильні / усі відповіді
+    const n = studs.length || 1, avg = f => Math.round(studs.reduce((a, s) => a + N(f(s.data || {})), 0) / n * 10) / 10;
+    const accs = studs.map(s => s.data?.acc).filter(a => a === 0 || N(a) > 0);
+    const tot = [{ v: 'Середнє по класу', s: 'tot' }, { v: '', s: 'tot' }, { v: avg(x => x.streak), s: 'totNum' }, { v: avg(x => x.best), s: 'totNum' },
+      { v: avg(x => x.days), s: 'totNum' }, { v: avg(x => x.read), s: 'totNum' }, { v: avg(x => x.tests), s: 'totNum' },
+      { v: accs.length ? Math.round(accs.reduce((a, b) => a + N(b), 0) / accs.length) / 100 : '', s: 'totPct' }, { v: avg(x => x.mistakes), s: 'totNum' }];
+    for (const [k] of order) {
+      const a = agg[k];
+      tot.push({ v: avg(x => x.pagesBy?.[k]), s: 'totNum' }, { v: avg(x => x.testsBy?.[k]?.n), s: 'totNum' },
+        { v: a?.t ? Math.round(a.c / a.t * 100) / 100 : '', s: 'totPct' }, { v: avg(x => x.mistBy?.[k]), s: 'totNum' });
+    }
+    rows.push(tot);
+    const cols = [26, 13, 9, 9, 10, 11, 8, 11, 10, ...order.flatMap(() => [9, 8, 9, 9])];
+    const main = { name: 'Учні', rows, cols, merges, heights: { 2: 32, 3: 30 }, freeze: { row: 4, col: 1 }, filter: `A4:${X.col(last)}${4 + studs.length}` };
+
+    // аркуш «Підсумок»: предмети від найслабшого, хто давно не заходив, пояснення кольорів
+    const sr = [[{ v: `Підсумок класу ${d.name}`, s: 'title' }], [{ v: 'Предмети — від найслабшого за % правильних відповідей у тестах', s: 'sub' }], [],
+      ['Предмет', 'Учнів з тестами', 'Відповідей', '% правильних', 'Прочитано сторінок', 'Помилок у банку'].map(v => ({ v, s: 'head' }))];
+    const subj = order.map(([k, nm]) => ({ nm, a: agg[k], pages: studs.reduce((s, x) => s + N(x.data?.pagesBy?.[k]), 0), mist: studs.reduce((s, x) => s + N(x.data?.mistBy?.[k]), 0) }))
+      .sort((p, q) => (p.a?.t ? p.a.c / p.a.t : 2) - (q.a?.t ? q.a.c / q.a.t : 2));
+    subj.forEach(({ nm, a, pages, mist }, i) => {
+      const z = i % 2 ? 'zebra' : 'num';
+      sr.push([{ v: nm, s: i % 2 ? 'nameZ' : 'name' }, { v: a?.n || 0, s: z }, { v: a?.t || 0, s: z }, a?.t ? pctCell(a.c, a.t) : { v: '', s: 'pct' }, { v: pages, s: z }, { v: mist, s: z }]);
+    });
+    if (!subj.length) sr.push([{ v: 'Учні ще не читали підручників і не проходили тестів.', s: 'note' }]);
+    sr.push([], [{ v: 'Не заходили понад тиждень', s: 'h2' }]);
+    if (away.length) away.forEach(nm => sr.push([{ v: String(nm), s: 'text' }]));
+    else sr.push([{ v: 'Усі учні заходили цього тижня 👍', s: 'plain' }]);
+    sr.push([], [{ v: 'Як читати кольори', s: 'h2' }], [{ v: 0.85, s: 'good' }, { v: '80% і більше правильних — тема засвоєна', s: 'plain' }],
+      [{ v: 0.7, s: 'mid' }, { v: '60–79% — варто повторити', s: 'plain' }], [{ v: 0.4, s: 'low' }, { v: 'менше 60% — тема потребує уваги', s: 'plain' }],
+      [], [{ v: 'Дані оновлюються, коли учень заходить на сайт. «Помилок у банку» — питання, на які учень відповів неправильно й ще не виправив.', s: 'note' }]);
+    const sum = { name: 'Підсумок', rows: sr, cols: [30, 15, 12, 14, 18, 16], merges: ['A1:F1', 'A2:F2', `A${sr.length}:F${sr.length}`],
+      heights: { [sr.length - 1]: 34, 3: 30 } };
+    return [main, sum];
   }
   // клітинка таблиці: ім'я учня, що починається з = + - @, Excel виконав би як формулу — додаємо апостроф
   const cell = v => { const s = String(v ?? '').replace(/[\t\r\n]+/g, ' '); return /^[=+\-@]/.test(s) ? "'" + s : s; };
-  // «;» — роздільник, який український/європейський Excel відкриває одразу по стовпчиках; BOM — щоб кирилиця не «поїхала»
-  const toCsv = rows => '﻿' + rows.map(r => r.map(v => { const s = cell(v); return /[;"]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
-  function download(name, text) {
+  function download(name, blob) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    a.href = URL.createObjectURL(blob);
     a.download = name.replace(/[\\/:*?"<>|]+/g, '-');
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
