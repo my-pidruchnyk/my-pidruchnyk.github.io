@@ -330,5 +330,15 @@
     }
   });
 
-  window.Search = { html, readerHtml, search, stems, markAll };
+  // ✂️ виділене в тезах → пошук у цьому підручнику (assets/selmenu.js); без фокусу, щоб на телефоні не вискакувала клавіатура
+  function ask(q) {
+    const input = document.getElementById(UI.book.input);
+    if (!input || !q) return false;
+    openReader(false);
+    input.value = q;
+    onInput(UI.book, input);
+    return true;
+  }
+
+  window.Search = { html, readerHtml, search, stems, markAll, ask };
 })();

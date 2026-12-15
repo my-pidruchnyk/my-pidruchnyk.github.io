@@ -67,6 +67,24 @@
     });
   }
 
+  // ✂️ виділене в тезах → дописати в нотатку відкритої сторінки (assets/selmenu.js); зберігає той самий обробник input
+  function quote(text) {
+    const ta = document.getElementById('nb-note-ta'), box = document.getElementById('nb-note'), nb = document.getElementById('btn-note');
+    if (!ta || !box || !text) return false;
+    const add = `«${text}»`, cur = ta.value.replace(/\s+$/, '');
+    if (cur.includes(add)) { open(); return true; }
+    const next = cur ? `${cur}\n${add}` : add;
+    if (next.length > ta.maxLength) { window.P8.say('Нотатка вже майже заповнена — скороти її, щоб додати ще.'); open(); return false; }
+    ta.value = next;
+    ta.dispatchEvent(new Event('input', { bubbles: true }));
+    open();
+    return true;
+    function open() {
+      if (box.hidden) { box.hidden = false; nb?.setAttribute('aria-expanded', 'true'); }
+      box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    }
+  }
+
   function hubCard() {
     const c = count();
     return `<button type="button" class="cy-hub-card hub-marks" data-hub="marks" style="--hub-c:#ffb84d;">
@@ -143,5 +161,5 @@
     ov.querySelector('.auth-modal-close').focus();
   }
 
-  window.Marks = { head, marginBtn, body, bind, hubCard, openList, count };
+  window.Marks = { head, marginBtn, body, bind, hubCard, openList, count, quote };
 })();

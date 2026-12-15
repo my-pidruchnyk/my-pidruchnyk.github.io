@@ -4612,17 +4612,17 @@ code { font-family: var(--f-mono, monospace); letter-spacing: .08em; }
 .em-fire { vertical-align: -0.5em; }
 
 /* намальовані емблеми (Gemini) — свій набір для кожної теми; браузер вантажить лише файл поточної теми */
-:root { --emi: url(icons/emblems/neon.webp?v=21.1); }
-html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=21.1); }
-html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=21.1); }
-html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=21.1); }
-html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=21.1); }
-html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=21.1); }
-html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=21.1); }
-html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=21.1); }
-html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=21.1); }
-html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=21.1); }
-html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=21.1); }
+:root { --emi: url(icons/emblems/neon.webp?v=21.2); }
+html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=21.2); }
+html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=21.2); }
+html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=21.2); }
+html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=21.2); }
+html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=21.2); }
+html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=21.2); }
+html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=21.2); }
+html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=21.2); }
+html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=21.2); }
+html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=21.2); }
 .emblem.emi { display: block; flex: none; background: var(--emi) 0 0 / 500% 500% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }
 
 /* ========================================================
@@ -4736,3 +4736,20 @@ html[data-theme] .auth-submit-btn.p8-danger { background: #d93a4f; color: #fff; 
   .cy-class { justify-content: center; gap: 14px 22px; }
   .cy-class > .cl-t { flex: 0 1 auto; }
 }
+
+/* ✂️ Меню під виділеним текстом у конспекті (assets/selmenu.js) */
+.selm {
+  position: fixed; left: 0; top: 0; z-index: 2147482000;
+  display: flex; gap: 4px; padding: 4px; border-radius: 14px;
+  background: #0b1224; border: 1px solid rgb(255 255 255 / .18);
+  box-shadow: 0 10px 30px rgb(0 0 0 / .45);
+  animation: selm-in .12s ease;
+}
+.selm[hidden] { display: none; }
+.selm button {
+  border: 0; border-radius: 10px; padding: 9px 12px; min-height: 40px;
+  font: 600 14px/1 system-ui, sans-serif; color: #e8f0ff; background: transparent; cursor: pointer; white-space: nowrap;
+}
+.selm button:hover, .selm button:focus-visible { background: rgb(255 255 255 / .1); outline: none; }
+.selm button[hidden] { display: none; }
+@keyframes selm-in { from { opacity: 0; } to { opacity: 1; } }
