@@ -56,7 +56,9 @@
     let x = c.rect.left + c.rect.width / 2 - w / 2;
     x = Math.max(m, Math.min(x, innerWidth - w - m));
     // під виділенням (над ним — системна панель телефона); якщо внизу немає місця — над ним
-    let y = c.rect.bottom + 12;
+    // на сенсорному екрані під виділенням висять «ручки» (~30px) — меню трохи нижче, щоб не налазили
+    const gap = matchMedia('(pointer: coarse)').matches ? 40 : 12;
+    let y = c.rect.bottom + gap;
     if (y + h > innerHeight - m) y = Math.max(m, c.rect.top - h - 12);
     bar.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
