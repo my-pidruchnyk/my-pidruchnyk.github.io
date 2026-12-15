@@ -203,12 +203,31 @@
             <button type="button" class="cl-kick" data-kick="${esc(s.id)}" data-name="${esc(s.name)}">Прибрати з класу</button></p>
         </details>`;
       }));
+      const rep = await report(d, N);
       body.innerHTML = `<button type="button" class="cl-back" id="cl-back">← Усі класи</button>
         <h4 class="cl-h">${esc(d.name)} <span>код для учнів: <code>${esc(d.code)}</code></span></h4>
         <p class="cl-note">Учні вводять цей код на головній у блоці «👥 Мій клас». Дані оновлюються, коли учень заходить на сайт. Натисніть на учня — деталі по предметах.</p>
+        ${d.students.length ? `${rep.html}
+        <div class="cl-exp">
+          <button type="button" class="cl-btn" data-exp="csv">⬇ Завантажити таблицю</button>
+          <button type="button" class="cl-btn ghost" data-exp="copy">📋 Копіювати</button>
+          <small class="cl-exp-st" aria-live="polite">Відкривається в Excel чи Google Таблицях</small>
+        </div>` : ''}
         ${rows.join('') || '<p class="cl-note">У класі ще немає учнів.</p>'}`;
       body.querySelector('#cl-back').onclick = list;
       body.onclick = async e => {
+        const x = e.target.closest('[data-exp]');
+        if (x) {
+          const st = body.querySelector('.cl-exp-st');
+          if (x.dataset.exp === 'csv') {
+            download(`Клас ${d.name} — ${new Date().toLocaleDateString('uk-UA')}.csv`, toCsv(rep.table));
+            st.textContent = 'Файл збережено в «Завантаження». Якщо не з\'явився — натисніть «Копіювати» і вставте в таблицю.';
+          } else {
+            st.textContent = await copy(rep.table.map(r => r.map(cell).join('\t')).join('\n'))
+              ? 'Скопійовано. Відкрийте Excel чи Google Таблиці й вставте (Ctrl+V).' : 'Не вдалося скопіювати — спробуйте «Завантажити таблицю».';
+          }
+          return;
+        }
         const k = e.target.closest('[data-kick]');
         if (k && await P8.ask(`Прибрати ${k.dataset.name} з класу? Його дані на сервері буде видалено.`, { ok: 'Прибрати', danger: true })) {
           try { await call('/teacher/students/' + k.dataset.kick, { method: 'DELETE', token: tok() }); one(code); } catch (x) { fail(x); }
@@ -224,6 +243,64 @@
       }
     });
     list();
+  }
+
+  /* ---------------- вивантаження для вчителя ----------------
+     Таблиця: учень → загальні показники + по кожному предмету (сторінки, тести, % правильних, помилки).
+     Підсумок над списком: найслабші предмети класу за % правильних і хто давно не заходив. */
+  async function report(d, N) {
+    const subj = new Set();
+    for (const s of d.students) { const x = s.data || {}; for (const o of [x.pagesBy, x.testsBy, x.mistBy]) Object.keys(o || {}).forEach(k => subj.add(k)); }
+    const keys = [...subj];
+    const names = await Promise.all(keys.map(bookName));
+    const order = keys.map((k, i) => [k, names[i]]).sort((a, b) => a[1].localeCompare(b[1], 'uk'));
+    const pc = (c, t) => (N(t) ? Math.round(N(c) / N(t) * 100) : '');
+    const day = t => (t ? new Date(t).toLocaleDateString('uk-UA') : '');
+    const head = ['Учень', 'Був на сайті', 'Серія днів', 'Рекорд серії', 'Днів навчання', 'Прочитано сторінок', 'Тестів', '% правильних', 'Помилок у банку'];
+    for (const [, n] of order) head.push(`${n}: сторінок`, `${n}: тестів`, `${n}: % правильних`, `${n}: помилок`);
+    const table = [head];
+    const agg = {};   // предмет → сума правильних / питань / учнів з тестами
+    for (const s of d.students) {
+      const x = s.data || {};
+      const acc = x.acc === 0 || N(x.acc) > 0 ? N(x.acc) : '';
+      const r = [String(s.name || ''), day(s.last_seen), N(x.streak), N(x.best), N(x.days), N(x.read), N(x.tests), acc, N(x.mistakes)];
+      for (const [k] of order) {
+        const tt = x.testsBy?.[k];
+        r.push(N(x.pagesBy?.[k]), tt ? N(tt.n) : 0, tt ? pc(tt.c, tt.t) : '', N(x.mistBy?.[k]));
+        if (tt && N(tt.t)) { const a = agg[k] ??= { c: 0, t: 0, n: 0 }; a.c += N(tt.c); a.t += N(tt.t); a.n++; }
+      }
+      table.push(r);
+    }
+    // слабкі предмети: щонайменше 10 відповідей у класі, найнижчий % правильних — угорі
+    const weak = order.filter(([k]) => agg[k]?.t >= 10).map(([k, n]) => ({ n, p: Math.round(agg[k].c / agg[k].t * 100), who: agg[k].n }))
+      .sort((a, b) => a.p - b.p).slice(0, 3);
+    const WEEK = 7 * 864e5;
+    const away = d.students.filter(s => !s.last_seen || Date.now() - s.last_seen > WEEK).map(s => s.name);
+    const html = (weak.length || away.length) ? `<div class="cl-sum">
+        ${weak.length ? `<p><b>Слабші предмети класу</b> (за % правильних у тестах):<br>${weak.map(w =>
+          `<span class="cl-chip${w.p < 60 ? ' low' : ''}">${esc(w.n)} — ${w.p}% <small>(${P8.plural(w.who, 'учень', 'учні', 'учнів')})</small></span>`).join(' ')}</p>` : ''}
+        ${away.length ? `<p><b>Не заходили понад тиждень:</b> ${away.map(esc).join(', ')}</p>` : ''}
+      </div>` : '';
+    return { table, html };
+  }
+  // клітинка таблиці: ім'я учня, що починається з = + - @, Excel виконав би як формулу — додаємо апостроф
+  const cell = v => { const s = String(v ?? '').replace(/[\t\r\n]+/g, ' '); return /^[=+\-@]/.test(s) ? "'" + s : s; };
+  // «;» — роздільник, який український/європейський Excel відкриває одразу по стовпчиках; BOM — щоб кирилиця не «поїхала»
+  const toCsv = rows => '﻿' + rows.map(r => r.map(v => { const s = cell(v); return /[;"]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; }).join(';')).join('\r\n');
+  function download(name, text) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));
+    a.download = name.replace(/[\\/:*?"<>|]+/g, '-');
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch { /* старий браузер / WebView */ }
+    const ta = Object.assign(document.createElement('textarea'), { value: text });
+    ta.style.cssText = 'position:fixed;opacity:0';
+    document.body.appendChild(ta); ta.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch { /* */ }
+    ta.remove(); return ok;
   }
 
   window.Classroom = { homeHtml, onHome, sync, openTeacher };

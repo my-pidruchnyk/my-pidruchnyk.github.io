@@ -4612,17 +4612,17 @@ code { font-family: var(--f-mono, monospace); letter-spacing: .08em; }
 .em-fire { vertical-align: -0.5em; }
 
 /* намальовані емблеми (Gemini) — свій набір для кожної теми; браузер вантажить лише файл поточної теми */
-:root { --emi: url(icons/emblems/neon.webp?v=20.7); }
-html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=20.7); }
-html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=20.7); }
-html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=20.7); }
-html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=20.7); }
-html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=20.7); }
-html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=20.7); }
-html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=20.7); }
-html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=20.7); }
-html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=20.7); }
-html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=20.7); }
+:root { --emi: url(icons/emblems/neon.webp?v=20.8); }
+html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=20.8); }
+html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=20.8); }
+html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=20.8); }
+html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=20.8); }
+html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=20.8); }
+html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=20.8); }
+html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=20.8); }
+html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=20.8); }
+html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=20.8); }
+html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=20.8); }
 .emblem.emi { display: block; flex: none; background: var(--emi) 0 0 / 500% 500% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }
 
 /* ========================================================
@@ -4720,3 +4720,12 @@ html[data-theme] .auth-submit-btn.p8-danger { background: #d93a4f; color: #fff; 
 @media (max-width: 420px) {
   .p8-dlg-btns > button { flex: 1; }
 }
+
+/* Кабінет вчителя: підсумок класу й вивантаження таблиці (classroom.js → report) */
+.cl-sum { border: 1px solid rgb(255 255 255 / .12); border-radius: 12px; padding: 10px 14px; margin: 4px 0 10px; background: rgb(255 255 255 / .03); font-size: .92em; line-height: 1.6; }
+.cl-sum p { margin: 4px 0; }
+.cl-chip { display: inline-block; margin: 3px 4px 0 0; padding: 2px 10px; border-radius: 99px; border: 1px solid rgb(255 255 255 / .2); white-space: nowrap; }
+.cl-chip.low { border-color: rgb(255 120 140 / .6); color: #ff9aa8; }
+.cl-chip small { opacity: .75; }
+.cl-exp { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 0 0 12px; }
+.cl-exp-st { flex: 1 1 100%; opacity: .75; font-size: .85em; }

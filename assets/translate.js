@@ -17,7 +17,7 @@
   const { esc } = window.P8;   // assets/core.js
 
   function load(slug) {
-    return cache[slug] ??= fetch(`books/${slug}/translation.json?v=20.7`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    return cache[slug] ??= fetch(`books/${slug}/translation.json?v=20.8`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   }
 
   function markup(b) {
