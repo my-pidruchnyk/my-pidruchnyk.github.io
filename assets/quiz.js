@@ -751,6 +751,8 @@
       const btn = document.getElementById('quiz-btn-submit');
       if (!btn) return;
       const count = this.answers.filter(a => a !== null && a !== undefined && String(a).trim() !== '').length;
+      const shown = document.getElementById('quiz-answered');   // рядок «Обрано відповідей» унизу — разом із кнопкою
+      if (shown) shown.textContent = count;
       btn.textContent = count === this.questions.length 
         ? 'Перевірити тест' 
         : `Перевірити тест (${count} з ${this.questions.length})`;
@@ -1093,7 +1095,7 @@
           ${!this.isSubmitted && total > 0 ? `
             <footer class="quiz-footer">
               <div class="quiz-footer-status">
-                <span>Обрано відповідей: <strong>${answeredCount}</strong> з <strong>${total}</strong></span>
+                <span>Обрано відповідей: <strong id="quiz-answered">${answeredCount}</strong> з <strong>${total}</strong></span>
               </div>
               <button type="button" class="quiz-submit-btn" id="quiz-btn-submit">
                 Перевірити тест

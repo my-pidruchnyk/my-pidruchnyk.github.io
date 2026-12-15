@@ -17,7 +17,7 @@
   const { esc } = window.P8;   // assets/core.js
 
   function load(slug) {
-    return cache[slug] ??= fetch(`books/${slug}/translation.json?v=20.5`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    return cache[slug] ??= fetch(`books/${slug}/translation.json?v=20.6`).then(r => r.ok ? r.json() : {}).catch(() => ({}));
   }
 
   function markup(b) {
@@ -101,6 +101,7 @@
     s.lineHeight = pitch + 'px';
     t.marginTop = -shift + 'px';
     t.maxWidth = 'none';
+    t.transform = '';
     let f = Math.min(base, pitch * 0.92);
     s.fontSize = f + 'px';
     const box = lines * pitch + 2;   // у режимі «рядок у рядок» висоту задає саме крок рядків
@@ -113,8 +114,21 @@
     t.marginTop = '0';
     t.maxWidth = maxW + 'px';
     while ((sp.offsetWidth > maxW + 1 || sp.offsetHeight > H + 1) && f > base * 0.6) { f *= 0.94; s.fontSize = f + 'px'; }
-    // не влазить навіть так — краще показати англійський оригінал у цьому місці, ніж дрібний нечитабельний текст
-    if (sp.offsetHeight > H + 1 || sp.offsetWidth > maxW + 1) el.hidden = true;
+    if (sp.offsetHeight <= H + 1 && sp.offsetWidth <= maxW + 1) return;
+    // не влазить і так. Часто винен мінімальний шрифт браузера (у застосунку на Android ≈ 8 px): font-size
+    // далі не зменшується, хоч ми й просимо. Тоді — рядки як в оригіналі, стиснуті масштабом (його мінімум не обмежує)
+    s.whiteSpace = 'pre';
+    s.lineHeight = pitch + 'px';
+    t.marginTop = -shift + 'px';
+    t.maxWidth = 'none';
+    f = Math.min(base, pitch * 0.92);
+    s.fontSize = f + 'px';
+    const k = Math.min(maxW / sp.offsetWidth, box / sp.offsetHeight, 1);
+    // і в масштабі дрібніше 40 % від оригіналу — краще показати англійський оригінал, ніж нечитабельний текст
+    const real = parseFloat(getComputedStyle(el).fontSize) || f;   // справжній розмір — уже з мінімумом браузера
+    if (real * k < base * 0.4) { el.hidden = true; return; }
+    t.transformOrigin = '0 0';
+    t.transform = `scale(${k})`;
   }
 
   function fitAll() {
