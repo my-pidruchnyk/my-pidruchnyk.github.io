@@ -26,7 +26,10 @@
     'ukr-mova': 0.3, english: 0.3, biolohiia: 0.3, 'istoriia-ukr': 0.3, vsesvitnia: 0.3, pidpryiemnytstvo: 0.3, informatyka: 0.3,
     fizyka: 0.6, khimiia: 0.6, algebra: 0.9, geometria: 0.9 };
   const HARD_NAME = { '-0.3': [1, 'легкий'], 0: [2, 'нескладний'], 0.3: [3, 'середній'], 0.6: [4, 'складний'], 0.9: [5, 'найскладніший'] };
-  const hardTag = slug => { const [k, name] = HARD_NAME[hardOf(slug)]; return `<span class="gm-hard" data-k="${k}"><i></i><i></i><i></i><i></i><i></i></span>${name}`; };
+  const meter = k => `<span class="gm-hard" data-k="${k}"><i></i><i></i><i></i><i></i><i></i></span>`;
+  const hardTag = slug => { const [k, name] = HARD_NAME[hardOf(slug)]; return meter(k) + name; };
+  // «папки» меню: розділи, згруповані за складністю
+  const FOLDERS = [[-0.3, 'Легкі'], [0, 'Нескладні'], [0.3, 'Середні'], [0.6, 'Складні'], [0.9, 'Найскладніші']];
   const hardOf = slug => HARD[slug] ?? 0.3;
 
   // ---------------------------------------------------------------- збереження
@@ -666,7 +669,7 @@
     root.classList.add('gm-has-panel');
     // анімація появи: панель «вискакує», пункти списків з'являються по черзі (--i — порядковий номер)
     box.classList.remove('gm-out', 'gm-pop'); void box.offsetWidth; box.classList.add('gm-pop');
-    box.querySelectorAll('.gm-secs, .gm-lvls, .gm-opts, .gm-lb, .gm-badges, .gm-gotb, .gm-leg, .gm-btns, .gm-stars').forEach(list =>
+    box.querySelectorAll('.gm-secs, .gm-folders, .gm-lvls, .gm-opts, .gm-lb, .gm-badges, .gm-gotb, .gm-leg, .gm-btns, .gm-stars').forEach(list =>
       [...list.children].forEach((el, i) => el.style.setProperty('--i', Math.min(i, 20))));
     // фокус — на саму панель, а не на першу кнопку: інакше в питанні перша відповідь виглядала б «підсвіченою»
     box.scrollTop = 0; box.focus({ preventScroll: true });
@@ -699,12 +702,26 @@
     panel(`<h2>📚 Нічна бібліотека</h2>
       <p class="gm-sub">18 розділів — по одному на кожен підручник, у кожному 8 етапів. Двічі за етап — питання з цього підручника: правильна відповідь дає ❤.</p>
       <p class="gm-rec">Усього очок: <b>${fmt(total(d))}</b> · зірок: <b>${allStars}</b> з ${books.length * LEVELS * 3}${d.lb ? ` · у рейтингу як <b>${esc(d.lb.nick)}</b>` : ''}</p>
-      <div class="gm-secs">${books.map((b, i) => { const s = secInfo(d, b); return `<button type="button" data-sec="${i}" style="--c:${b.color}"><b>${esc(b.subject)}</b><small>${hardTag(b.slug)} · ${s.done}/${LEVELS} · ★ ${s.stars}</small><i style="width:${s.done / LEVELS * 100}%"></i></button>`; }).join('')}</div>
+      <div class="gm-folders">${FOLDERS.map(([h, name], fi) => {
+        const list = books.filter(b => hardOf(b.slug) === h), info = list.map(b => secInfo(d, b));
+        const done = info.reduce((a, x) => a + x.done, 0), all = list.length * LEVELS;
+        return `<button type="button" class="gm-fold" data-fold="${fi}" data-k="${fi + 1}"><span class="gm-fold-tab"></span>
+          <b>${meter(fi + 1)}${name}</b><small>${list.map(b => esc(b.subject)).join(' · ')}</small>
+          <span class="gm-fold-st">${list.length} розд. · ${done}/${all} етапів · ★ ${info.reduce((a, x) => a + x.stars, 0)}</span><i style="width:${all ? done / all * 100 : 0}%"></i></button>`;
+      }).join('')}</div>
       <div class="gm-btns"><button type="button" class="gm-go" data-act="lb">🏆 Рейтинг</button><button type="button" data-act="badges">Значки</button><button type="button" data-act="help">Як грати</button></div>`);
   }
-  let curSec = 0, curLvl = 0;
+  let curSec = 0, curLvl = 0, curFold = 0;
+  function folder(fi) {   // відкрита «папка»: розділи однієї складності
+    S.state = 'menu'; curFold = fi;
+    const [h, name] = FOLDERS[fi], d = load();
+    panel(`<h2>${meter(fi + 1)}${name}</h2>
+      <p class="gm-sub">Обери розділ — у кожному 8 етапів.</p>
+      <div class="gm-secs">${books.map((b, i) => [b, i]).filter(([b]) => hardOf(b.slug) === h).map(([b, i]) => { const s = secInfo(d, b); return `<button type="button" data-sec="${i}" style="--c:${b.color}"><b>${esc(b.subject)}</b><small>${s.done}/${LEVELS} етапів · ★ ${s.stars}</small><i style="width:${s.done / LEVELS * 100}%"></i></button>`; }).join('')}</div>
+      <div class="gm-btns"><button type="button" data-act="menu">← Усі папки</button></div>`);
+  }
   function levels(i) {
-    S.state = 'menu'; curSec = i;
+    S.state = 'menu'; curSec = i; curFold = FOLDERS.findIndex(f => f[0] === hardOf(books[i].slug));
     const b = books[i], { pr, st } = secInfo(load(), b);
     panel(`<h2><span class="gm-dot" style="--c:${b.color}"></span>${esc(b.subject)}</h2>
       <p class="gm-sub">Складність розділу: <b>${hardTag(b.slug)}</b>. Етапи відкриваються по черзі, кожен наступний — довший і хитріший. Зірки: ★ — пройти, ★ — зібрати слово етапу, ★ — без жодної подряпини.</p>
@@ -712,7 +729,7 @@
         const open = n === 0 || pr[n - 1] > 0, s = st[n] || 0;
         return `<button type="button" data-lvl="${n}"${open ? '' : ' disabled'}><b>${open ? n + 1 : '🔒'}</b><span>${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span><small>${pr[n] ? fmt(pr[n]) : open ? 'грати' : ''}</small></button>`;
       }).join('')}</div>
-      <div class="gm-btns"><button type="button" data-act="menu">← Усі розділи</button></div>`);
+      <div class="gm-btns"><button type="button" data-act="folder">← До папки «${FOLDERS[curFold][1]}»</button></div>`);
   }
   function helpPanel() {
     panel(`<h2>Як грати</h2>
@@ -963,17 +980,19 @@
     $('.gm-panel').tabIndex = -1;
     root.setAttribute('aria-hidden', 'false');
     root.addEventListener('click', e => {
-      const a = e.target.closest('[data-act], [data-opt], [data-close], [data-sec], [data-lvl]');
+      const a = e.target.closest('[data-act], [data-opt], [data-close], [data-sec], [data-lvl], [data-fold]');
       if (!a || a.disabled) return;
       if (a.hasAttribute('data-close')) { if (S.state === 'play') pause(true); else close(); return; }
       if (a.dataset.opt !== undefined) { S.onAnswer?.(+a.dataset.opt); return; }
       if (a.dataset.sec !== undefined) { levels(+a.dataset.sec); return; }
+      if (a.dataset.fold !== undefined) { folder(+a.dataset.fold); return; }
       if (a.dataset.lvl !== undefined) { start(curSec, +a.dataset.lvl); return; }
       const act = a.dataset.act;
       if (act === 'again') start(curSec, curLvl);
       else if (act === 'nextlvl') start(curSec, curLvl + 1);
       else if (act === 'levels') { S = newRun(); levels(curSec); }
       else if (act === 'help') helpPanel();
+      else if (act === 'folder') folder(curFold);
       else if (act === 'lb') lbPanel();
       else if (act === 'dice') { const f = root.querySelector('.gm-reg'); f.nick.value = dice(); }
       else if (act === 'lb-all') lbPanel('all');
