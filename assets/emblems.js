@@ -126,7 +126,7 @@
   // 🔥 — не медаль, а справжній живий вогонь: 8 кадрів полум'я (намальовані Gemini, фон прибрано),
   // зібрані в анімований WebP з прозорим тлом (assets/icons/fire.webp, ≈40 КБ).
   function Fire(size = 20) {
-    return `<img class="fire" src="assets/icons/fire.webp?v=21.8" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
+    return `<img class="fire" src="assets/icons/fire.webp?v=21.9" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
   }
   window.Fire = Fire;
   const RX = /\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu;

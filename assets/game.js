@@ -199,6 +199,10 @@
   }
 
   // ---------------------------------------------------------------- малювання персонажів і предметів
+  // 🎄 новорічний вигляд (ті самі дати, що й на сайті — assets/xmas.js): шапка на книжці, сніг, гірлянди
+  const XMAS = !!window.Xmas?.on;
+  const BULBS = ['#ff4d5e', '#ffd54a', '#4fe08a', '#5bb8ff'];
+  const FLAKES = Array.from({ length: 70 }, (_, i) => ({ x: hash(i * 7 + 1) * 1000, y: hash(i * 13 + 5) * 300, v: 14 + hash(i * 3 + 2) * 30, r: 0.6 + hash(i * 5 + 9) * 1.5, d: 0.2 + hash(i * 11) * 0.8 }));
   const COL = { cover: '#2bb8a3', cover2: '#1d8a7a', pages: '#fff4d6', scarf: '#ff5a6e', wood: '#8a5631', wood2: '#b5793f', shelf: '#24160f' };
   const SPINES = ['#7d3c3c', '#3c5a7d', '#4f7d3c', '#7d6a3c', '#5b3c7d', '#3c7d77', '#8a5a2b', '#6b6f80'];
   function drawHero(c, p, t) {
@@ -227,6 +231,14 @@
     const ex = x + w / 2 + p.face * 2;
     c.fillStyle = '#fff'; c.beginPath(); c.arc(ex - 3, y + 7, 2.6, 0, 7); c.arc(ex + 3, y + 7, 2.6, 0, 7); c.fill();
     c.fillStyle = '#132'; c.beginPath(); c.arc(ex - 3 + p.face, y + 7.4, 1.3, 0, 7); c.arc(ex + 3 + p.face, y + 7.4, 1.3, 0, 7); c.fill();
+    if (XMAS) {   // новорічна шапка: червоний ковпак, біле хутро й помпон, що гойдається на бігу
+      const sw = Math.sin(t * (run ? 14 : 3)) * (run ? 2 : 1);
+      const tipX = x + w / 2 - p.face * 9 + sw, tipY = y - 11;
+      c.fillStyle = '#d62839';
+      c.beginPath(); c.moveTo(x + 1, y + 1); c.quadraticCurveTo(x + w / 2, y - 9, tipX, tipY); c.lineTo(x + w - 1, y + 1); c.fill();
+      c.fillStyle = '#fff'; c.fillRect(x - 1, y - 1, w + 2, 3.5);
+      c.beginPath(); c.arc(tipX, tipY, 2.4, 0, 7); c.fill();
+    }
     if (p.wings > 0) {   // крила-закладки
       c.fillStyle = 'rgba(255,255,255,.85)';
       const f = Math.sin(t * 30) * 4;
@@ -574,11 +586,27 @@
       }
       c.fillStyle = COL.wood; c.fillRect(b.x - 2, b.y, b.w + 4, 8);
       c.fillStyle = COL.wood2; c.fillRect(b.x - 2, b.y, b.w + 4, 2);
+      if (XMAS) {
+        // сніг на дошці
+        c.fillStyle = '#eef5ff'; c.fillRect(b.x - 2, b.y - 2, b.w + 4, 3);
+        for (let sx = b.x + 4; sx < b.x + b.w - 2; sx += 13) { c.beginPath(); c.arc(sx, b.y - 1.5, 2 + hash(sx) * 1.6, Math.PI, 0); c.fill(); }
+        // гірлянда під дошкою: провід провисає, лампочки по черзі блимають
+        c.strokeStyle = '#2c3a2e'; c.lineWidth = 0.8; c.beginPath(); c.moveTo(b.x, b.y + 8);
+        for (let gx = b.x; gx < b.x + b.w; gx += 24) c.quadraticCurveTo(gx + 12, b.y + 16, Math.min(gx + 24, b.x + b.w), b.y + 8);
+        c.stroke();
+        let k = Math.floor(b.x / 24);
+        for (let gx = b.x + 12; gx < b.x + b.w - 4; gx += 24, k++) {
+          const col = BULBS[k % 4], lit = Math.sin(t * 3 + k * 1.7) > -0.3;
+          if (lit) glow(c, gx, b.y + 15, 9, col + '55');
+          c.fillStyle = lit ? col : '#555a66'; c.beginPath(); c.ellipse(gx, b.y + 15, 1.8, 2.6, 0, 0, 7); c.fill();
+        }
+      }
     }
     for (const s of L.shelves) {
       if (s.x > x1 || s.x + s.w < x0) continue;
       c.fillStyle = '#5a3820'; c.fillRect(s.x + 6, s.y + 6, 3, 8); c.fillRect(s.x + s.w - 9, s.y + 6, 3, 8);
       c.fillStyle = COL.wood; c.fillRect(s.x, s.y, s.w, 6); c.fillStyle = COL.wood2; c.fillRect(s.x, s.y, s.w, 2);
+      if (XMAS) { c.fillStyle = '#eef5ff'; c.fillRect(s.x, s.y - 2, s.w, 2.5); for (let sx = s.x + 5; sx < s.x + s.w - 3; sx += 12) { c.beginPath(); c.arc(sx, s.y - 1.5, 1.8 + hash(sx) * 1.2, Math.PI, 0); c.fill(); } }
     }
     for (const s of L.springs) {   // розкрита книжка-пружина
       if (s.x > x1 || s.x < x0) continue;
@@ -607,6 +635,15 @@
     c.font = 'bold 10px system-ui, sans-serif'; c.textAlign = 'center';
     for (const f of S.floats) { c.fillStyle = `rgba(255,240,180,${Math.min(1, f.t * 1.5)})`; c.fillText(f.txt, f.x + 7, f.y); }
     c.restore();
+    if (XMAS) {
+      for (const f of FLAKES) {
+        const fx = ((f.x - S.cam * f.d * 0.6 + Math.sin(t * 0.8 + f.x) * 8) % vw + vw) % vw;
+        const fy = ((f.y + t * f.v) % (H + 20)) - 10;
+        c.globalAlpha = 0.35 + f.d * 0.5; c.fillStyle = '#fff';
+        c.beginPath(); c.arc(fx - off, fy, f.r, 0, 7); c.fill();
+      }
+      c.globalAlpha = 1;
+    }
     c.restore();
     hud(c, vw);
   }
