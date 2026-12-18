@@ -3,7 +3,9 @@
    Як: кожне відкрите вікно (.auth-modal-overlay / .quiz-overlay з aria-hidden="false") додає запис в історію
    браузера (pushState з тією самою адресою). «Назад» прибирає цей запис — ми закриваємо верхнє вікно
    його ж кнопкою ✕. Закрили вікно ✕ чи Esc — прибираємо його запис з історії самі (history.go(-n)).
-   Перегляд сторінки на весь екран (pageview.js) має власний запис і сюди не входить. */
+   Перегляд сторінки на весь екран (pageview.js) має власний запис і сюди не входить.
+   Вікно може попросити кілька записів (data-hist="2"): гра під час етапу — перше «Назад» ставить паузу, друге закриває.
+   Записи треба додавати одразу після дотику: Chrome пропускає при «Назад» записи, додані без дії користувача. */
 (() => {
   'use strict';
   const SEL = '.auth-modal-overlay, .quiz-overlay, .gm';
@@ -34,7 +36,7 @@
   function sync() {
     const open = openNow();
     stack = stack.filter(o => open.includes(o)).concat(open.filter(o => !stack.includes(o)));
-    const want = open.length;
+    const want = open.reduce((n, o) => n + (+o.dataset.hist || 1), 0);
     if (want > onHist) { for (let i = onHist; i < want; i++) rawPush({ ...(history.state || {}), p8modal: 1 }, ''); onHist = want; }
     else if (want < onHist) { ownPops++; history.go(want - onHist); onHist = want; }
   }
@@ -43,7 +45,7 @@
     if (queued) return;
     queued = true;
     requestAnimationFrame(() => { queued = false; sync(); });
-  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-hidden'] });
+  }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['aria-hidden', 'data-hist'] });
 
   addEventListener('popstate', () => {
     if (ownPops) { ownPops--; return; }

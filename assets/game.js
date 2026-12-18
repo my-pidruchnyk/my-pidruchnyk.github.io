@@ -691,7 +691,7 @@
     return { done: pr.filter(v => v > 0).length, stars: st.reduce((a, v) => a + (v || 0), 0), pr, st };
   };
   async function menu() {
-    S.state = 'menu';
+    S.state = 'menu'; hist();
     if (!books) {
       panel('<h2>📚 Нічна бібліотека</h2><p class="gm-sub">Відкриваємо полиці…</p>');
       try { await getBooks(); } catch { panel('<h2>Немає зв\'язку</h2><p class="gm-sub">Не вдалося завантажити список підручників. Перевір інтернет.</p><div class="gm-btns"><button type="button" class="gm-go" data-act="menu">Спробувати ще</button></div>'); return; }
@@ -713,7 +713,7 @@
   }
   let curSec = 0, curLvl = 0, curFold = 0;
   function folder(fi) {   // відкрита «папка»: розділи однієї складності
-    S.state = 'menu'; curFold = fi;
+    S.state = 'menu'; hist(); curFold = fi;
     const [h, name] = FOLDERS[fi], d = load();
     panel(`<h2>${meter(fi + 1)}${name}</h2>
       <p class="gm-sub">Обери розділ — у кожному 8 етапів.</p>
@@ -721,13 +721,13 @@
       <div class="gm-btns"><button type="button" data-act="menu">← Усі папки</button></div>`);
   }
   function levels(i) {
-    S.state = 'menu'; curSec = i; curFold = FOLDERS.findIndex(f => f[0] === hardOf(books[i].slug));
+    S.state = 'menu'; hist(); curSec = i; curFold = FOLDERS.findIndex(f => f[0] === hardOf(books[i].slug));
     const b = books[i], { pr, st } = secInfo(load(), b);
     panel(`<h2><span class="gm-dot" style="--c:${b.color}"></span>${esc(b.subject)}</h2>
       <p class="gm-sub">Складність розділу: <b>${hardTag(b.slug)}</b>. Етапи відкриваються по черзі, кожен наступний — довший і хитріший. Зірки: ★ — пройти, ★ — зібрати слово етапу, ★ — без жодної подряпини.</p>
       <div class="gm-lvls">${Array.from({ length: LEVELS }, (_, n) => {
         const open = n === 0 || pr[n - 1] > 0, s = st[n] || 0;
-        return `<button type="button" data-lvl="${n}"${open ? '' : ' disabled'}><b>${open ? n + 1 : '🔒'}</b><span>${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span><small>${pr[n] ? fmt(pr[n]) : open ? 'грати' : ''}</small></button>`;
+        return `<button type="button" data-lvl="${n}"${open ? '' : ' disabled'}><b>${open ? n + 1 : '🔒'}</b><span>${'★'.repeat(s)}<em>${'☆'.repeat(3 - s)}</em></span><small>${pr[n] ? fmt(pr[n]) : open ? 'грати' : ''}</small></button>`;
       }).join('')}</div>
       <div class="gm-btns"><button type="button" data-act="folder">← До папки «${FOLDERS[curFold][1]}»</button></div>`);
   }
@@ -824,16 +824,16 @@
       if (d.lb) { const s = await syncScores(); say(s ? `🏆 Зараховано! У рейтингу: ${fmt(s.total)} очок.` : 'Не вдалося надіслати — спробуємо, коли відкриєш рейтинг.'); }
     } catch (e) { say(e.status ? e.message : 'Немає зв\'язку — у рейтинг цей результат не піде.'); }
   }
-  function gameOver() { S.state = 'over'; beep('hurt'); setTimeout(() => endPanel(false), 500); }
+  function gameOver() { S.state = 'over'; hist(); beep('hurt'); setTimeout(() => endPanel(false), 500); }
   function stageDone(s) {
-    S.state = 'quiz'; beep('win');
+    S.state = 'quiz'; hist(); beep('win');
     if (!S.hurtStage) S.cleanStages++;
     S.hurtStage = false;
     addScore(100, S.p.x, S.p.y - 10);
     const q = S.data?.qs?.[s];
     const isLast = s >= PARTS - 1;
     const next = () => {
-      if (isLast) { S.state = 'won'; endPanel(true); return; }
+      if (isLast) { S.state = 'won'; hist(); endPanel(true); return; }
       S.stage = s + 1; panel(''); S.state = 'play'; S.p.inv = Math.max(S.p.inv, 1.2); resume();   // після питання — мить невразливості
     };
     S.onNext = next;
@@ -854,10 +854,13 @@
     };
     S.answered = false;
   }
-  function resume() { last = performance.now(); acc = 0; }
+  function resume() { last = performance.now(); acc = 0; hist(); }
+  // скільки записів «Назад» тримати (backnav.js): під час етапу 2 — перше «Назад» ставить паузу, друге закриває гру.
+  // Викликаємо одразу після дотику (старт, «Грати далі», «Далі»), інакше Chrome пропустить запис.
+  function hist() { if (root) root.dataset.hist = S?.state === 'play' && S.sec !== MENU_SEC ? '2' : '1'; }
   function pause(on) {
     if (on && S.state === 'play') {
-      S.state = 'pause';
+      S.state = 'pause'; hist();
       panel(`<h2>Пауза</h2><div class="gm-btns"><button type="button" class="gm-go" data-act="resume">Грати далі</button><button type="button" data-act="levels">До етапів</button><button type="button" data-act="exit">Вийти з гри</button></div>`);
     } else if (!on && S.state === 'pause') { panel(''); S.state = 'play'; resume(); }
   }
@@ -890,7 +893,7 @@
   }
   let lbScope = 'all', lbTok = 0;
   async function lbPanel(scope) {
-    S.state = 'menu';
+    S.state = 'menu'; hist();
     if (scope) lbScope = scope;
     const tok = ++lbTok, me = load().lb;
     let inClass = false;
@@ -978,6 +981,7 @@
     resize();
     S = newRun();
     $('.gm-panel').tabIndex = -1;
+    root.dataset.hist = '1';
     root.setAttribute('aria-hidden', 'false');
     root.addEventListener('click', e => {
       const a = e.target.closest('[data-act], [data-opt], [data-close], [data-sec], [data-lvl], [data-fold]');
