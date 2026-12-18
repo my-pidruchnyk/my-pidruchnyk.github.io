@@ -61,6 +61,18 @@
     megaphone: '<path d="M3.5 10v4h3l8 4.5v-13l-8 4.5z"/><path d="M6.5 14l1.5 6h2.5l-1-5.3M18 9.5a3.5 3.5 0 0 1 0 5"/>',
     clipboard: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M8.5 10h7M8.5 13.5h7M8.5 17h4"/>',
     speaker: '<path d="M4 9.5v5h3.5l5 4v-13l-5 4z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+    // гра «Нічна бібліотека»
+    mute: '<path d="M4 9.5v5h3.5l5 4v-13l-5 4z"/><path d="m16 9.5 5 5M21 9.5l-5 5"/>',
+    game: '<rect x="2.5" y="7" width="19" height="11" rx="5.5"/><path d="M7.5 10.5v4M5.5 12.5h4"/><circle cx="15.5" cy="11" r="1" fill="currentColor"/><circle cx="18" cy="13.8" r="1" fill="currentColor"/>',
+    owl: '<path d="M5 9.5C5 6 8 3.5 12 3.5S19 6 19 9.5v5.5c0 3.5-3 6-7 6s-7-2.5-7-6z"/><circle cx="9" cy="10.5" r="2"/><circle cx="15" cy="10.5" r="2"/><path d="m11 14 1 1.3 1-1.3"/>',
+    flag: '<path d="M5.5 21V3.5"/><path d="M5.5 4h12l-2.8 4.3 2.8 4.2h-12"/>',
+    cup: '<path d="M4.5 9.5h12v4.5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5z"/><path d="M16.5 11h1.3a2.5 2.5 0 0 1 0 5h-1.6"/><path d="M8.5 3.5c-.9 1.1.9 2 0 3.2M12.5 3.5c-.9 1.1.9 2 0 3.2"/>',
+    dice: '<rect x="4" y="4" width="16" height="16" rx="3.5"/><circle cx="8.6" cy="8.6" r="1.2" fill="currentColor"/><circle cx="12" cy="12" r="1.2" fill="currentColor"/><circle cx="15.4" cy="15.4" r="1.2" fill="currentColor"/>',
+    shield: '<path d="M12 3 4.5 6v5.5c0 4.5 3.2 8 7.5 9.5 4.3-1.5 7.5-5 7.5-9.5V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+    letters: '<path d="m3.5 18 4-12 4 12M5 14h5"/><path d="M14 18V6.5h3.2a2.6 2.6 0 0 1 0 5.2H14M17.2 11.7a3.1 3.1 0 0 1 0 6.3H14"/>',
+    bookmark: '<path d="M7 3.5h10v17l-5-3.6-5 3.6z"/>',
+    gem: '<path d="M6.5 4h11L21 9l-9 11.5L3 9z"/><path d="M3 9h18M9.5 4 8 9l4 11.5L16 9l-1.5-5"/>',
+    heart: '<path d="M12 20s-7.5-4.4-7.5-10A4.3 4.3 0 0 1 12 6.8 4.3 4.3 0 0 1 19.5 10c0 5.6-7.5 10-7.5 10z" fill="currentColor"/>',
     eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10.5 18.5h3"/>',
     chat: '<path d="M4 5h16v10.5H10l-4.5 4v-4H4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/>',
@@ -107,11 +119,14 @@
     '✍': ['ukr-mova', 'a'], '🌍': ['zar-lit', 'a'], '➗': ['algebra', 'b'], '📐': ['geometria', 'b'], '🧪': ['khimiia', 'c'], '🧬': ['biolohiia', 'c'],
     '🗺': ['heohrafiia', 'c'], '🏰': ['istoriia-ukr', 'd'], '🏛': ['vsesvitnia', 'd'], '🤝': ['hromadianska', 'd'], '💰': ['pidpryiemnytstvo', 'd'],
     '💻': ['informatyka', 'e'], '🛠': ['tekhnolohii', 'e'], '🎨': ['mystetstvo', 'f'], '🍎': ['zdorovia', 'f'],
+    '🎮': ['game', 'b'], '🦉': ['owl', 'f'], '🏁': ['flag', 'c'], '☕': ['cup', 'e'], '🎲': ['dice', 'a'], '🛡': ['shield', 'a'],
+    '🔤': ['letters', 'c'], '🔖': ['bookmark', 'd'], '📗': ['book', 'c'], '📕': ['book', 'b'], '🌟': ['star-on', 'd'], '💎': ['gem', 'f'],
+    '❤': ['heart', 'b'], '🔇': ['mute', 'b'],
   };
   // 🔥 — не медаль, а справжній живий вогонь: 8 кадрів полум'я (намальовані Gemini, фон прибрано),
   // зібрані в анімований WebP з прозорим тлом (assets/icons/fire.webp, ≈40 КБ).
   function Fire(size = 20) {
-    return `<img class="fire" src="assets/icons/fire.webp?v=21.5" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
+    return `<img class="fire" src="assets/icons/fire.webp?v=21.6" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
   }
   window.Fire = Fire;
   const RX = /\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu;

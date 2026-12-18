@@ -4612,17 +4612,17 @@ code { font-family: var(--f-mono, monospace); letter-spacing: .08em; }
 .em-fire { vertical-align: -0.5em; }
 
 /* намальовані емблеми (Gemini) — свій набір для кожної теми; браузер вантажить лише файл поточної теми */
-:root { --emi: url(icons/emblems/neon.webp?v=21.5); }
-html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=21.5); }
-html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=21.5); }
-html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=21.5); }
-html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=21.5); }
-html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=21.5); }
-html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=21.5); }
-html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=21.5); }
-html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=21.5); }
-html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=21.5); }
-html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=21.5); }
+:root { --emi: url(icons/emblems/neon.webp?v=21.6); }
+html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=21.6); }
+html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=21.6); }
+html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=21.6); }
+html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=21.6); }
+html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=21.6); }
+html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=21.6); }
+html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=21.6); }
+html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=21.6); }
+html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=21.6); }
+html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=21.6); }
 .emblem.emi { display: block; flex: none; background: var(--emi) 0 0 / 500% 500% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }
 
 /* ========================================================
@@ -4821,7 +4821,7 @@ html.gm-open, html.gm-open body { overflow: hidden; }
   border: 1px solid rgb(255 255 255 / .14); border-left: 4px solid var(--c); background: color-mix(in srgb, var(--c) 18%, rgb(255 255 255 / .04)); color: #eaf6ff; font: 600 14px/1.2 system-ui, sans-serif; }
 .gm-secs button:hover { border-color: rgb(255 255 255 / .35); border-left-color: var(--c); }
 .gm-secs small { color: #b7c2e6; font-size: 12px; font-weight: 500; }
-.gm-secs i { position: absolute; left: 0; bottom: 0; height: 3px; background: #7cf5c3; }
+.gm-secs > button > i { position: absolute; left: 0; bottom: 0; height: 3px; background: #7cf5c3; }
 .gm-dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--c); margin-right: 8px; vertical-align: 2px; }
 .gm-lvls { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0 0 8px; }
 .gm-lvls button { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 12px 6px; border-radius: 14px; cursor: pointer; border: 1px solid rgb(255 255 255 / .18);
@@ -4878,3 +4878,12 @@ html.gm-open, html.gm-open body { overflow: hidden; }
 .gm-break > b { font-size: 16px; }
 .gm-pop .gm-break { animation: gmItem .4s .3s both; }
 .gm-btns button:disabled { opacity: .45; cursor: default; transform: none; }
+/* гра: шкала складності розділу (5 рисок) */
+.gm-hard { display: inline-flex; gap: 2px; margin-right: 5px; vertical-align: 1px; }
+.gm-hard i { width: 5px; height: 9px; border-radius: 2px; background: rgb(255 255 255 / .18); }
+.gm-hard[data-k="1"] i:nth-child(-n+1), .gm-hard[data-k="2"] i:nth-child(-n+2) { background: #7cf5c3; }
+.gm-hard[data-k="3"] i:nth-child(-n+3) { background: #ffd36a; }
+.gm-hard[data-k="4"] i:nth-child(-n+4), .gm-hard[data-k="5"] i:nth-child(-n+5) { background: #ff7a6e; }
+.gm .em-in .emblem { vertical-align: -4px; }
+.gm-ib .em-in { display: inline-flex; }
+.gm-pad button { display: inline-flex; align-items: center; justify-content: center; } .gm-pad svg { pointer-events: none; }

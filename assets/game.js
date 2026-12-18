@@ -25,7 +25,8 @@
     'ukr-lit': 0, 'zar-lit': 0, hromadianska: 0, heohrafiia: 0,
     'ukr-mova': 0.3, english: 0.3, biolohiia: 0.3, 'istoriia-ukr': 0.3, vsesvitnia: 0.3, pidpryiemnytstvo: 0.3, informatyka: 0.3,
     fizyka: 0.6, khimiia: 0.6, algebra: 0.9, geometria: 0.9 };
-  const HARD_NAME = { '-0.3': ['🌱', 'легкий'], 0: ['🙂', 'нескладний'], 0.3: ['💪', 'середній'], 0.6: ['🔥', 'складний'], 0.9: ['🔥🔥', 'найскладніший'] };
+  const HARD_NAME = { '-0.3': [1, 'легкий'], 0: [2, 'нескладний'], 0.3: [3, 'середній'], 0.6: [4, 'складний'], 0.9: [5, 'найскладніший'] };
+  const hardTag = slug => { const [k, name] = HARD_NAME[hardOf(slug)]; return `<span class="gm-hard" data-k="${k}"><i></i><i></i><i></i><i></i><i></i></span>${name}`; };
   const hardOf = slug => HARD[slug] ?? 0.3;
 
   // ---------------------------------------------------------------- збереження
@@ -95,7 +96,7 @@
       }
     }
     const words = items.filter(x => /^[A-Za-zА-ЯІЇЄҐа-яіїєґ]{4,8}$/.test(x.term));
-    const w = words.length ? words[Math.floor(r() * words.length)] : { term: 'знання', def: 'те, що ти дізнаєшся, читаючи підручник 😉' };
+    const w = words.length ? words[Math.floor(r() * words.length)] : { term: 'знання', def: 'те, що ти дізнаєшся, читаючи підручник' };
     return { qs, word: { ...w, subject: b.subject, up: w.term.toUpperCase() } };
   }
 
@@ -469,7 +470,7 @@
       else if (it.k === 'gold') { addScore(200, it.x, it.y); beep('power'); burst(it.x + 7, it.y + 8, '#ffcc33', 14); S.gold = true; }
       else if (it.k === 'letter') {
         S.got[it.i] = true; addScore(20, it.x, it.y); beep('coin'); burst(it.x + 7, it.y + 8, '#7cf5c3');
-        if (S.got.every(Boolean)) { addScore(100, it.x, it.y - 12); S.lives = Math.min(5, S.lives + 1); beep('power'); S.floats.push({ x: it.x, y: it.y - 26, txt: 'СЛОВО ЗІБРАНО! +❤', t: 1.6 }); }
+        if (S.got.every(Boolean)) { addScore(100, it.x, it.y - 12); S.lives = Math.min(5, S.lives + 1); beep('power'); S.floats.push({ x: it.x, y: it.y - 26, txt: 'СЛОВО ЗІБРАНО! +ЖИТТЯ', t: 1.6 }); }
       } else { p[it.k] = it.k === 'wings' ? 5 : it.k === 'lamp' ? 10 : 8; beep('power'); burst(it.x + 7, it.y + 8, '#bfe3ff', 12); }
     }
     // пружини
@@ -698,7 +699,7 @@
     panel(`<h2>📚 Нічна бібліотека</h2>
       <p class="gm-sub">18 розділів — по одному на кожен підручник, у кожному 8 етапів. Двічі за етап — питання з цього підручника: правильна відповідь дає ❤.</p>
       <p class="gm-rec">Усього очок: <b>${fmt(total(d))}</b> · зірок: <b>${allStars}</b> з ${books.length * LEVELS * 3}${d.lb ? ` · у рейтингу як <b>${esc(d.lb.nick)}</b>` : ''}</p>
-      <div class="gm-secs">${books.map((b, i) => { const s = secInfo(d, b); return `<button type="button" data-sec="${i}" style="--c:${b.color}"><b>${esc(b.subject)}</b><small>${HARD_NAME[hardOf(b.slug)][0]} ${HARD_NAME[hardOf(b.slug)][1]} · ${s.done}/${LEVELS} · ★ ${s.stars}</small><i style="width:${s.done / LEVELS * 100}%"></i></button>`; }).join('')}</div>
+      <div class="gm-secs">${books.map((b, i) => { const s = secInfo(d, b); return `<button type="button" data-sec="${i}" style="--c:${b.color}"><b>${esc(b.subject)}</b><small>${hardTag(b.slug)} · ${s.done}/${LEVELS} · ★ ${s.stars}</small><i style="width:${s.done / LEVELS * 100}%"></i></button>`; }).join('')}</div>
       <div class="gm-btns"><button type="button" class="gm-go" data-act="lb">🏆 Рейтинг</button><button type="button" data-act="badges">Значки</button><button type="button" data-act="help">Як грати</button></div>`);
   }
   let curSec = 0, curLvl = 0;
@@ -706,7 +707,7 @@
     S.state = 'menu'; curSec = i;
     const b = books[i], { pr, st } = secInfo(load(), b);
     panel(`<h2><span class="gm-dot" style="--c:${b.color}"></span>${esc(b.subject)}</h2>
-      <p class="gm-sub">Складність розділу: <b>${HARD_NAME[hardOf(b.slug)].join(' ')}</b>. Етапи відкриваються по черзі, кожен наступний — довший і хитріший. Зірки: ★ — пройти, ★ — зібрати слово етапу, ★ — без жодної подряпини.</p>
+      <p class="gm-sub">Складність розділу: <b>${hardTag(b.slug)}</b>. Етапи відкриваються по черзі, кожен наступний — довший і хитріший. Зірки: ★ — пройти, ★ — зібрати слово етапу, ★ — без жодної подряпини.</p>
       <div class="gm-lvls">${Array.from({ length: LEVELS }, (_, n) => {
         const open = n === 0 || pr[n - 1] > 0, s = st[n] || 0;
         return `<button type="button" data-lvl="${n}"${open ? '' : ' disabled'}><b>${open ? n + 1 : '🔒'}</b><span>${'★'.repeat(s)}${'☆'.repeat(3 - s)}</span><small>${pr[n] ? fmt(pr[n]) : open ? 'грати' : ''}</small></button>`;
@@ -785,7 +786,7 @@
         const cd = root?.querySelector('.gm-cd');
         if (!cd) { clearInterval(breakT); return; }
         cd.textContent = --left;
-        if (left <= 0) { clearInterval(breakT); lock.forEach(b => { b.disabled = false; }); cd.closest('span').textContent = 'Молодець, що відпочив(ла)! Можна грати далі 🙂'; }
+        if (left <= 0) { clearInterval(breakT); lock.forEach(b => { b.disabled = false; }); cd.closest('span').textContent = 'Молодець, що відпочив(ла)! Можна грати далі.'; }
       }, 1000);
     }
     if (won) proveRun(S);
@@ -952,7 +953,7 @@
       <div class="gm-top"><button type="button" class="gm-ib" data-close aria-label="Пауза або вийти">✕</button>
         <button type="button" class="gm-ib" data-act="pause" aria-label="Пауза">❚❚</button>
         <button type="button" class="gm-ib" data-act="mute" aria-label="Звук">${load().mute ? '🔇' : '🔊'}</button></div>
-      <div class="gm-pad" aria-hidden="true"><button type="button" data-pad="l">◀</button><button type="button" data-pad="r">▶</button><button type="button" data-pad="j" class="gm-j">⤒</button></div>
+      <div class="gm-pad" aria-hidden="true"><button type="button" data-pad="l"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M15.5 4.5v15L5 12z" fill="currentColor"/></svg></button><button type="button" data-pad="r"><svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><path d="M8.5 4.5v15L19 12z" fill="currentColor"/></svg></button><button type="button" data-pad="j" class="gm-j"><svg viewBox="0 0 24 24" width="36" height="36" aria-hidden="true"><path d="M5 4.5h14M12 20V8.5M6.5 14 12 8.5l5.5 5.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
       <div class="gm-panel" hidden></div>`;
     document.body.appendChild(root);
     document.documentElement.classList.add('gm-open');
