@@ -11,12 +11,39 @@
    • POST /join {code, name}             — учень приєднується до класу → {id, secret, className}
    • POST /sync {id, secret, data}       — учень надсилає підсумок (сторінки, тести, серія, помилки)
    • POST /leave {id, secret}            — учень виходить з класу (його дані видаляються)
+   🎮 Гра «Нічна бібліотека» — рейтинг:
+   • POST /game/join {nick, region}      — записатися в рейтинг → {id, secret, nick, region}
+   • POST /game/start {stage}            — «квиток етапу»: підписаний сервером час початку (stage = 'fizyka:3')
+   • POST /game/finish {ticket, score}   — завершення етапу: перевіряємо, що етап тривав правдоподібно довго,
+                                           а очок не забагато як на цей час → підписане «підтвердження» результату
+   • POST /game/score {id, secret, proofs:[…], student?:{id, secret}|null} — зарахувати підтвердження в рейтинг
+                                           (кожне — лише раз і лише одному гравцю); student — прив'язка до класу
+   • GET  /game/top?region=&cls=1&id=    — топ-50 (усі, область або мій клас) + моє місце
    Секрети (npx wrangler secret put): TEACHER_HASH — SHA-256 коду вчителя, TOKEN_KEY — ключ підпису токенів. */
 
 const ORIGINS = ['https://my-pidruchnyk.github.io', 'http://localhost:8765'];
 const ALPHA = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';   // без 0/O, 1/I — щоб учні не плутали
 const TOKEN_DAYS = 30;
 const MAX_CLASSES = 50, MAX_STUDENTS = 60, MAX_DATA = 6000;
+
+// гра: 18 розділів (предмети) × 8 етапів; більше GAME_MAX очок за етап не буває
+const GAME_SLUGS = ['ukr-mova', 'ukr-lit', 'zar-lit', 'english', 'algebra', 'geometria', 'fizyka', 'khimiia', 'biolohiia', 'heohrafiia',
+  'istoriia-ukr', 'vsesvitnia', 'hromadianska', 'pidpryiemnytstvo', 'informatyka', 'tekhnolohii', 'mystetstvo', 'zdorovia'];
+const GAME_LEVELS = 8, GAME_MAX = 6000;
+// найкоротший можливий час етапу: траса ≈ 3300 + 300·n одиниць, герой біжить не швидше 150 од./с (беремо 75% — із запасом)
+const gameMinMs = n => (3300 + 300 * n) / 150 * 0.75 * 1000;
+const gameMaxScore = ms => Math.min(GAME_MAX, Math.round(400 + 90 * ms / 1000));   // більше очок за такий час не зібрати
+const GAME_TICKET_MS = 3 * 3600e3;   // етап треба завершити протягом 3 годин після початку
+const REGIONS = ['Вінницька', 'Волинська', 'Дніпропетровська', 'Донецька', 'Житомирська', 'Закарпатська', 'Запорізька', 'Івано-Франківська',
+  'Київська', 'Кіровоградська', 'Луганська', 'Львівська', 'Миколаївська', 'Одеська', 'Полтавська', 'Рівненська', 'Сумська', 'Тернопільська',
+  'Харківська', 'Херсонська', 'Хмельницька', 'Черкаська', 'Чернівецька', 'Чернігівська', 'м. Київ', 'АР Крим'];
+// грубі слова в ніках (сайт для дітей) — перевіряємо без пробілів і розділювачів
+const BAD = /(хуй|хуе|хує|хуя|пизд|пізд|ебат|ебан|ёб|їба|бляд|бля|сука|суки|мудак|мудил|гандон|залуп|дроч|шлюх|підар|пидар|пидор|підор|педик|fuck|shit|bitch|dick|cock|porn|порн|секс|sex|nazi|нацист|гітлер|гитлер|срак|жоп|говн|лайн[оа])/i;
+function cleanNick(s) {
+  const n = String(s ?? '').replace(/\s+/g, ' ').trim();
+  if (!/^[\p{L}\p{N}][\p{L}\p{N} _.-]{1,15}$/u.test(n)) return null;
+  return BAD.test(n.replace(/[\s_.-]/g, '').replace(/0/g, 'о')) ? false : n;
+}
 
 const enc = new TextEncoder();
 const hex = buf => [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
@@ -146,6 +173,97 @@ export default {
           return json(req, { ok: true });
         }
         return fail(req, 404, 'Немає такої дії.');
+      }
+
+      // ---------- гра: рейтинг ----------
+      if (p === '/game/join' && req.method === 'POST') {
+        const ip = req.headers.get('CF-Connecting-IP') || 'x', gip = 'game:' + ip;
+        await env.DB.prepare('DELETE FROM attempts WHERE ts < ?').bind(now - 864e5).run();
+        const { n: tries } = await env.DB.prepare('SELECT COUNT(*) AS n FROM attempts WHERE ip = ? AND ts > ?').bind(gip, now - 3600e3).first();
+        if (tries >= 60) return fail(req, 429, 'Забагато спроб. Спробуй за годину.');
+        await env.DB.prepare('INSERT INTO attempts (ip, ts) VALUES (?, ?)').bind(gip, now).run();
+        const b = await body(req);
+        const nick = cleanNick(b.nick);
+        if (nick === false) return fail(req, 400, 'Такий нік не підходить — придумай інший, без поганих слів.');
+        if (!nick) return fail(req, 400, 'Нік — від 2 до 16 літер чи цифр (можна пробіл, _ . -).');
+        const region = String(b.region ?? '');
+        if (!REGIONS.includes(region)) return fail(req, 400, 'Обери область зі списку.');
+        const taken = await env.DB.prepare('SELECT 1 FROM game_players WHERE nick_l = ?').bind(nick.toLowerCase()).first();
+        if (taken) return fail(req, 409, 'Такий нік уже зайнятий — придумай інший.');
+        const id = b64url(rand(12)), secret = b64url(rand(24));
+        await env.DB.prepare('INSERT INTO game_players (id, secret, nick, nick_l, region, created, updated) VALUES (?, ?, ?, ?, ?, ?, ?)')
+          .bind(id, await sha256(secret), nick, nick.toLowerCase(), region, now, now).run();
+        return json(req, { id, secret, nick, region });
+      }
+      if (p === '/game/start' && req.method === 'POST') {
+        const stage = String((await body(req)).stage ?? '');
+        const m = stage.match(/^([a-z-]+):(\d)$/);
+        if (!m || !GAME_SLUGS.includes(m[1]) || +m[2] >= GAME_LEVELS) return fail(req, 400, 'Немає такого етапу.');
+        const head = `${stage}.${now}.${b64url(rand(12))}`;
+        return json(req, { ticket: head + '.' + await hmac(env.TOKEN_KEY, 'gt|' + head) });
+      }
+      if (p === '/game/finish' && req.method === 'POST') {
+        const b = await body(req);
+        const m = String(b.ticket ?? '').match(/^(([a-z-]+):(\d))\.(\d+)\.([\w-]{16})\.([\w-]+)$/);
+        if (!m || !same(await hmac(env.TOKEN_KEY, 'gt|' + `${m[1]}.${m[4]}.${m[5]}`), m[6])) return fail(req, 400, 'Квиток етапу недійсний.');
+        const ms = now - +m[4], score = Math.floor(Number(b.score));
+        if (ms > GAME_TICKET_MS) return fail(req, 400, 'Етап тривав надто довго — результат не зараховано.');
+        if (ms < gameMinMs(+m[3])) return fail(req, 400, 'Надто швидко для цього етапу — результат не зараховано.');
+        if (!(score > 0) || score > gameMaxScore(ms)) return fail(req, 400, 'Забагато очок як на цей час — результат не зараховано.');
+        const r = await env.DB.prepare('INSERT OR IGNORE INTO game_used (nonce, ts) VALUES (?, ?)').bind(m[5], now).run();
+        if (!r.meta.changes) return fail(req, 409, 'Цей етап уже зараховано.');
+        const head = `${m[1]}.${score}.${m[5]}`;
+        return json(req, { proof: head + '.' + await hmac(env.TOKEN_KEY, 'gp|' + head), score });
+      }
+      if (p === '/game/score' && req.method === 'POST') {
+        const b = await body(req);
+        if (typeof b.id !== 'string' || typeof b.secret !== 'string') return fail(req, 400, 'Немає гравця.');
+        const pl = await env.DB.prepare('SELECT id, secret, total, class_code FROM game_players WHERE id = ?').bind(b.id).first();
+        if (!pl || !same(pl.secret, await sha256(b.secret))) return fail(req, 404, 'Гравця не знайдено — запишись у рейтинг ще раз.');
+        // підтвердження результатів: лише справжні (підпис сервера) і лише ті, що не зарахував хтось інший
+        const st = [];
+        for (const pr of (Array.isArray(b.proofs) ? b.proofs : []).slice(0, GAME_SLUGS.length * GAME_LEVELS * 2)) {
+          const m = String(pr).match(/^(([a-z-]+):(\d))\.(\d+)\.([\w-]{16})\.([\w-]+)$/);
+          if (!m || !GAME_SLUGS.includes(m[2]) || +m[3] >= GAME_LEVELS) continue;
+          if (!same(await hmac(env.TOKEN_KEY, 'gp|' + `${m[1]}.${m[4]}.${m[5]}`), m[6])) continue;
+          const own = await env.DB.prepare('UPDATE game_used SET player = ? WHERE nonce = ? AND (player IS NULL OR player = ?)').bind(pl.id, m[5], pl.id).run();
+          if (!own.meta.changes) continue;
+          st.push(env.DB.prepare('INSERT INTO game_scores (player, stage, score) VALUES (?, ?, ?) ON CONFLICT(player, stage) DO UPDATE SET score = MAX(score, excluded.score)')
+            .bind(pl.id, m[1], Math.min(+m[4], GAME_MAX)));
+        }
+        if (st.length) await env.DB.batch(st);
+        // клас учителя: лише якщо учень справді в ньому (перевіряємо його секрет)
+        let cls = pl.class_code;
+        if ('student' in b) {
+          const s = b.student ? await student(env, b.student) : null;
+          cls = s ? s.class_code : null;
+          if (cls !== pl.class_code) await env.DB.prepare('UPDATE game_players SET class_code = ? WHERE id = ?').bind(cls, pl.id).run();
+        }
+        const agg = await env.DB.prepare('SELECT COALESCE(SUM(score), 0) AS total, COUNT(*) AS levels FROM game_scores WHERE player = ?').bind(pl.id).first();
+        if (agg.total !== pl.total) await env.DB.prepare('UPDATE game_players SET total = ?, levels = ?, updated = ? WHERE id = ?').bind(agg.total, agg.levels, now, pl.id).run();
+        return json(req, { ok: true, total: agg.total, levels: agg.levels, inClass: !!cls });
+      }
+      if (p === '/game/top' && req.method === 'GET') {
+        const region = url.searchParams.get('region') || '', id = url.searchParams.get('id') || '', byClass = url.searchParams.get('cls') === '1';
+        if (region && !REGIONS.includes(region)) return fail(req, 400, 'Немає такої області.');
+        let where = 'WHERE total > 0', bind = [], className = null;
+        if (byClass) {   // рейтинг «Мій клас»: лише гравці з того самого класу, що й я
+          const c = id ? await env.DB.prepare('SELECT g.class_code AS code, c.name FROM game_players g JOIN classes c ON c.code = g.class_code WHERE g.id = ?').bind(id).first() : null;
+          if (!c) return json(req, { top: [], me: null, players: 0, className: null });
+          where += ' AND class_code = ?'; bind = [c.code]; className = c.name;
+        } else if (region) { where += ' AND region = ?'; bind = [region]; }
+        const { results } = await env.DB.prepare(`SELECT id, nick, region, total FROM game_players ${where} ORDER BY total DESC, updated ASC LIMIT 50`).bind(...bind).all();
+        const { n: players } = await env.DB.prepare(`SELECT COUNT(*) AS n FROM game_players ${where}`).bind(...bind).first();
+        let me = null;
+        if (id) {
+          const m = await env.DB.prepare('SELECT nick, region, total, updated FROM game_players WHERE id = ?').bind(id).first();
+          if (m && (byClass || !region || m.region === region)) {
+            const { n } = await env.DB.prepare(`SELECT COUNT(*) AS n FROM game_players ${where} AND (total > ? OR (total = ? AND updated < ?))`)
+              .bind(...bind, m.total, m.total, m.updated).first();
+            me = { nick: m.nick, region: m.region, total: m.total, rank: m.total > 0 ? n + 1 : null };
+          }
+        }
+        return json(req, { top: results.map(r => ({ nick: r.nick, region: r.region, total: r.total, me: !!id && r.id === id })), me, players, className });
       }
 
       // ---------- учень ----------

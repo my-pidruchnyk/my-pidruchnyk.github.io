@@ -185,6 +185,13 @@
             </div>
           </section>
 
+          <!-- 🎮 гра «Нічна бібліотека» (assets/game.js вантажиться лише при відкритті) -->
+          <button type="button" class="cy-game" id="cy-game">
+            <span class="cy-game-ico" aria-hidden="true">📚</span>
+            <span class="cy-game-t"><b>Гра «Нічна бібліотека»</b><small>${gameBest() ? `Твої очки: ${gameBest()} · ` : ''}18 розділів по 8 етапів · рейтинг гравців України</small></span>
+            <span class="cy-game-go">Грати</span>
+          </button>
+
           ${window.Search ? window.Search.html() : ''}
 
           ${[...groups].map(([g, list], i) => `
@@ -213,6 +220,7 @@
     document.getElementById('to-list')?.addEventListener('click', () => document.getElementById('list').scrollIntoView({ behavior: 'smooth' }));
     document.getElementById('btn-teacher-top')?.addEventListener('click', () => window.TeacherAuth?.openAuthModal());
     window.Classroom?.onHome();   // «👥 Мій клас» + надіслати вчителю свіжий підсумок (assets/classroom.js)
+    document.getElementById('cy-game')?.addEventListener('click', openGame);
     app.querySelectorAll('.cy-hub-card').forEach(card => {
       const hub = card.dataset.hub;
       card.addEventListener('click', () => {
@@ -224,6 +232,24 @@
         else window.TeacherAuth?.openHubModal(hub);
       });
     });
+  }
+
+  /* ---------- 🎮 Гра ---------- */
+  function gameBest() {   // сума найкращих очок за всі етапи гри
+    try { return Object.values(JSON.parse(localStorage.getItem('p8:game'))?.prog || {}).flat().reduce((a, v) => a + (v || 0), 0); } catch { return 0; }
+  }
+  let gameLoading = null;
+  function openGame() {
+    gameLoading ??= window.Game ? Promise.resolve() : new Promise((ok, fail) => {
+      const s = document.createElement('script');
+      s.src = `assets/game.js?v=${document.querySelector('script[src*="app.js?v="]')?.src.split('v=')[1] || '1'}`;
+      s.onload = ok; s.onerror = () => { gameLoading = null; fail(); };
+      document.head.appendChild(s);
+    });
+    gameLoading.then(() => {
+      window.Game.onClose = () => { const el = document.querySelector('#cy-game small'); if (el && gameBest()) el.textContent = `Твої очки: ${gameBest()} · 18 розділів по 8 етапів · рейтинг гравців України`; };
+      window.Game.open();
+    }, () => window.P8?.say('Не вдалося завантажити гру — перевір інтернет і спробуй ще раз.'));
   }
 
   /* ---------- Читалка ---------- */
@@ -487,6 +513,11 @@
 
   function route() {
     const raw = location.hash.slice(1);
+    if (raw === 'game') {   // пряме посилання на гру (з Telegram): прибираємо #game з адреси, щоб «Назад» не відкривав її знову
+      history.replaceState(history.state, '', location.pathname + location.search);
+      state.book = null; renderHome(); openGame();
+      return;
+    }
     if (['tests', 'sr', 'kr', 'exams', 'hub-tests', 'hub-sr', 'hub-kr', 'hub-exams'].includes(raw)) {
       state.book = null;
       renderHome();

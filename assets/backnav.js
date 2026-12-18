@@ -6,7 +6,7 @@
    Перегляд сторінки на весь екран (pageview.js) має власний запис і сюди не входить. */
 (() => {
   'use strict';
-  const SEL = '.auth-modal-overlay, .quiz-overlay';
+  const SEL = '.auth-modal-overlay, .quiz-overlay, .gm';
   // браузер при «Назад» повертає збережену прокрутку, але поки вікно ще відкрите, сторінку прокручувати
   // заборонено (overflow: hidden) — і вона стрибала на самий верх. Прокрутку ведемо самі: лишається, де була.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
