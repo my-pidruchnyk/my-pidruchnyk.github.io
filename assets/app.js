@@ -104,6 +104,9 @@
               <span class="t-ico" aria-hidden="true">👩‍🏫</span>
               <span class="t-txt">${isTeacher ? 'Вчитель ✓' : 'Вхід для вчителя'}</span>
             </button>
+            <button type="button" class="cy-game-btn" id="cy-game" title="Гра «Нічна бібліотека»${gameBest() ? ` · твої очки: ${gameBest()}` : ''}">
+              <span class="g-ico" aria-hidden="true">🎮</span><span class="t-txt">Гра</span>
+            </button>
             ${window.Social ? window.Social.html() : ''}
             ${window.Pwa ? window.Pwa.headBtn() : ''}
             <span class="cy-me" aria-hidden="true">${state.books.grade}</span>
@@ -186,11 +189,6 @@
           </section>
 
           <!-- 🎮 гра «Нічна бібліотека» (assets/game.js вантажиться лише при відкритті) -->
-          <button type="button" class="cy-game" id="cy-game">
-            <span class="cy-game-ico" aria-hidden="true">📚</span>
-            <span class="cy-game-t"><b>Гра «Нічна бібліотека»</b><small>${gameBest() ? `Твої очки: ${gameBest()} · ` : ''}18 розділів по 8 етапів · рейтинг гравців України</small></span>
-            <span class="cy-game-go">Грати</span>
-          </button>
 
           ${window.Search ? window.Search.html() : ''}
 
@@ -247,7 +245,7 @@
       document.head.appendChild(s);
     });
     gameLoading.then(() => {
-      window.Game.onClose = () => { const el = document.querySelector('#cy-game small'); if (el && gameBest()) el.textContent = `Твої очки: ${gameBest()} · 18 розділів по 8 етапів · рейтинг гравців України`; };
+      window.Game.onClose = () => { const el = document.getElementById('cy-game'); if (el && gameBest()) el.title = `Гра «Нічна бібліотека» · твої очки: ${gameBest()}`; };
       window.Game.open();
     }, () => window.P8?.say('Не вдалося завантажити гру — перевір інтернет і спробуй ще раз.'));
   }

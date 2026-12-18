@@ -4612,17 +4612,17 @@ code { font-family: var(--f-mono, monospace); letter-spacing: .08em; }
 .em-fire { vertical-align: -0.5em; }
 
 /* намальовані емблеми (Gemini) — свій набір для кожної теми; браузер вантажить лише файл поточної теми */
-:root { --emi: url(icons/emblems/neon.webp?v=21.4); }
-html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=21.4); }
-html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=21.4); }
-html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=21.4); }
-html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=21.4); }
-html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=21.4); }
-html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=21.4); }
-html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=21.4); }
-html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=21.4); }
-html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=21.4); }
-html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=21.4); }
+:root { --emi: url(icons/emblems/neon.webp?v=21.5); }
+html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=21.5); }
+html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=21.5); }
+html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=21.5); }
+html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=21.5); }
+html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=21.5); }
+html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=21.5); }
+html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=21.5); }
+html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=21.5); }
+html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=21.5); }
+html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=21.5); }
 .emblem.emi { display: block; flex: none; background: var(--emi) 0 0 / 500% 500% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }
 
 /* ========================================================
@@ -4800,13 +4800,18 @@ html.gm-open, html.gm-open body { overflow: hidden; }
 .gm-badges span { font-size: 22px; } .gm-badges small { color: #9fb3d9; font-size: 12px; }
 @media (max-width: 560px) { .gm-leg, .gm-opts { grid-template-columns: 1fr; } .gm-badges { grid-template-columns: 1fr 1fr; } .gm-panel { padding: 14px; } .gm-panel h2 { font-size: 19px; } }
 /* картка гри на головній */
-.cy-game { width: 100%; display: flex; align-items: center; gap: 14px; margin: 0 0 18px; padding: 14px 18px; border-radius: 16px; cursor: pointer; text-align: left; color: #eaf6ff;
-  border: 1px solid rgb(255 214 110 / .4); background: linear-gradient(110deg, #1d1236 0%, #2a1a4a 55%, #3b2414 100%); font: inherit; }
-.cy-game:hover { border-color: rgb(255 214 110 / .8); }
-.cy-game-ico { font-size: 30px; }
-.cy-game-t { flex: 1; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.cy-game-t b { font-size: 16px; } .cy-game-t small { opacity: .8; }
-.cy-game-go { padding: 9px 16px; border-radius: 99px; background: #ffd36a; color: #2a1a10; font-weight: 800; white-space: nowrap; }
+.cy-game-btn {   /* кнопка гри в шапці — поруч із «Вхід для вчителя», «Ми в соцмережах», «Застосунок» */
+  flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 44px;
+  padding: 6px 14px 6px 8px; border-radius: 99px;
+  border: 1px solid color-mix(in srgb, #ffd36a 55%, var(--cy-edge));
+  background: color-mix(in srgb, #ffd36a 10%, var(--cy-glass, rgb(255 255 255 / .06)));
+  color: var(--cy-ink, var(--ink)); font: 700 12px/1 var(--f-mono); letter-spacing: .03em; cursor: pointer;
+  transition: border-color .2s ease, background-color .2s ease, box-shadow .2s ease, translate .3s cubic-bezier(.34, 1.56, .64, 1);
+}
+.cy-game-btn:hover { border-color: #ffd36a; background: color-mix(in srgb, #ffd36a 20%, var(--cy-glass, transparent)); box-shadow: 0 0 16px rgb(255 211 106 / .4); translate: 0 -1px; }
+.cy-game-btn .g-ico { font-size: 20px; line-height: 1; transition: rotate .45s cubic-bezier(.34, 1.56, .64, 1), scale .45s cubic-bezier(.34, 1.56, .64, 1); }
+.cy-game-btn:hover .g-ico { rotate: -12deg; scale: 1.15; }
+@media (max-width: 600px) { .cy-game-btn { width: 40px; height: 40px; min-height: 0; padding: 0; justify-content: center; } .cy-game-btn .t-txt { display: none; } .cy-game-btn .g-ico { font-size: 24px; } }
 /* гра: розділи, етапи, рейтинг */
 .gm-panel:focus { outline: none; }
 .gm-opts button:focus { outline: none; }
