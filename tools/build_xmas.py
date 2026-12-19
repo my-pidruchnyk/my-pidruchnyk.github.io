@@ -118,6 +118,8 @@ C = {
 css = ['/* 🎄 Новорічні прикраси: свій набір для кожної теми. ФАЙЛ ЗГЕНЕРОВАНО tools/build_xmas.py — правити там.\n'
        '   Підключає assets/xmas.js, лише з 10.12 по 19.01 (html.xmas). Падаючий сніг малює xmas.js. */']
 def vars_(sel, n): css.append(f'{sel} {{ --xm-hat: {url(H[n])}; --xm-gar: {url(G[n])}; --xm-cap: {url(C[n])}; }}')
+# плитку замету розтягує background-repeat: round — без цього SVG лишає проміжки між плитками
+C = {n: s.replace("<svg ", "<svg preserveAspectRatio='none' ", 1) for n, s in C.items()}
 vars_('html.xmas', 'base')
 for t in ('pixel', 'bauhaus', 'scrapbook', 'petrykivka', 'aero', 'newspaper', 'chalk', 'blueprint', 'crt'): vars_(f'html.xmas[data-theme="{t}"]', t)
 vars_('html.xmas:not([data-theme])', 'neon')
