@@ -1,0 +1,46 @@
+html.xmas :is(.cy-top, .cy-wrap, .cy-hub-card) { position: relative; }
+/* шапка на логотипі */
+html.xmas .cy-top::before {
+  content: ''; position: absolute; left: 17px; top: -18px; width: 38px; height: 32px; z-index: 3; pointer-events: none;
+  background: var(--xm-hat) no-repeat center / contain; rotate: 20deg; filter: drop-shadow(0 3px 4px rgb(0 0 0 / .35));
+  animation: xmHat 4s ease-in-out infinite; transform-origin: 25% 90%;
+}
+@keyframes xmHat { 0%, 100% { rotate: 20deg; } 50% { rotate: 14deg; } }
+@media (max-width: 600px) {   /* на телефоні логотипа немає — шапка на першій літері «ПІДРУЧНИКИ» */
+  html.xmas .cy-top::before { left: -2px; top: -12px; width: 30px; height: 25px; }
+  html.xmas[data-theme="pixel"] .cy-top::before { left: -8px; top: -14px; }
+}
+/* гірлянда над шапкою головної */
+html.xmas .cy-wrap::before {
+  content: ''; position: absolute; left: 0; right: 0; top: max(0px, env(safe-area-inset-top, 0px)); height: 26px; pointer-events: none; z-index: 2;
+  background: var(--xm-gar) repeat-x left top / 120px 26px;
+  animation: xmGlow 1.6s ease-in-out infinite alternate;
+}
+@keyframes xmGlow { from { filter: drop-shadow(0 0 2px rgb(255 220 120 / .35)); } to { filter: drop-shadow(0 0 7px rgb(255 220 120 / .9)) brightness(1.15); } }
+/* замети на картках розділів (::after — бо ::before у «Скрапбука» це скотч, а в «Петриківки» орнамент) */
+html.xmas .cy-hub-card::after {
+  content: ''; position: absolute; left: 12px; right: 12px; top: -14px; height: 24px; pointer-events: none; z-index: 1;
+  background: var(--xm-cap) repeat-x 0 0 / 120px 24px;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  filter: drop-shadow(0 2px 2px rgb(0 0 0 / .22));
+}
+html.xmas .cy-hub-card:nth-child(3n+2)::after { background-position: -40px 0; }   /* у сусідів бурульки не в ряд */
+html.xmas .cy-hub-card:nth-child(3n)::after { background-position: -78px 0; }
+/* прямокутні теми: сніг на всю ширину картки, без розмитих країв, цілими плитками */
+html.xmas:is([data-theme="pixel"], [data-theme="bauhaus"], [data-theme="scrapbook"], [data-theme="newspaper"]) .cy-hub-card::after {
+  left: 0; right: 0; -webkit-mask-image: none; mask-image: none; filter: none; background-position: 0 0; background-repeat: round;
+}
+html.xmas[data-theme="pixel"] .cy-hub-card::after { left: -4px; right: -4px; top: -16px; }
+html.xmas[data-theme="bauhaus"] .cy-hub-card::after { left: -2px; right: -2px; top: -20px; }
+html.xmas[data-theme="scrapbook"] .cy-hub-card::after { left: -3px; right: -3px; filter: drop-shadow(0 2px 2px rgb(60 35 10 / .45)); }
+html.xmas[data-theme="newspaper"] .cy-hub-card::after { left: -1px; right: -1px; top: -17px; }
+/* петриківка: замет виходить за край картки, тож не обрізаємо; кути орнаменту заокруглюємо самі */
+html.xmas[data-theme="petrykivka"] .cy-hub-card { overflow: visible; }
+html.xmas[data-theme="petrykivka"] .cy-hub-card::before { border-radius: 14px 14px 0 0; }
+html.xmas[data-theme="petrykivka"] .cy-hub-card::after { top: -17px; }
+/* друкованим і площинним темам сяйво ламп не личить */
+html.xmas:is([data-theme="pixel"], [data-theme="bauhaus"], [data-theme="scrapbook"], [data-theme="petrykivka"], [data-theme="newspaper"], [data-theme="blueprint"], [data-theme="chalk"]) .cy-wrap::before { animation: none; }
+html.xmas:is([data-theme="pixel"], [data-theme="bauhaus"], [data-theme="newspaper"]) .cy-top::before { filter: none; }
+.xm-snow { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 40; }
+@media (prefers-reduced-motion: reduce) { html.xmas .cy-top::before, html.xmas .cy-wrap::before { animation: none; } }
