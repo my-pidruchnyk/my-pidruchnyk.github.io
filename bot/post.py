@@ -42,7 +42,7 @@ REPO = BOT_DIR.parent
 CONFIG = json.loads((BOT_DIR / "config.json").read_text(encoding="utf-8"))
 GUIDE = sorted((BOT_DIR / "guide").glob("*.html"))
 FEATURES = sorted((BOT_DIR / "features").glob("*.html"))   # «Нове на сайті»: 001-…, 002-… — у порядку виходу
-DAILY = BOT_DIR / "daily"   # пости за розкладом: 2026-12-21.html … — виходять того дня замість «Питання дня»
+DAILY = BOT_DIR / "daily"   # пости за розкладом: 2026-12-21.html … — виходять того дня разом із «Питанням дня»
 STATE_FILE = BOT_DIR / "state.json"   # який день гайду вже вийшов (пише бот; комітить workflow)
 
 
@@ -429,7 +429,7 @@ def main() -> None:
         planned = DAILY / f"{a.date or end.date().isoformat()}.html"
         if planned.exists() and not (a.quiz or a.updates):
             posts.append(("text", planned.read_text(encoding="utf-8").strip(), f"рубрика дня: {planned.stem}"))
-        elif (CONFIG.get("quiz_daily", True) and not a.updates) or a.quiz:
+        if (CONFIG.get("quiz_daily", True) and not a.updates) or a.quiz:
             q = pick_quiz(max(days_since_start - len(GUIDE), 0))
             posts.append(("quiz", q, f"питання дня: {q['subject']}, с. {q['label']}"))
 
