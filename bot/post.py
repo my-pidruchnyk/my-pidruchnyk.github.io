@@ -42,6 +42,7 @@ REPO = BOT_DIR.parent
 CONFIG = json.loads((BOT_DIR / "config.json").read_text(encoding="utf-8"))
 GUIDE = sorted((BOT_DIR / "guide").glob("*.html"))
 FEATURES = sorted((BOT_DIR / "features").glob("*.html"))   # «Нове на сайті»: 001-…, 002-… — у порядку виходу
+DAILY = BOT_DIR / "daily"   # пости за розкладом: 2026-12-21.html … — виходять того дня замість «Питання дня»
 STATE_FILE = BOT_DIR / "state.json"   # який день гайду вже вийшов (пише бот; комітить workflow)
 
 
@@ -365,10 +366,14 @@ def main() -> None:
     ap.add_argument("--updates", action="store_true", help="примусово пост про оновлення")
     ap.add_argument("--quiz", action="store_true", help="примусово «Питання дня» (вікторина)")
     ap.add_argument("--feature", action="store_true", help="лише наступний пост «Нове на сайті»")
+    ap.add_argument("--date", help="показати рубрику дня на дату РРРР-ММ-ДД (разом із --dry-run)")
     ap.add_argument("--since", help="вікно комітів замість доби: 7d, 48h …")
     ap.add_argument("--chat-id", help="куди надіслати замість каналу з config.json (тест)")
     ap.add_argument("--token-file", help="файл із токеном замість TELEGRAM_BOT_TOKEN")
     a = ap.parse_args()
+
+    if a.date and not a.dry_run:
+        raise SystemExit("--date працює лише разом із --dry-run.")
 
     now = dt.datetime.now(dt.timezone.utc)
     end = last_post_boundary(now)
@@ -421,7 +426,10 @@ def main() -> None:
         if commits and not a.quiz and (CONFIG.get("updates_daily", True) or a.updates):
             posts.append(("text", updates_post(commits, end.date()),
                           f"оновлення: {plural(len(commits), 'коміт', 'коміти', 'комітів')}"))
-        if (CONFIG.get("quiz_daily", True) and not a.updates) or a.quiz:
+        planned = DAILY / f"{a.date or end.date().isoformat()}.html"
+        if planned.exists() and not (a.quiz or a.updates):
+            posts.append(("text", planned.read_text(encoding="utf-8").strip(), f"рубрика дня: {planned.stem}"))
+        elif (CONFIG.get("quiz_daily", True) and not a.updates) or a.quiz:
             q = pick_quiz(max(days_since_start - len(GUIDE), 0))
             posts.append(("quiz", q, f"питання дня: {q['subject']}, с. {q['label']}"))
 
