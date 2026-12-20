@@ -1130,3 +1130,6 @@ html[data-theme="crt"] .rsrch-ico { display: none; }
 html[data-theme="crt"] .rsrch-field input { caret-color: #ffb000; caret-shape: block; text-shadow: 0 0 6px rgb(255 176 0 / .5); }
 html[data-theme="crt"] .rsrch-results { background: rgb(12 8 2 / .97); border-color: rgb(255 176 0 / .5); box-shadow: 0 0 24px rgb(255 150 0 / .18); }
 html[data-theme="crt"] .rsrch mark { background: #ffb000; color: #0c0802; }
+/* вимикач «Сніг» — два сегменти замість трьох */
+.tm-seg.two { grid-template-columns: repeat(2, 1fr); }
+.tm-seg.two::before { width: calc((100% - 6px) / 2); }

@@ -3,18 +3,44 @@
    • падаючий сніг на головній (легке полотно поверх сторінки, крізь нього все натискається). Сніжинки теж свої:
      8-біт — пікселі, Баухаус — фігури, Скрапбук — паперові витинанки, Петриківка — квіти-сніжинки,
      Aero — скляні кульки й кристали, Газета — чорнильні гравюри, Крейда — штрихи, Креслення — контури, Термінал — символи.
-   Хто просить менше руху (prefers-reduced-motion) — сніг не падає. Гра бере ту саму перевірку дат: window.Xmas.on. */
+   • вимикач «Сніг» у меню тем (шестерня): window.Xmas.snow / setSnow, вибір — localStorage 'p8:snow';
+   • «Зимова шухляда» на головній (homeHtml, openDrawers → assets/drawers.js).
+   Хто просить менше руху (motion.js, window.P8Motion) — сніг не падає. Гра бере ту саму перевірку дат: window.Xmas.on. */
 (() => {
   'use strict';
   const d = new Date(), m = d.getMonth() + 1, day = d.getDate();
   const on = (m === 12 && day >= 10) || (m === 1 && day <= 19);
-  window.Xmas = { on };
+  let snow = true;
+  try { snow = localStorage.getItem('p8:snow') !== 'off'; } catch { /* приватний режим */ }
+  const X = window.Xmas = { on, get snow() { return snow; },
+    setSnow(v) { snow = !!v; try { if (snow) localStorage.removeItem('p8:snow'); else localStorage.setItem('p8:snow', 'off'); } catch { /* */ } } };
   if (!on) return;
   const css = document.createElement('link');
   css.rel = 'stylesheet'; css.href = document.currentScript.src.replace('xmas.js', 'xmas.css');
   document.head.appendChild(css);
   document.documentElement.classList.add('xmas');
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+  // ---- «Зимова шухляда»: плашка на головній, саме вікно вантажимо лише коли натиснули ----
+  const ver = document.currentScript.src.split('v=')[1] || '1';
+  const seen = () => { try { return JSON.parse(localStorage.getItem('p8:drawers'))?.length || 0; } catch { return 0; } };
+  const note = () => seen() ? `Переглянуто ${seen()} з 24 карток про зиму` : '24 картки про зиму з твоїх предметів';
+  X.homeHtml = () => `
+          <section class="xd-home" aria-label="Зимова шухляда">
+            ${window.Emblem ? window.Emblem('drawer', 44) : ''}
+            <span class="xd-ht"><b>Зимова шухляда</b><small>${note()}</small></span>
+            <button type="button" class="xd-open">Відкрити</button>
+          </section>`;
+  X.syncHome = () => { const el = document.querySelector('.xd-home small'); if (el) el.textContent = note(); };
+  let loading = null;
+  X.openDrawers = (books, openBook) => {
+    loading ??= new Promise((ok, fail) => {
+      const s = document.createElement('script');
+      s.src = `assets/drawers.js?v=${ver}`;
+      s.onload = ok; s.onerror = () => { loading = null; s.remove(); fail(); };
+      document.head.appendChild(s);
+    });
+    loading.then(() => window.Drawers.open(books, openBook), () => window.P8?.say('Не вдалося відкрити шухляду — перевір інтернет і спробуй ще раз.'));
+  };
 
   // ---- малюнки сніжинок: кожна — функція (c, R), центр у 0,0, радіус R ----
   const TAU = Math.PI * 2;
@@ -108,6 +134,8 @@
 
   let cv = null, cx = null, flakes = [], last = 0, w = 0, h = 0, dpr = 1, theme = null, set = null, sprites = [];
   const SIZES = 3;   // кожен малюнок готуємо наперед у трьох розмірах — у кадрі лише копіюємо, телефону легко
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const falling = () => snow && (window.P8Motion ? window.P8Motion.on : !still.matches);
   const home = () => !!document.querySelector('.cy-wrap') && !document.querySelector('.gm');
   function build() {
     sprites = set.art.flatMap(art => Array.from({ length: SIZES }, (_, i) => {
@@ -134,7 +162,7 @@
   function frame(now) {
     requestAnimationFrame(frame);
     const dt = Math.min(0.05, (now - last) / 1000 || 0); last = now;
-    if (!home() || document.hidden) { if (cv.style.display !== 'none') cv.style.display = 'none'; return; }
+    if (!falling() || !home() || document.hidden) { if (cv.style.display !== 'none') cv.style.display = 'none'; return; }
     cv.style.display = '';
     const t = document.documentElement.dataset.theme || 'neon';
     if (t !== theme) { theme = t; set = SETS[t] || SETS.space; build(); }   // тему змінили — інші сніжинки

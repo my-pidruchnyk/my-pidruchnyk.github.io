@@ -10,6 +10,8 @@
    довго й очок не забагато, і дає підтвердження (d.proof). У рейтинг ідуть лише підтверджені результати.
    Якщо учень у класі вчителя (classroom.js, 'p8:class') — є ще вкладка «Мій клас».
    Після 4 етапів поспіль — картка «Перерва» (20 секунд відпочинку для очей).
+   Узимку (window.Xmas.on) — «Моя ялинка»: 12 прикрас у фіксованих місцях (TOYS), знайдена одразу висить на ялинці в меню (d.toys).
+   Очок прикраси не дають, щоб рейтинг лишався чесним.
    Прогрес і значки — у localStorage 'p8:game'. Вантажиться лише коли гру відкрили (app.js → openGame).
    Вікно гри має клас .gm — backnav.js: «Назад» спершу ставить на паузу, вдруге — виходить. */
 (() => {
@@ -48,6 +50,15 @@
     ['stars', '🌟', 'Зоряний учень', 'Зібрати 3 зірки в усіх етапах одного розділу'],
     ['k10', '💎', 'Десять тисяч', 'Набрати 10 000 очок разом'],
     ['lb', '🏆', 'У рейтингу', 'Записатися в рейтинг гравців'],
+  ];
+  // 🎄 прикраси: ключ, назва, розділ, етап (з нуля), вигляд і колір, місце на ялинці (SVG 200×230)
+  const TOYS = [
+    ['sova', 'Сова', 'mystetstvo', 0, 'owl', '#b98a5a', 100, 62], ['klubok', 'Клубок', 'tekhnolohii', 0, 'ball', '#ff7a59', 80, 88],
+    ['yabluko', 'Яблуко', 'zdorovia', 0, 'apple', '#e23b4e', 121, 92], ['pero', 'Перо', 'ukr-lit', 0, 'feather', '#8fd3ff', 100, 113],
+    ['dzvin', 'Дзвоник', 'english', 0, 'bell', '#ffcf4a', 76, 122], ['hlobus', 'Глобус', 'heohrafiia', 0, 'globe', '#4aa8ff', 125, 123],
+    ['lyst', 'Лист', 'ukr-mova', 0, 'letter', '#fff4d6', 82, 150], ['vertep', 'Зоря вертепу', 'istoriia-ukr', 0, 'star', '#ffb02e', 119, 150],
+    ['metelyk', 'Метелик', 'biolohiia', 1, 'fly', '#c48bff', 57, 181], ['lampa', 'Лампочка', 'fizyka', 1, 'bulb', '#ffe566', 143, 181],
+    ['kolba', 'Колба', 'khimiia', 1, 'flask', '#5ee0b0', 86, 180], ['kub', 'Кристал', 'geometria', 1, 'gem', '#7fe9ff', 114, 180],
   ];
   const REGIONS = ['Вінницька', 'Волинська', 'Дніпропетровська', 'Донецька', 'Житомирська', 'Закарпатська', 'Запорізька', 'Івано-Франківська',
     'Київська', 'Кіровоградська', 'Луганська', 'Львівська', 'Миколаївська', 'Одеська', 'Полтавська', 'Рівненська', 'Сумська', 'Тернопільська',
@@ -201,6 +212,30 @@
   // ---------------------------------------------------------------- малювання персонажів і предметів
   // 🎄 новорічний вигляд (ті самі дати, що й на сайті — assets/xmas.js): шапка на книжці, сніг, гірлянди
   const XMAS = !!window.Xmas?.on;
+  // прикраси малюємо тими самими контурами і на полотні (Path2D), і на ялинці в меню (SVG); коробка 20×20, центр 10,10
+  const TOY_ART = {
+    owl: ['M3 8C3 3 17 3 17 8V13C17 17 14 19 10 19S3 17 3 13Z', 'M7 9.5m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0M13 9.5m-2.4 0a2.4 2.4 0 1 0 4.8 0a2.4 2.4 0 1 0-4.8 0'],
+    ball: ['M10 2.5a8 8 0 1 0 .01 0Z', 'M4 7.2C8 5.6 13 7 16.6 10.4L15.6 12C12 9 8 7.6 3.2 9ZM3 12C7 11 11 12.6 13.6 16.4L12 17.2C9.6 14 6.6 13.4 3.6 14Z'],
+    apple: ['M10 6C6 3.4 2.6 6 2.8 10.4C3 15 6.4 19 10 17.6C13.6 19 17 15 17.2 10.4C17.4 6 14 3.4 10 6Z', 'M10 5.4C10 2.6 12 1.4 14.4 1.6C14.2 4 12.4 5.4 10 5.4Z'],
+    feather: ['M17 2C8 2 3 8 4.4 15.6C12 16.4 17.6 11 17 2Z', 'M2.4 18.4L13.6 5.4L14.4 6.2L3.4 19.2Z'],
+    bell: ['M10 2.4C5.8 2.4 5 6.4 4.8 9.6C4.6 12.4 3.4 13.6 2.4 15H17.6C16.6 13.6 15.4 12.4 15.2 9.6C15 6.4 14.2 2.4 10 2.4Z', 'M10 15.4m-2.4 1a2.4 2.4 0 1 0 4.8 0Z'],
+    globe: ['M10 2.5a8 8 0 1 0 .01 0Z', 'M5 6C7.4 4.4 9.6 5.6 9 8C8.4 10 5.6 9.4 5.4 12C4 10.6 3.6 8 5 6ZM12 9.6C14.4 8.6 16.4 10 16 12.4C15.2 14.8 12.6 16 11.6 14C11 12.4 10.8 10.4 12 9.6Z'],
+    letter: ['M2 4.6H18V16H2Z', 'M2 4.6L10 11.6L18 4.6L17 4L10 9.8L3 4ZM10 11.4m-1.8 1.4a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0-3.6 0'],
+    star: ['M10 1L12.2 6L17.4 4L15.2 9L19.4 12L14.4 13.2L14.6 18.6L10 15.6L5.4 18.6L5.6 13.2L.6 12L4.8 9L2.6 4L7.8 6Z', 'M10 7.2a3.2 3.2 0 1 0 .01 0Z'],
+    fly: ['M9.4 10C7 3.6 1.6 3 1.8 7C2 10 5 11 7 11C4 12 4 16.4 7 16.6C9 16.6 9.6 13 10 11.4C10.4 13 11 16.6 13 16.6C16 16.4 16 12 13 11C15 11 18 10 18.2 7C18.4 3 13 3.6 10.6 10Z', 'M9.2 6H10.8V17H9.2Z'],
+    bulb: ['M10 1.6C5.8 1.6 3.4 4.6 3.6 8C3.8 11 6.6 12 6.8 14.4H13.2C13.4 12 16.2 11 16.4 8C16.6 4.6 14.2 1.6 10 1.6Z', 'M7 15.2H13V17H7ZM8 17.6H12V19H8Z'],
+    flask: ['M7.6 2H12.4V8L17.4 16C18 17.4 17.2 18.6 15.8 18.6H4.2C2.8 18.6 2 17.4 2.6 16L7.6 8Z', 'M6.6 2H13.4V3.6H6.6ZM5.8 13.4H14.2L15.6 16.2H4.4Z'],
+    gem: ['M10 1.4L17.4 5.7V14.3L10 18.6L2.6 14.3V5.7Z', 'M10 5L14.2 7.5V12.5L10 15L5.8 12.5V7.5Z'],
+  };
+  const TOY_INK = { owl: '#fffbe9', feather: '#33658f', letter: '#d6495b', bell: '#a8671a', bulb: '#8b93a8', star: '#fff6d0', ball: '#ffd9cc', apple: '#5fbf5a', globe: '#8be08a', fly: '#5a2e8a', flask: '#eafff6', gem: '#eaffff' };
+  const toyPaths = {};
+  function drawToy(c, kind, col, x, y) {
+    const p = toyPaths[kind] ??= TOY_ART[kind].map(d => new Path2D(d));
+    c.save(); c.translate(x - 10, y - 10);
+    c.fillStyle = col; c.fill(p[0]); c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 1; c.stroke(p[0]);
+    c.fillStyle = TOY_INK[kind]; c.fill(p[1]); c.restore();
+  }
+  const toySvg = (t, x, y, k) => `<g transform="translate(${x - 10 * k} ${y - 10 * k}) scale(${k})"><path d="${TOY_ART[t[4]][0]}" fill="${t[5]}" stroke="#fff" stroke-opacity=".8" stroke-width=".9"/><path d="${TOY_ART[t[4]][1]}" fill="${TOY_INK[t[4]]}"/></g>`;
   const BULBS = ['#ff4d5e', '#ffd54a', '#4fe08a', '#5bb8ff'];
   const FLAKES = Array.from({ length: 70 }, (_, i) => ({ x: hash(i * 7 + 1) * 1000, y: hash(i * 13 + 5) * 300, v: 14 + hash(i * 3 + 2) * 30, r: 0.6 + hash(i * 5 + 9) * 1.5, d: 0.2 + hash(i * 11) * 0.8 }));
   const COL = { cover: '#2bb8a3', cover2: '#1d8a7a', pages: '#fff4d6', scarf: '#ff5a6e', wood: '#8a5631', wood2: '#b5793f', shelf: '#24160f' };
@@ -259,6 +294,10 @@
       glow(c, x + 7, y + 10, 18, 'rgba(255,214,90,.45)');
       c.fillStyle = '#ffcc33'; c.beginPath(); c.moveTo(x + 2, y); c.lineTo(x + 12, y); c.lineTo(x + 12, y + 20); c.lineTo(x + 7, y + 15); c.lineTo(x + 2, y + 20); c.fill();
       c.fillStyle = '#fff3b0'; c.fillRect(x + 4, y + 2, 2, 12);
+    } else if (it.k === 'toy') {   // ялинкова прикраса: сяйво й мотузочка
+      glow(c, x + 10, y + 10, 24 + Math.sin(t * 4) * 2, 'rgba(255,240,200,.5)');
+      c.strokeStyle = '#ffe9a8'; c.lineWidth = 1; c.beginPath(); c.arc(x + 10, y - 2, 2.4, 0, 7); c.stroke();
+      drawToy(c, it.toy[4], it.toy[5], x + 10, y + 10);
     } else if (it.k === 'letter') {
       glow(c, x + 7, y + 8, 14, 'rgba(124,245,195,.35)');
       c.fillStyle = '#123a4a'; c.beginPath(); c.arc(x + 7, y + 8, 9, 0, 7); c.fill();
@@ -486,6 +525,10 @@
       else if (it.k === 'letter') {
         S.got[it.i] = true; addScore(20, it.x, it.y); beep('coin'); burst(it.x + 7, it.y + 8, '#7cf5c3');
         if (S.got.every(Boolean)) { addScore(100, it.x, it.y - 12); S.lives = Math.min(5, S.lives + 1); beep('power'); S.floats.push({ x: it.x, y: it.y - 26, txt: 'СЛОВО ЗІБРАНО! +ЖИТТЯ', t: 1.6 }); }
+      } else if (it.k === 'toy') {   // прикраса одразу на ялинці — навіть якщо етап не пройдено
+        const d = load(); (d.toys ||= {})[it.toy[0]] = Date.now(); save(d); (S.toys ||= []).push(it.toy);
+        beep('win'); burst(it.x + 10, it.y + 10, it.toy[5], 18);
+        S.floats.push({ x: it.x, y: it.y - 12, txt: `«${it.toy[1]}» — НА ЯЛИНКУ!`, t: 2.2 });
       } else { p[it.k] = it.k === 'wings' ? 5 : it.k === 'lamp' ? 10 : 8; beep('power'); burst(it.x + 7, it.y + 8, '#bfe3ff', 12); }
     }
     // пружини
@@ -635,7 +678,7 @@
     c.font = 'bold 10px system-ui, sans-serif'; c.textAlign = 'center';
     for (const f of S.floats) { c.fillStyle = `rgba(255,240,180,${Math.min(1, f.t * 1.5)})`; c.fillText(f.txt, f.x + 7, f.y); }
     c.restore();
-    if (XMAS) {
+    if (XMAS && window.Xmas.snow) {   // вимикач «Сніг» — у меню тем на головній
       for (const f of FLAKES) {
         const fx = ((f.x - S.cam * f.d * 0.6 + Math.sin(t * 0.8 + f.x) * 8) % vw + vw) % vw;
         const fy = ((f.y + t * f.v) % (H + 20)) - 10;
@@ -746,7 +789,7 @@
           <b>${meter(fi + 1)}${name}</b><small>${list.map(b => esc(b.subject)).join(' · ')}</small>
           <span class="gm-fold-st">${list.length} розд. · ${done}/${all} етапів · ★ ${info.reduce((a, x) => a + x.stars, 0)}</span><i style="width:${all ? done / all * 100 : 0}%"></i></button>`;
       }).join('')}</div>
-      <div class="gm-btns"><button type="button" class="gm-go" data-act="lb">🏆 Рейтинг</button><button type="button" data-act="badges">Значки</button><button type="button" data-act="help">Як грати</button></div>`);
+      <div class="gm-btns"><button type="button" class="gm-go" data-act="lb">🏆 Рейтинг</button>${XMAS || d.toys ? `<button type="button" data-act="tree">🎄 Моя ялинка ${toysGot(d)}/${TOYS.length}</button>` : ''}<button type="button" data-act="badges">Значки</button><button type="button" data-act="help">Як грати</button></div>`);
   }
   let curSec = 0, curLvl = 0, curFold = 0;
   function folder(fi) {   // відкрита «папка»: розділи однієї складності
@@ -764,7 +807,7 @@
       <p class="gm-sub">Складність розділу: <b>${hardTag(b.slug)}</b>. Етапи відкриваються по черзі, кожен наступний — довший і хитріший. Зірки: ★ — пройти, ★ — зібрати слово етапу, ★ — без жодної подряпини.</p>
       <div class="gm-lvls">${Array.from({ length: LEVELS }, (_, n) => {
         const open = n === 0 || pr[n - 1] > 0, s = st[n] || 0;
-        return `<button type="button" data-lvl="${n}"${open ? '' : ' disabled'}><b>${open ? n + 1 : '🔒'}</b><span>${'★'.repeat(s)}<em>${'☆'.repeat(3 - s)}</em></span><small>${pr[n] ? fmt(pr[n]) : open ? 'грати' : ''}</small></button>`;
+        return `<button type="button" data-lvl="${n}"${open ? '' : ' disabled'}><b>${open ? n + 1 : '🔒'}</b><span>${'★'.repeat(s)}<em>${'☆'.repeat(3 - s)}</em></span><small>${pr[n] ? fmt(pr[n]) : open ? 'грати' : ''}</small>${toyAt(b.slug, n) ? '<i class="gm-toy" title="Тут чекає прикраса">🎄</i>' : ''}</button>`;
       }).join('')}</div>
       <div class="gm-btns"><button type="button" data-act="folder">← До папки «${FOLDERS[curFold][1]}»</button></div>`);
   }
@@ -778,6 +821,28 @@
   function badgesPanel() {
     const got = load().badges || {};
     panel(`<h2>Значки</h2><div class="gm-badges">${BADGES.map(([k, e, n, how]) => `<div class="${got[k] ? 'on' : ''}"><span>${e}</span><b>${n}</b><small>${how}</small></div>`).join('')}</div>
+      <div class="gm-btns"><button type="button" class="gm-go" data-act="menu">Назад</button></div>`);
+  }
+  // «Моя ялинка»: усі 12 прикрас і місця, де вони чекають, видно наперед
+  const toysGot = d => TOYS.filter(t => d.toys?.[t[0]]).length;
+  const toyAt = (slug, n) => XMAS && TOYS.find(t => t[2] === slug && t[3] === n && !load().toys?.[t[0]]);
+  function treePanel() {
+    S.state = 'menu'; hist();
+    const d = load(), n = toysGot(d), all = n === TOYS.length;
+    const left = TOYS.length - n;
+    panel(`<h2>🎄 Моя ялинка</h2>
+      <p class="gm-sub">${all ? 'Усі 12 прикрас на ялинці — і зоря засвітилася! Гарна робота.' : `На полицях сховано 12 прикрас. Знайдена одразу висить тут. Лишилося знайти: ${left}.`}</p>
+      <div class="gm-tree"><svg viewBox="0 0 200 230" role="img" aria-label="Ялинка: прикрас ${n} з ${TOYS.length}">
+        <ellipse cx="100" cy="219" rx="66" ry="7" fill="#eef5ff" opacity=".9"/><rect x="91" y="196" width="18" height="23" rx="2" fill="#7a4c2b"/>
+        <path d="M100 100 24 198Q62 210 100 204Q138 210 176 198Z" fill="#146b4a"/><path d="M100 64 38 152Q70 164 100 158Q130 164 162 152Z" fill="#1b8259"/><path d="M100 24 54 104Q76 115 100 110Q124 115 146 104Z" fill="#23996a"/>
+        <path d="M60 96Q98 116 134 88M46 144Q100 168 148 136M34 190Q100 212 164 180" fill="none" stroke="#ffe9a8" stroke-width="1.4" stroke-dasharray="1 5" stroke-linecap="round" opacity=".8"/>
+        <path class="gm-star${all ? ' on' : ''}" d="M100 4 105.600 17.600 120 18.600 109 28 112.600 42 100 34.400 87.400 42 91 28 80 18.600 94.400 17.600Z"/>
+        ${TOYS.map(t => d.toys?.[t[0]] ? toySvg(t, t[6], t[7], 1.05) : `<circle cx="${t[6]}" cy="${t[7]}" r="8" fill="rgb(0 0 0 / .22)" stroke="#d8f5e6" stroke-opacity=".55" stroke-dasharray="3 3"/>`).join('')}
+      </svg>
+      <div class="gm-toys">${TOYS.map(t => {
+        const i = books.findIndex(b => b.slug === t[2]), on = !!d.toys?.[t[0]];
+        return `<button type="button" data-sec="${i}" class="${on ? 'on' : ''}"><svg viewBox="-2 -2 24 24" width="26" height="26" aria-hidden="true">${toySvg(t, 10, 10, 1)}</svg><span><b>${t[1]}</b><small>${on ? 'на ялинці ✓' : `${esc(books[i]?.subject || '')}, етап ${t[3] + 1}`}</small></span></button>`;
+      }).join('')}</div></div>
       <div class="gm-btns"><button type="button" class="gm-go" data-act="menu">Назад</button></div>`);
   }
   function award(list) {
@@ -826,6 +891,7 @@
       <p class="gm-big">★ ${fmt(S.score)}${isNew ? ' <span class="gm-new">новий рекорд етапу!</span>' : ''}</p>
       <p class="gm-sub">${esc(S.sec.subject)} · переможено ворогів: ${S.stomps} · правильних відповідей: ${S.right} з ${S.data?.qs?.length || 0}</p>
       ${w ? `<div class="gm-word"><small>Слово етапу ${S.got.every(Boolean) ? 'зібрано ✓' : `— зібрано ${S.got.filter(Boolean).length} з ${S.word.length}`}</small><b>${esc(w.term)}</b><span>${esc(w.def)}</span></div>` : ''}
+      ${S.toys ? `<div class="gm-gotb">${S.toys.map(t => `<span>🎄 «${t[1]}» на ялинці</span>`).join('')}</div>` : ''}
       ${fresh.length ? `<div class="gm-gotb">${fresh.map(b => `<span>${b[1]} ${b[2]}</span>`).join('')}</div>` : ''}
       ${won ? `<p class="gm-sub gm-rk-st">${d.lb ? '🏆 Зараховуємо в рейтинг…' : 'Хочеш змагатися з іншими? Запишись у <button type="button" class="gm-link" data-act="lb">🏆 рейтинг</button> — результат збережеться.'}</p>` : ''}
       ${rest ? `<div class="gm-break"><b>☕ Час на перерву!</b><span>Ти зіграв(ла) ${BREAK_EVERY} етапи поспіль. Подивись у вікно на щось далеке й покліпай очима — грати далі можна за <b class="gm-cd">${BREAK_SEC}</b> с.</span></div>` : ''}
@@ -907,6 +973,12 @@
     const data = await stageData(books[i], n);
     if (!root) return;
     S = newRun(books[i], n, data);
+    const toy = toyAt(books[i].slug, n);
+    if (toy) {   // прикраса — над полицею, найближчою до середини другої половини етапу (місце однакове для всіх)
+      const at = S.L.end * 0.7, sh = S.L.shelves.filter(s => s.y > 110).sort((a, b) => Math.abs(a.x - at) - Math.abs(b.x - at))[0];
+      const bl = S.L.blocks.find(b => b.x + b.w > at);
+      S.L.items.push({ k: 'toy', toy, w: 20, h: 20, bob: 0, x: sh ? sh.x + sh.w - 26 : bl.x + bl.w / 2, y: sh ? sh.y - 46 : bl.y - 70 });
+    }
     S.ticket = api('/game/start', { stage: `${books[i].slug}:${n}` }).then(r => r.ticket, () => null);   // «квиток етапу»
     panel(''); resume();
   }
@@ -1040,6 +1112,7 @@
       else if (act === 'lb-reg') lbPanel('reg');
       else if (act === 'lb-cls') lbPanel('cls');
       else if (act === 'badges') badgesPanel();
+      else if (act === 'tree') treePanel();
       else if (act === 'menu') { if (S.sec !== MENU_SEC) S = newRun(); menu(); }
       else if (act === 'resume') pause(false);
       else if (act === 'exit') close();

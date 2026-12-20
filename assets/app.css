@@ -4612,17 +4612,17 @@ code { font-family: var(--f-mono, monospace); letter-spacing: .08em; }
 .em-fire { vertical-align: -0.5em; }
 
 /* намальовані емблеми (Gemini) — свій набір для кожної теми; браузер вантажить лише файл поточної теми */
-:root { --emi: url(icons/emblems/neon.webp?v=22.1); }
-html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=22.1); }
-html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=22.1); }
-html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=22.1); }
-html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=22.1); }
-html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=22.1); }
-html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=22.1); }
-html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=22.1); }
-html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=22.1); }
-html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=22.1); }
-html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=22.1); }
+:root { --emi: url(icons/emblems/neon.webp?v=22.2); }
+html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=22.2); }
+html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=22.2); }
+html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=22.2); }
+html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=22.2); }
+html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=22.2); }
+html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=22.2); }
+html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=22.2); }
+html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=22.2); }
+html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=22.2); }
+html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=22.2); }
 .emblem.emi { display: block; flex: none; background: var(--emi) 0 0 / 500% 500% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }
 
 /* ========================================================
@@ -4908,3 +4908,17 @@ html.gm-open, html.gm-open body { overflow: hidden; }
 .gm-lvls button em { font-style: normal; color: rgb(255 255 255 / .25); }
 /* панель гри не налазить на кнопки ✕ ❚❚ звук угорі */
 .gm-panel { top: calc(50% + 26px); max-height: calc(100% - 76px - env(safe-area-inset-top)); }
+/* 🎄 «Моя ялинка» в грі (assets/game.js, TOYS) */
+.gm-tree { display: grid; grid-template-columns: minmax(150px, 230px) 1fr; gap: 14px; align-items: center; }
+.gm-tree > svg { width: 100%; max-height: 46vh; }
+.gm-star { fill: #5c6a8a; transition: fill .3s; }
+.gm-star.on { fill: #ffd54a; filter: drop-shadow(0 0 7px #ffd54a); }
+.gm-toys { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.gm-toys button { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 7px 9px; text-align: left; border-radius: 12px; border: 1px solid rgb(255 255 255 / .14); background: rgb(255 255 255 / .05); color: #eaf6ff; font: inherit; cursor: pointer; }
+.gm-toys button svg { flex: none; opacity: .55; }
+.gm-toys button.on { border-color: rgb(124 245 195 / .5); background: rgb(124 245 195 / .12); }
+.gm-toys button.on svg { opacity: 1; }
+.gm-toys span { min-width: 0; display: flex; flex-direction: column; } .gm-toys b { font-size: 14px; } .gm-toys small { color: #b7c2e6; font-size: 12px; line-height: 1.25; }
+.gm-lvls button { position: relative; }
+.gm-toy { position: absolute; top: 4px; right: 4px; font-style: normal; line-height: 1; }
+@media (max-width: 560px) { .gm-tree { grid-template-columns: 1fr; justify-items: center; } .gm-tree > svg { max-width: 200px; max-height: 34vh; } .gm-toys { width: 100%; grid-template-columns: 1fr 1fr; } }

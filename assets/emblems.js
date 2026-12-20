@@ -76,6 +76,10 @@
     eye: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>',
     phone: '<rect x="6.5" y="2.5" width="11" height="19" rx="2"/><path d="M10.5 18.5h3"/>',
     chat: '<path d="M4 5h16v10.5H10l-4.5 4v-4H4z"/><path d="M8.5 9.5h7M8.5 12.5h4.5"/>',
+    // новорічне: сніжинка, шухляда картотеки, ялинка
+    snow: '<path d="M12 2.5v19M3.8 7.2l16.4 9.6M20.2 7.2 3.8 16.8"/><path d="m9.5 4.5 2.5 2 2.5-2M9.5 19.5l2.5-2 2.5 2M4 10.6l3-1.2-.4-3.2M20 13.4l-3 1.2.4 3.2M4 13.4l3 1.2-.4 3.2M20 10.6l-3-1.2.4-3.2" stroke-width="1.5"/>',
+    drawer: '<rect x="3.5" y="3.5" width="17" height="17" rx="1.8"/><path d="M3.5 9.2h17M3.5 14.8h17M12 3.5v5.7M12 14.8v5.7"/><path d="M10 12h4M7 6.4h1.6M15.4 6.4H17M7 17.7h1.6M15.4 17.7H17"/>',
+    tree: '<path d="M12 2.8 7.5 8.5h2L5.5 13.5H8L3.8 18.5h16.4L16 13.5h2.5l-4-5h2z"/><path d="M12 18.5v3"/>',
     stop: '<rect x="6.5" y="6.5" width="11" height="11" rx="1.5"/>',
   };
 
@@ -121,12 +125,13 @@
     '💻': ['informatyka', 'e'], '🛠': ['tekhnolohii', 'e'], '🎨': ['mystetstvo', 'f'], '🍎': ['zdorovia', 'f'],
     '🎮': ['game', 'b'], '🦉': ['owl', 'f'], '🏁': ['flag', 'c'], '☕': ['cup', 'e'], '🎲': ['dice', 'a'], '🛡': ['shield', 'a'],
     '🔤': ['letters', 'c'], '🔖': ['bookmark', 'd'], '📗': ['book', 'c'], '📕': ['book', 'b'], '🌟': ['star-on', 'd'], '💎': ['gem', 'f'],
+    '❄': ['snow', 'a'], '🎄': ['tree', 'c'],
     '❤': ['heart', 'b'], '🔇': ['mute', 'b'],
   };
   // 🔥 — не медаль, а справжній живий вогонь: 8 кадрів полум'я (намальовані Gemini, фон прибрано),
   // зібрані в анімований WebP з прозорим тлом (assets/icons/fire.webp, ≈40 КБ).
   function Fire(size = 20) {
-    return `<img class="fire" src="assets/icons/fire.webp?v=22.1" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
+    return `<img class="fire" src="assets/icons/fire.webp?v=22.2" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
   }
   window.Fire = Fire;
   const RX = /\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu;

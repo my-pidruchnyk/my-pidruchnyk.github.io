@@ -109,6 +109,7 @@
             </button>`).join('')}
         </div>
         ${motionHTML()}
+        ${snowHTML()}
       </div>`;
   }
 
@@ -137,13 +138,36 @@
           </div>
         </div>`;
   }
+  // вимикач «Сніг» (лише під час новорічного оформлення; стан — window.Xmas у xmas.js). Шапка, гірлянда й замети лишаються
+  const snowNote = () => !window.Xmas.snow ? 'Прикраси лишаються' : window.P8Motion && !window.P8Motion.on ? 'Не падає: анімації вимкнено' : 'Падає на головній і в грі';
+  function snowHTML() {
+    if (!window.Xmas?.on) return '';
+    const on = window.Xmas.snow;
+    return `
+        <div class="tm-motion tm-snow" role="group" aria-label="Сніг">
+          <div class="tm-motion-head"><span>Сніг</span><small class="tm-motion-note">${snowNote()}</small></div>
+          <div class="tm-seg two" style="--seg-i:${on ? 0 : 1}">
+            <button type="button" class="tm-seg-btn" role="menuitemradio" data-snow="on" aria-checked="${on}">Увімк.</button>
+            <button type="button" class="tm-seg-btn" role="menuitemradio" data-snow="off" aria-checked="${!on}">Вимк.</button>
+          </div>
+        </div>`;
+  }
+  function syncSnow() {
+    const box = document.querySelector('.tm-snow');
+    if (!box) return;
+    const on = window.Xmas.snow;
+    box.querySelector('.tm-seg').style.setProperty('--seg-i', on ? 0 : 1);
+    box.querySelectorAll('[data-snow]').forEach(b => b.setAttribute('aria-checked', String((b.dataset.snow === 'on') === on)));
+    box.querySelector('.tm-motion-note').textContent = snowNote();
+  }
+
   function syncMotion() {
     const M = window.P8Motion;
     if (!M) return;
     const i = MOTION.findIndex(m => m.id === M.mode);
-    document.querySelectorAll('.tm-seg').forEach(seg => seg.style.setProperty('--seg-i', i));
-    document.querySelectorAll('.tm-seg-btn').forEach(b => b.setAttribute('aria-checked', String(b.dataset.motion === M.mode)));
-    document.querySelectorAll('.tm-motion-note').forEach(n => { n.textContent = motionNote(); });
+    document.querySelectorAll('.tm-motion:not(.tm-snow) .tm-seg').forEach(seg => seg.style.setProperty('--seg-i', i));
+    document.querySelectorAll('.tm-seg-btn[data-motion]').forEach(b => b.setAttribute('aria-checked', String(b.dataset.motion === M.mode)));
+    document.querySelectorAll('.tm-motion:not(.tm-snow) .tm-motion-note').forEach(n => { n.textContent = motionNote(); });
   }
 
   function mount(me) {
@@ -201,7 +225,7 @@
   }
 
   function init() {
-    window.P8Motion?.onChange(syncMotion);  // режим міг змінитись і в іншому місці (системне налаштування)
+    window.P8Motion?.onChange(() => { syncMotion(); syncSnow(); });  // режим міг змінитись і в іншому місці (системне налаштування)
     const scan = () => document.querySelectorAll('.cy-me').forEach(mount);
     scan();
     new MutationObserver(scan).observe(document.body, { childList: true, subtree: true });
@@ -230,6 +254,7 @@
       const btn = e.target.closest('.gear-btn');
       if (btn) { toggle(btn); return; }
       const seg = e.target.closest('.tm-seg-btn');
+      if (seg?.dataset.snow) { window.Xmas.setSnow(seg.dataset.snow === 'on'); syncSnow(); spin(1); return; }
       if (seg) { window.P8Motion?.set(seg.dataset.motion); spin(1); return; }  // меню лишається відкритим
       const item = e.target.closest('.tm-item');
       // меню лишається відкритим: теми можна клацати одну за одною й порівнювати

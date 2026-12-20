@@ -114,6 +114,7 @@
           ${window.Progress ? window.Progress.html() : ''}
           ${window.Classroom ? window.Classroom.homeHtml() : ''}
           <section class="cy-hello">${hello}</section>
+          ${window.Xmas?.homeHtml?.() || ''}
           
           <!-- 4 ключові розділи контролю знань (хаби) -->
           <section class="cy-hubs" aria-label="Розділи оцінювання та контролю знань">
@@ -219,6 +220,7 @@
     document.getElementById('btn-teacher-top')?.addEventListener('click', () => window.TeacherAuth?.openAuthModal());
     window.Classroom?.onHome();   // «👥 Мій клас» + надіслати вчителю свіжий підсумок (assets/classroom.js)
     document.getElementById('cy-game')?.addEventListener('click', openGame);
+    app.querySelector('.xd-open')?.addEventListener('click', () => window.Xmas.openDrawers(all, openBook));   // «Зимова шухляда» (xmas.js)
     app.querySelectorAll('.cy-hub-card').forEach(card => {
       const hub = card.dataset.hub;
       card.addEventListener('click', () => {
