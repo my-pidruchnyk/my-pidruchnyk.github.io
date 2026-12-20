@@ -1133,3 +1133,10 @@ html[data-theme="crt"] .rsrch mark { background: #ffb000; color: #0c0802; }
 /* вимикач «Сніг» — два сегменти замість трьох */
 .tm-seg.two { grid-template-columns: repeat(2, 1fr); }
 .tm-seg.two::before { width: calc((100% - 6px) / 2); }
+/* під час свят у меню ще й «Сніг» — список тем нижчий, щоб обидва перемикачі вміщались на екрані */
+.theme-menu:has(.tm-snow) .tm-list { max-height: max(160px, min(calc(100dvh - 335px), 640px)); }
+@media (max-width: 600px) {
+  .theme-menu:has(.tm-snow) .tm-list { max-height: max(160px, calc(100dvh - 355px)); }
+  /* «Баухаус»: на телефоні фігури після назви зсували шестерню на другий рядок */
+  html[data-theme="bauhaus"] .cy-top h1::after { content: none; }
+}
