@@ -106,6 +106,9 @@
   // зміни з іншої вкладки
   window.addEventListener('storage', e => { if (e.key === 'p8:' + MB_KEY) MistakeBank.notify(); });
 
+  // «95» → «Сторінка 95» / «с. 95»; «58–59» → «Сторінки 58–59»; «§ 1 – § 3» лишається як є
+  const pageTag = (l, short) => !/^\d+(–\d+)?$/.test(l) ? l : short ? `с. ${l}` : `${l.includes('–') ? 'Сторінки' : 'Сторінка'} ${l}`;
+
   function shortText(text, max = 68) {
     if (!text) return '';
     const clean = String(text).replace(/\s+/g, ' ').trim();
@@ -219,7 +222,7 @@
       termMatchIdx += 3;
       const qTitle = 'Установіть відповідність між термінами (1–3) та їх значеннями:\n' +
         '1. ' + trio[0].term + '\n2. ' + trio[1].term + '\n3. ' + trio[2].term + '\n\n' +
-        'А — ' + shortText(trio[0].def, 45) + '\nБ — ' + shortText(trio[1].def, 45) + '\nВ — ' + shortText(trio[2].def, 45);
+        'А — ' + shortText(trio[0].def, 100) + '\nБ — ' + shortText(trio[1].def, 100) + '\nВ — ' + shortText(trio[2].def, 100);
 
       if (seenTitles.has(qTitle)) continue;
       seenTitles.add(qTitle);
@@ -249,7 +252,7 @@
     for (const item of shuffle(singleWordTerms)) {
       if (questions.filter(q => q.type === 'input').length >= targetOpen || questions.length >= TARGET_COUNT) break;
       const termWord = item.term.trim();
-      const qTitle = `Завдання з короткою відповіддю:\nВкажіть науковий термін, що означає: «${shortText(item.def, 75)}».\n(Запишіть відповідь одним словом)`;
+      const qTitle = `Завдання з короткою відповіддю:\nВкажіть науковий термін, що означає: «${shortText(item.def, 220)}».\n(Запишіть відповідь одним словом)`;
       if (seenTitles.has(qTitle)) continue;
       seenTitles.add(qTitle);
 
@@ -274,7 +277,7 @@
     // Визначення → Термін
     function* genDefTerm(terms) {
       for (const item of terms) {
-        const qTitle = `Який термін означає: «${shortText(item.def, 58)}»?`;
+        const qTitle = `Який термін означає: «${shortText(item.def, 220)}»?`;
         if (seenTitles.has(qTitle)) continue;
         const correctTerm = item.term;
         const dists = [];
@@ -299,17 +302,20 @@
     // («завжди тисни „Так“» працювало). Тепер ~половина тверджень хибні (у реченні з тез термін підмінено
     // іншим терміном того ж підручника), варіанти перемішуються.
     // службові рядки тез («Впр. 7: …», «№ 1 — …», «Заставка розділу…») — не матеріал для «так/ні»
-    const META_POINT = /^\s*(впр\.|вправ|№|завдання|заставка|запитання|питання|unit\s*\d|розділ\s+\d+\s*[:(«]|рубрика|ілюстрац|фото|малюнок|обкладинк)/i;
+    const META_POINT = /^.{0,25}№\s*\d|^\s*(впр\.|вправ|№|завдання|заставка|запитання|питання|unit\s*\d|розділ\s+\d+\s*[:(«]|рубрика|ілюстрац|фото|малюнок|обкладинк)/i;
     // баланс «так/ні» на весь тест: хибне — коли його вдається скласти й хибних не більше, ніж правдивих;
     // зайві правдиві пропускаємо (інакше «Так» був правильним у ~80–90% питань)
     let tfTrue = 0, tfFalse = 0;
+    const TF_MAX = 220;
     function* genTrueFalse(points) {
       for (const pt of points) {
         if (META_POINT.test(pt)) continue;
         const fake = tfFalse <= tfTrue ? falsify(pt, pTerms) : null;
         if (!fake && tfTrue > tfFalse) continue;
         const isTrue = !fake;
-        const qTitle = `Чи правильне твердження: «${shortText(fake ? fake.text : pt, 65)}»?`;
+        const text = (fake ? fake.text : pt).replace(/\s+/g, ' ').trim().replace(/\.$/, '');
+        if (text.length > TF_MAX || text.includes('…')) continue;   // твердження лише цілком: обрізане «…замінити зворотом із…» не перевірити
+        const qTitle = `Чи правильне твердження: «${text}»?`;
         if (seenTitles.has(qTitle)) continue;
         seenTitles.add(qTitle);
         if (isTrue) tfTrue++; else tfFalse++;
@@ -356,14 +362,14 @@
       for (const item of terms) {
         const qTitle = `«${item.term}» — це:`;
         if (seenTitles.has(qTitle)) continue;
-        const correctDef = shortText(item.def, 45);
+        const correctDef = shortText(item.def, 110);
         const dists = [];
         for (const other of distTerms()) {
           if (dists.length >= 3) break;
-          const d = shortText(other.def, 45);
+          const d = shortText(other.def, 110);
           if (d !== correctDef && !dists.includes(d)) dists.push(d);
         }
-        while (dists.length < 3) dists.push(`Параметр стану системи №${dists.length + 1}`);
+        if (dists.length < 3) continue;   // без вигаданих варіантів
         const opts = shuffle([correctDef, ...dists.slice(0, 3)]);
         seenTitles.add(qTitle);
         yield {
@@ -379,14 +385,16 @@
     // Ключовий факт ЦІЄЇ теми серед фактів з інших тем
     function* genFact(points) {
       for (const pt of points) {
+        if (META_POINT.test(pt)) continue;   // «№ 277 — послухати…» — завдання, а не факт
         const qTitle = 'Оберіть правильний факт з теми:';
-        const correctOpt = shortText(pt, 50);
+        const correctOpt = shortText(pt, 120);
         const titleKey = `${qTitle}:${correctOpt}`;
         if (seenTitles.has(titleKey)) continue;
         const dists = [];
         for (const other of shuffle(pPoints)) {
           if (dists.length >= 3) break;
-          const d = shortText(other, 50);
+          if (META_POINT.test(other)) continue;
+          const d = shortText(other, 120);
           if (d !== correctOpt && !dists.includes(d) && !points.includes(other)) dists.push(d);
         }
         if (dists.length < 3) continue;
@@ -962,10 +970,10 @@
           <header class="quiz-header">
             <div class="quiz-header-meta">
               <span class="quiz-book-tag">${esc(this.book?.subject || 'Підручник')}</span>
-              <span class="quiz-page-tag">${esc(this.pageLabel)}</span>
+              <span class="quiz-page-tag">${esc(pageTag(this.pageLabel, true))}</span>
             </div>
             <h2 id="quiz-title" class="quiz-title">
-              ${this.isSubmitted ? 'Результати тесту' : (this.pageLabel ? `${esc(this.pageLabel)} (${this.questions.length} ${questionsWord(this.questions.length).replace('питан', 'завдан')})` : `Тест на ${this.questions.length} ${questionsWord(this.questions.length)}`)}
+              ${this.isSubmitted ? 'Результати тесту' : (this.pageLabel ? `${esc(pageTag(this.pageLabel))} · ${this.questions.length} ${questionsWord(this.questions.length).replace('питан', 'завдан')}` : `Тест на ${this.questions.length} ${questionsWord(this.questions.length)}`)}
             </h2>
             <div class="quiz-header-actions">
               <button type="button" class="qpdf-btn" id="quiz-btn-pdf" title="Завантажити цей тест у PDF">📄 PDF</button>

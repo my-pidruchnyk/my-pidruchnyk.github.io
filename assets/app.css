@@ -1124,13 +1124,39 @@ details.raw pre {
     flex-wrap: wrap;
 }
 
-  .bar .title {
-    order: 3;
+  /* два рядки замість трьох: угорі «Предмети», пошук і вхід, під ними — назва й гортання поруч */
+  .bar {
+    row-gap: 4px;
+  }
+
+  .bar::before {
+    content: '';
+    order: 2;
     flex-basis: 100%;
+    height: 0;
+  }
+
+  .reader .bar .title {
+    order: 3;
+    flex: 1 1 0;
+  }
+
+  .bar .title b {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 15px;
+    white-space: normal;
   }
 
   .pager {
+    order: 4;
     margin-left: auto;
+  }
+
+  @media (max-width: 420px) {
+    .reader .bar .title { gap: 7px; }
+    .reader .bar .title b { font-size: 13px; hyphens: auto; overflow-wrap: anywhere; }
   }
 
   .split {
@@ -4290,6 +4316,11 @@ html.m-off .pwa-card { animation: none; }
    а заголовок зменшується під ширину. Відступ від «чубчика» й рядка стану — env(safe-area-inset-*). */
 html, body { overflow-x: clip; }
 
+/* Відкрите вікно (тест, картки, вхід, гра, перегляд сторінки): прокрутку спиняє html, а body лишається на повну
+   висоту. Інакше body з height: 100% стискався до екрана — і сторінка під вікном стрибала на самий початок. */
+html:has(> body:is(.quiz-open, .auth-modal-open)) { overflow: hidden; }
+body:is(.quiz-open, .auth-modal-open), html:is(.gm-open, .pv-open) body { height: auto; min-height: 100%; overflow: visible; }
+
 .cy-wrap { padding-top: max(24px, env(safe-area-inset-top, 0px)); }
 .bar { padding-top: max(10px, env(safe-area-inset-top, 0px)); }
 
@@ -4324,7 +4355,7 @@ html, body { overflow-x: clip; }
   .stage:not(.zoom) .hit { display: none; }
   .stage:not(.zoom) .sheet { cursor: zoom-in; }
 }
-html.pv-open, html.pv-open body { overflow: hidden; }
+html.pv-open { overflow: hidden; }
 .pv {
   position: fixed; inset: 0; z-index: 1000;
   background: rgb(3 5 14 / calc(.96 * var(--pv-fade, 1)));
@@ -4612,17 +4643,17 @@ code { font-family: var(--f-mono, monospace); letter-spacing: .08em; }
 .em-fire { vertical-align: -0.5em; }
 
 /* намальовані емблеми (Gemini) — свій набір для кожної теми; браузер вантажить лише файл поточної теми */
-:root { --emi: url(icons/emblems/neon.webp?v=22.3); }
-html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=22.3); }
-html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=22.3); }
-html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=22.3); }
-html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=22.3); }
-html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=22.3); }
-html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=22.3); }
-html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=22.3); }
-html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=22.3); }
-html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=22.3); }
-html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=22.3); }
+:root { --emi: url(icons/emblems/neon.webp?v=22.4); }
+html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=22.4); }
+html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=22.4); }
+html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=22.4); }
+html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=22.4); }
+html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=22.4); }
+html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=22.4); }
+html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=22.4); }
+html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=22.4); }
+html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=22.4); }
+html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=22.4); }
 .emblem.emi { display: block; flex: none; background: var(--emi) 0 0 / 500% 500% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }
 
 /* ========================================================
@@ -4755,7 +4786,7 @@ html[data-theme] .auth-submit-btn.p8-danger { background: #d93a4f; color: #fff; 
 @keyframes selm-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* 🎮 Гра «Нічна бібліотека» (assets/game.js) */
-html.gm-open, html.gm-open body { overflow: hidden; }
+html.gm-open { overflow: hidden; }
 .gm { position: fixed; inset: 0; z-index: 2147482400; background: #0c0a24; touch-action: none; user-select: none; -webkit-user-select: none; overscroll-behavior: contain; }
 .gm-cv { position: absolute; inset: 0; display: block; image-rendering: auto; }
 .gm-top { position: absolute; top: max(6px, env(safe-area-inset-top)); right: max(8px, env(safe-area-inset-right)); display: flex; gap: 6px; z-index: 2; }

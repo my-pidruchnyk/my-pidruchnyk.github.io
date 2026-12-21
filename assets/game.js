@@ -787,7 +787,7 @@
         const done = info.reduce((a, x) => a + x.done, 0), all = list.length * LEVELS;
         return `<button type="button" class="gm-fold" data-fold="${fi}" data-k="${fi + 1}"><span class="gm-fold-tab"></span>
           <b>${meter(fi + 1)}${name}</b><small>${list.map(b => esc(b.subject)).join(' · ')}</small>
-          <span class="gm-fold-st">${list.length} розд. · ${done}/${all} етапів · ★ ${info.reduce((a, x) => a + x.stars, 0)}</span><i style="width:${all ? done / all * 100 : 0}%"></i></button>`;
+          <span class="gm-fold-st">${list.length} розд. · ${done}/${all} етапів · ★ ${info.reduce((a, x) => a + x.stars, 0)}${toysIn(list) ? ` · 🎄 ${toysIn(list)}` : ''}</span><i style="width:${all ? done / all * 100 : 0}%"></i></button>`;
       }).join('')}</div>
       <div class="gm-btns"><button type="button" class="gm-go" data-act="lb">🏆 Рейтинг</button>${XMAS || d.toys ? `<button type="button" data-act="tree">🎄 Моя ялинка ${toysGot(d)}/${TOYS.length}</button>` : ''}<button type="button" data-act="badges">Значки</button><button type="button" data-act="help">Як грати</button></div>`);
   }
@@ -797,7 +797,7 @@
     const [h, name] = FOLDERS[fi], d = load();
     panel(`<h2>${meter(fi + 1)}${name}</h2>
       <p class="gm-sub">Обери розділ — у кожному 8 етапів.</p>
-      <div class="gm-secs">${books.map((b, i) => [b, i]).filter(([b]) => hardOf(b.slug) === h).map(([b, i]) => { const s = secInfo(d, b); return `<button type="button" data-sec="${i}" style="--c:${b.color}"><b>${esc(b.subject)}</b><small>${s.done}/${LEVELS} етапів · ★ ${s.stars}</small><i style="width:${s.done / LEVELS * 100}%"></i></button>`; }).join('')}</div>
+      <div class="gm-secs">${books.map((b, i) => [b, i]).filter(([b]) => hardOf(b.slug) === h).map(([b, i]) => { const s = secInfo(d, b); return `<button type="button" data-sec="${i}" style="--c:${b.color}"><b>${esc(b.subject)}</b><small>${s.done}/${LEVELS} етапів · ★ ${s.stars}${toysIn([b]) ? ' · 🎄' : ''}</small><i style="width:${s.done / LEVELS * 100}%"></i></button>`; }).join('')}</div>
       <div class="gm-btns"><button type="button" data-act="menu">← Усі папки</button></div>`);
   }
   function levels(i) {
@@ -825,6 +825,7 @@
   }
   // «Моя ялинка»: усі 12 прикрас і місця, де вони чекають, видно наперед
   const toysGot = d => TOYS.filter(t => d.toys?.[t[0]]).length;
+  const toysIn = list => { const d = load(); return XMAS ? TOYS.filter(t => !d.toys?.[t[0]] && list.some(b => b.slug === t[2])).length : 0; };   // скільки прикрас ще чекає в розділах
   const toyAt = (slug, n) => XMAS && TOYS.find(t => t[2] === slug && t[3] === n && !load().toys?.[t[0]]);
   function treePanel() {
     S.state = 'menu'; hist();

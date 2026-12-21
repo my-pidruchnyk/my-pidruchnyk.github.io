@@ -439,6 +439,19 @@ def main() -> None:
                                   and not (a.day or a.next or a.updates or a.quiz))):
         posts.append(("text", feature.read_text(encoding="utf-8").strip(), f"нове на сайті: {feature.stem}"))
 
+    # GitHub часто запізнюється або пропускає запуск, тож workflow пробує багато разів на день:
+    # що вже вийшло за цю добу (journal daily_done у state.json) — вдруге не публікуємо, вночі не турбуємо
+    auto = not (a.day or a.next or a.updates or a.quiz or a.feature or a.since or a.chat_id or a.date)
+    day = end.date().isoformat()
+    kind_of = lambda desc: desc.split(":")[0]
+    out = state.get("daily_done", {})
+    out = out.get("kinds", []) if out.get("date") == day else []
+    if auto:
+        if not a.dry_run and not 7 <= now.hour < 19:
+            print(f"[{now:%Y-%m-%d %H:%M} UTC] Зараз ніч або ранок — не публікую.")
+            return
+        posts = [p for p in posts if kind_of(p[2]) not in out]
+
     if not posts:
         print(f"[{now:%Y-%m-%d %H:%M} UTC] Сьогодні публікувати нічого.")
         return
@@ -474,6 +487,9 @@ def main() -> None:
             }
             msg = tg(token, "sendPoll", {"chat_id": target, **poll})
         print(f"Опубліковано в {target}: {desc} (message_id {msg['message_id']}).")
+        if auto:
+            out = out + [kind_of(desc)]
+            save_state({"daily_done": {"date": day, "kinds": out}})
         if desc.startswith("гайд") and not a.chat_id and guide_day > last_day:
             save_state({"guide_last_day": guide_day, "guide_last_date": now.date().isoformat()})
         if desc.startswith("нове на сайті") and not a.chat_id:
@@ -494,6 +510,9 @@ def main() -> None:
                     except SystemExit as err2:
                         err = err2
                 print(f"::warning::Не вдалося переслати в чат: {err}")
+    if os.environ.get("GITHUB_OUTPUT"):   # для кроку аналітики: звіт лише після справжньої публікації
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write("posted=true\n")
 
 
 if __name__ == "__main__":

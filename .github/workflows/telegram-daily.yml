@@ -5,7 +5,9 @@ name: Telegram — щоденний пост
 
 on:
   schedule:
-    - cron: "0 7 * * *"   # 07:00 UTC = 09:00 за Києвом узимку (10:00 улітку)
+    # GitHub запускає розклад із запізненням на години або пропускає зовсім, тож пробуємо двічі на годину
+    # з 07:07 UTC (09:07 за Києвом узимку). Перша вдала спроба публікує, решта бачать журнал і мовчать.
+    - cron: "7,37 7-17 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -27,9 +29,11 @@ jobs:
     steps:
       - uses: actions/checkout@v5
         with:
+          ref: main         # найсвіжіший журнал, а не стан на мить запуску — щоб не повторити пост
           fetch-depth: 50   # коміти за останні дні — для поста про оновлення
 
       - name: Пост у Telegram
+        id: post
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
         run: python3 bot/post.py ${{ github.event_name == 'workflow_dispatch' && inputs.dry_run && '--dry-run' || '' }}
@@ -41,7 +45,7 @@ jobs:
       # Звіт аналітики сайту (GoatCounter) — ЛИШЕ власнику в приватні повідомлення.
       # Немає GOATCOUNTER_TOKEN / TELEGRAM_OWNER_ID / goatcounter_code — крок тихо пропускається.
       - name: Аналітика власнику
-        if: always()              # звіт приходить, навіть якщо пост у канал не вийшов
+        if: always() && (steps.post.outputs.posted == 'true' || github.event_name == 'workflow_dispatch')   # раз на день, а не на кожну спробу
         continue-on-error: true   # а збій звіту не зачіпає пости в каналі
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
