@@ -178,7 +178,7 @@ html.theme-vt::view-transition-new(root) {
   top: calc(100% + 12px);
   right: -6px;
   z-index: 60;
-  width: min(330px, calc(100vw - 24px));
+  width: min(290px, calc(100vw - 24px));
   padding: 8px;
   border-radius: var(--tm-r, 18px);
   border: 1px solid var(--cy-edge);
@@ -237,9 +237,8 @@ html.theme-vt::view-transition-new(root) {
 .tm-list {
   display: grid;
   gap: 4px;
-  /* лишаємо місце під перемикачем «Анімації», щоб усе меню вміщалось на екрані */
-  max-height: max(160px, min(calc(100vh - 250px), 640px));
-  max-height: max(160px, min(calc(100dvh - 250px), 640px));
+  max-height: calc(100vh - 190px);
+  max-height: calc(100dvh - 190px);
   overflow-y: auto;
   /* пункти «посуваються» при наведенні й появі — це не має вмикати горизонтальну смугу прокрутки
      (вона з'являлась під мишею, зсувала список, і клік «зіскакував» з пункту) */
@@ -293,7 +292,7 @@ html.theme-vt::view-transition-new(root) {
 
 .tm-item:active { scale: .98; }
 
-.theme-menu.open .tm-item {
+.set-ov .tm-item {
   animation: tm-in .38s cubic-bezier(.34, 1.4, .64, 1) both;
   animation-delay: calc(var(--i) * 22ms + 60ms);
 }
@@ -375,11 +374,8 @@ html.theme-vt::view-transition-new(root) {
 
 /* перемикач «Анімації» внизу меню: три сегменти, підсвітка переїжджає під обраний */
 .tm-motion {
-  margin-top: 8px;
-  padding: 10px 6px 4px;
-  border-top: 1px solid var(--cy-edge);
   display: grid;
-  gap: 8px;
+  gap: 10px;
 }
 
 .tm-motion-head {
@@ -452,13 +448,11 @@ html.theme-vt::view-transition-new(root) {
 
 /* ноутбук / ПК: ширше вікно, теми у дві колонки — усі 11 видно одразу, без смуг прокрутки */
 @media (min-width: 700px) {
-  .theme-menu { width: min(600px, calc(100vw - 32px)); }
   .tm-list { grid-template-columns: repeat(2, minmax(0, 1fr)); scrollbar-gutter: auto; padding-right: 0; }
 }
 
 @media (max-width: 600px) {
   .theme-menu { right: -10px; }
-  .tm-list { max-height: max(160px, calc(100dvh - 270px)); }
 }
 
 html.m-off .gear-svg,
@@ -469,7 +463,7 @@ html.m-off .tm-sw i,
 html.m-off .gear-num,
 html.m-off .gear-btn::before,
 html.m-off .gear-btn::after { transition: none; }
-html.m-off .theme-menu.open .tm-item,
+html.m-off .set-ov .tm-item,
 html.m-off .gear-rotor,
 html.m-off .gear-btn::before,
 html.m-off .gear-btn.burst::after,
@@ -1133,10 +1127,53 @@ html[data-theme="crt"] .rsrch mark { background: #ffb000; color: #0c0802; }
 /* вимикач «Сніг» — два сегменти замість трьох */
 .tm-seg.two { grid-template-columns: repeat(2, 1fr); }
 .tm-seg.two::before { width: calc((100% - 6px) / 2); }
-/* під час свят у меню ще й «Сніг» — список тем нижчий, щоб обидва перемикачі вміщались на екрані */
-.theme-menu:has(.tm-snow) .tm-list { max-height: max(160px, min(calc(100dvh - 335px), 640px)); }
 @media (max-width: 600px) {
-  .theme-menu:has(.tm-snow) .tm-list { max-height: max(160px, calc(100dvh - 355px)); }
   /* «Баухаус»: на телефоні фігури після назви зсували шестерню на другий рядок */
   html[data-theme="bauhaus"] .cy-top h1::after { content: none; }
 }
+
+/* =====================================================================
+   НАЛАШТУВАННЯ: у меню шестерні — короткі пункти, кожен відкриває своє вікно (.set-ov)
+   ===================================================================== */
+.tm-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 52px;
+  padding: 8px 10px;
+  border: 1px solid transparent;
+  border-radius: calc(var(--tm-r, 18px) * .6);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.tm-row:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--cy-c) 12%, transparent);
+  border-color: color-mix(in srgb, var(--cy-c) 35%, transparent);
+  outline: none;
+}
+.tm-ico { flex: none; display: grid; margin: 0; }
+.em-in.tm-ico .emblem { display: block; width: 32px; height: 32px; }
+.tm-go { flex: none; font: 700 20px/1 var(--f-body, system-ui); color: var(--cy-soft); transition: translate .2s ease; }
+.tm-row:hover .tm-go { translate: 3px 0; }
+/* тло прозоріше, ніж в інших вікон: видно, як змінюється сайт */
+.set-ov .auth-modal-backdrop,
+html[data-theme] .set-ov .auth-modal-backdrop { background: rgb(0 0 0 / .45); -webkit-backdrop-filter: none; backdrop-filter: none; }
+.set-ov { --cy-bg: #07060f; --cy-ink: #eaf6ff; --cy-soft: #8f9bb8; --cy-c: #00f0ff; --cy-edge: rgb(0 240 255 / .22); --tm-r: 18px; }
+html[data-theme] .set-ov { --cy-bg: var(--m-on, #111); }
+.set-box { max-width: 420px; max-height: calc(100dvh - 24px); }
+.set-box.wide { max-width: 620px; }
+.set-ov .auth-modal-title { flex: 1; min-width: 0; }
+.set-ov .auth-modal-close { flex: none; width: 40px; height: 40px; }
+.set-ov .set-back { order: -1; font-size: 22px; }
+.set-ov .auth-modal-body { padding: 16px 18px 20px; gap: 14px; }
+.set-hint { margin: 0; font: 500 14px/1.45 var(--f-body, system-ui); color: var(--cy-soft); }
+.set-ov .tm-seg-btn { min-height: 42px; font-size: 14px; }
+.set-ov .tm-motion-head { flex-wrap: wrap; gap: 4px 10px; font: 700 15px/1.2 var(--f-body, system-ui); letter-spacing: 0; text-transform: none; color: var(--cy-ink); }
+.set-ov .tm-motion-head small { color: var(--cy-soft); }
+.set-ov .tm-snow { padding-top: 14px; border-top: 1px solid var(--cy-edge); }
+.set-ov .tm-motion-note { font-size: 13px; }
+html.m-off .tm-go { transition: none; }

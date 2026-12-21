@@ -95,34 +95,88 @@
     document.querySelectorAll('.gear-btn').forEach(b => replay(b, 'burst'));  // кільце-хвиля від шестерні
   };
 
+  /* Меню шестерні — короткий список налаштувань; кожен пункт відкриває своє окреме вікно (openSet). */
+  const SETS = [
+    { id: 'theme', ico: 'mystetstvo', col: 'var(--g6, #b77dff)', name: 'Тема сайту', hint: 'Клацай теми одну за одною — сайт змінюється одразу.',
+      val: () => byId(current).name, html: themesHTML, on: () => true },
+    { id: 'motion', ico: 'motion', col: 'var(--g1, #00f0ff)', name: 'Анімації', hint: 'Рух на сайті. Вимкни, якщо він відволікає або телефон гальмує.',
+      val: () => MOTION.find(m => m.id === window.P8Motion.mode)?.long + (window.Xmas?.on ? ` · сніг ${window.Xmas.snow && window.P8Motion.on ? 'падає' : 'не падає'}` : ''),
+      html: () => motionHTML() + snowHTML(), on: () => !!window.P8Motion },
+  ];
+  const ico = s => `<span class="em-in tm-ico" style="--em:${s.col}" aria-hidden="true">${window.Emblem?.(s.ico, 30) || ''}</span>`;
+
   function menuHTML() {
     return `
-      <div class="theme-menu" id="theme-menu" role="menu" aria-label="Тема сайту" hidden>
-        <div class="tm-head"><span>Тема сайту</span><kbd>Esc</kbd></div>
-        <div class="tm-list">
+      <div class="theme-menu" id="theme-menu" role="menu" aria-label="Налаштування" hidden>
+        <div class="tm-head"><span>Налаштування</span><kbd>Esc</kbd></div>
+        ${SETS.filter(s => s.on()).map(s => `
+          <button type="button" class="tm-row" role="menuitem" aria-haspopup="dialog" data-set="${s.id}">
+            ${ico(s)}<span class="tm-txt"><b>${s.name}</b><small>${s.val()}</small></span><span class="tm-go" aria-hidden="true">›</span>
+          </button>`).join('')}
+      </div>`;
+  }
+  const syncMenu = () => SETS.forEach(s => {
+    const el = document.querySelector(`.tm-row[data-set="${s.id}"] small`);
+    if (el) el.textContent = s.val();
+  });
+
+  function themesHTML() {
+    return `
+        <div class="tm-list" role="radiogroup" aria-label="Тема сайту">
           ${THEMES.map((t, i) => `
-            <button type="button" class="tm-item" role="menuitemradio" data-theme-id="${t.id}"
+            <button type="button" class="tm-item" role="radio" data-theme-id="${t.id}"
                     aria-checked="${t.id === current}" style="--i:${i};--s1:${t.sw[0]};--s2:${t.sw[1]};--s3:${t.sw[2]}">
               <span class="tm-sw" aria-hidden="true"><i></i><i></i><i></i></span>
               <span class="tm-txt"><b>${t.name}</b><small>${t.note}</small></span>
               <span class="tm-check" aria-hidden="true">✓</span>
             </button>`).join('')}
-        </div>
-        ${motionHTML()}
-        ${snowHTML()}
+        </div>`;
+  }
+
+  /* Вікно одного налаштування. Клас .auth-modal-overlay — спільний для вікон сайту: анімації (motion.js)
+     і «Назад» на телефоні (backnav.js тисне .auth-modal-close) працюють самі. */
+  const openedSet = () => document.querySelector('.set-ov:not(.m-ghost)');
+  function openSet(id) {
+    const s = SETS.find(x => x.id === id);
+    if (!s || openedSet()) return;
+    const ov = document.createElement('div');
+    ov.className = 'auth-modal-overlay set-ov';
+    ov.setAttribute('aria-hidden', 'true');
+    ov.innerHTML = `
+      <div class="auth-modal-backdrop" data-set-close></div>
+      <div class="auth-modal-box set-box${id === 'theme' ? ' wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="set-title">
+        <header class="auth-modal-head">
+          ${ico(s)}<h3 class="auth-modal-title" id="set-title">${s.name}</h3>
+          <button type="button" class="auth-modal-close set-x" data-set-close aria-label="Закрити">✕</button>
+          <button type="button" class="auth-modal-close set-back" data-set-back aria-label="До налаштувань" title="До налаштувань">‹</button>
+        </header>
+        <div class="auth-modal-body"><p class="set-hint">${s.hint}</p>${s.html()}</div>
       </div>`;
+    document.body.appendChild(ov);
+    document.body.classList.add('auth-modal-open');
+    requestAnimationFrame(() => ov.setAttribute('aria-hidden', 'false'));
+    (ov.querySelector('[aria-checked="true"]') || ov.querySelector('.set-x')).focus({ preventScroll: true });
+  }
+  function closeSet(back) {
+    const ov = openedSet();
+    if (!ov) return;
+    ov.setAttribute('aria-hidden', 'true');   // для backnav.js вікно вже закрите
+    ov.remove();
+    document.body.classList.remove('auth-modal-open');
+    const gear = document.querySelector('.gear-btn');
+    if (back && gear) toggle(gear, true); else gear?.focus({ preventScroll: true });
   }
 
   /* перемикач «Анімації» (стан і логіка — window.P8Motion у motion.js) */
   const MOTION = [
-    { id: 'auto', label: 'Як у системі' },
-    { id: 'on', label: 'Увімк.' },
-    { id: 'off', label: 'Вимк.' },
+    { id: 'auto', label: 'Як у системі', long: 'Як у системі' },
+    { id: 'on', label: 'Увімк.', long: 'Увімкнено' },
+    { id: 'off', label: 'Вимк.', long: 'Вимкнено' },
   ];
   const motionNote = () => {
     const M = window.P8Motion;
     if (!M) return '';
-    if (M.mode !== 'auto') return M.on ? 'Анімації ввімкнено на цьому сайті' : 'Сайт нерухомий';
+    if (M.mode !== 'auto') return M.on ? 'Увімкнено на цьому сайті' : 'Сайт нерухомий';
     return M.system ? 'Зараз: увімкнено (як у системі)' : 'Зараз: вимкнено — у системі «менше руху»';
   };
   function motionHTML() {
@@ -130,25 +184,25 @@
     if (!M) return '';
     const i = MOTION.findIndex(m => m.id === M.mode);
     return `
-        <div class="tm-motion" role="group" aria-label="Анімації">
-          <div class="tm-motion-head"><span>Анімації</span><small class="tm-motion-note">${motionNote()}</small></div>
+        <div class="tm-motion" role="radiogroup" aria-label="Анімації">
+          <div class="tm-motion-head"><span>Картки, вікна, кнопки</span><small class="tm-motion-note">${motionNote()}</small></div>
           <div class="tm-seg" style="--seg-i:${i}">
-            ${MOTION.map(m => `<button type="button" class="tm-seg-btn" role="menuitemradio" data-motion="${m.id}"
+            ${MOTION.map(m => `<button type="button" class="tm-seg-btn" role="radio" data-motion="${m.id}"
                     aria-checked="${m.id === M.mode}">${m.label}</button>`).join('')}
           </div>
         </div>`;
   }
   // вимикач «Сніг» (лише під час новорічного оформлення; стан — window.Xmas у xmas.js). Шапка, гірлянда й замети лишаються
-  const snowNote = () => !window.Xmas.snow ? 'Прикраси лишаються' : window.P8Motion && !window.P8Motion.on ? 'Не падає: анімації вимкнено' : 'Падає на головній і в грі';
+  const snowNote = () => !window.Xmas.snow ? 'Прикраси лишаються' : window.P8Motion && !window.P8Motion.on ? 'Не падає: рух вимкнено' : 'Падає на головній і в грі';
   function snowHTML() {
     if (!window.Xmas?.on) return '';
     const on = window.Xmas.snow;
     return `
-        <div class="tm-motion tm-snow" role="group" aria-label="Сніг">
+        <div class="tm-motion tm-snow" role="radiogroup" aria-label="Сніг">
           <div class="tm-motion-head"><span>Сніг</span><small class="tm-motion-note">${snowNote()}</small></div>
           <div class="tm-seg two" style="--seg-i:${on ? 0 : 1}">
-            <button type="button" class="tm-seg-btn" role="menuitemradio" data-snow="on" aria-checked="${on}">Увімк.</button>
-            <button type="button" class="tm-seg-btn" role="menuitemradio" data-snow="off" aria-checked="${!on}">Вимк.</button>
+            <button type="button" class="tm-seg-btn" role="radio" data-snow="on" aria-checked="${on}">Увімк.</button>
+            <button type="button" class="tm-seg-btn" role="radio" data-snow="off" aria-checked="${!on}">Вимк.</button>
           </div>
         </div>`;
   }
@@ -176,7 +230,7 @@
     wrap.className = 'gear-wrap';
     wrap.innerHTML = `
       <button type="button" class="gear-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu"
-              title="Тема сайту">${GEAR_SVG}<span class="gear-num">${grade}</span></button>
+              title="Налаштування" aria-label="Налаштування сайту">${GEAR_SVG}<span class="gear-num">${grade}</span></button>
       ${menuHTML()}`;
     me.replaceWith(wrap);
     wrap.querySelector('.gear-svg').style.setProperty('--gear-rot', `${spins * 120}deg`);
@@ -190,9 +244,10 @@
     btn.setAttribute('aria-expanded', String(open));
     spin(open ? 1 : -1);
     if (open) {
+      syncMenu();
       menu.hidden = false;
       requestAnimationFrame(() => menu.classList.add('open'));
-      (menu.querySelector('[aria-checked="true"]') || menu.querySelector('.tm-item'))?.focus({ preventScroll: true });
+      menu.querySelector('.tm-row')?.focus({ preventScroll: true });
     } else {
       menu.classList.remove('open');
       setTimeout(() => { if (!menu.classList.contains('open')) menu.hidden = true; }, 220);
@@ -233,18 +288,17 @@
     // клік поза відкритим меню лише закриває його і далі НЕ проходить
     // (інакше той самий клік відкрив би картку предмета під курсором)
     document.addEventListener('click', e => {
-      const b = openMenu();
-      if (!b || e.target.closest('.theme-menu, .gear-btn')) return;
-      // клік під час «розливання» теми, що влучив у саму анімацію (сторінку-знімок), — не «поза меню»
-      // браузер віддає такий клік сторінці-знімку, тож самі шукаємо, на яку тему чи кнопку він припав
+      // клік під час «розливання» теми браузер віддає сторінці-знімку, тож самі шукаємо, на яку кнопку вікна він припав
       if (root.classList.contains('theme-vt') && e.target === root) {
-        const hit = [...document.querySelectorAll('.theme-menu .tm-item, .theme-menu .tm-seg-btn, .gear-btn')].find(el => {
+        const hit = [...document.querySelectorAll('.set-ov :is(.tm-item, .tm-seg-btn, .auth-modal-close)')].find(el => {
           const r = el.getBoundingClientRect();
           return e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom;
         });
         if (hit) hit.click();
         return;
       }
+      const b = openMenu();
+      if (!b || e.target.closest('.theme-menu, .gear-btn')) return;
       e.preventDefault();
       e.stopPropagation();
       toggle(b, false);
@@ -253,21 +307,24 @@
     document.addEventListener('click', e => {
       const btn = e.target.closest('.gear-btn');
       if (btn) { toggle(btn); return; }
+      const row = e.target.closest('.tm-row');
+      if (row) { toggle(row.closest('.gear-wrap').querySelector('.gear-btn'), false); openSet(row.dataset.set); return; }
+      if (e.target.closest('[data-set-back]')) { closeSet(true); return; }
+      if (e.target.closest('[data-set-close]')) { closeSet(); return; }
       const seg = e.target.closest('.tm-seg-btn');
       if (seg?.dataset.snow) { window.Xmas.setSnow(seg.dataset.snow === 'on'); syncSnow(); spin(1); return; }
-      if (seg) { window.P8Motion?.set(seg.dataset.motion); spin(1); return; }  // меню лишається відкритим
+      if (seg) { window.P8Motion?.set(seg.dataset.motion); spin(1); return; }  // вікно лишається відкритим
       const item = e.target.closest('.tm-item');
-      // меню лишається відкритим: теми можна клацати одну за одною й порівнювати
-      // (раніше воно саме закривалось через 0,26 с, і повторний клік по шестерні чи темі в цей момент «губився»)
+      // вікно лишається відкритим: теми можна клацати одну за одною й порівнювати
       if (item) { choose(item.dataset.themeId); item.focus({ preventScroll: true }); }
     });
 
     document.addEventListener('keydown', e => {
-      const b = openMenu();
-      if (!b) return;
-      if (e.key === 'Escape') { e.preventDefault(); toggle(b, false); b.focus(); return; }
+      const b = openMenu(), ov = openedSet();
+      if (!b && !ov) return;
+      if (e.key === 'Escape') { e.preventDefault(); if (ov) closeSet(); else { toggle(b, false); b.focus(); } return; }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Home' || e.key === 'End') {
-        const items = [...document.querySelectorAll('.tm-item, .tm-seg-btn')];
+        const items = [...(ov || b.parentElement).querySelectorAll(ov ? '.tm-item, .tm-seg-btn' : '.tm-row')];
         const i = items.indexOf(document.activeElement);
         const n = e.key === 'Home' ? 0 : e.key === 'End' ? items.length - 1
           : (i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length;

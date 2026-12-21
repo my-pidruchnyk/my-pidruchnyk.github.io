@@ -7,6 +7,7 @@
   'use strict';
   // символи в системі 24×24, лінії stroke="currentColor"
   const G = {
+    motion: '<path d="M2.500 8h6M1.500 12h4.500M2.500 16h6"/><circle cx="15.500" cy="12" r="6"/>',   // «Анімації» в налаштуваннях
     // предмети
     'ukr-mova': '<path d="M4 20l3.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11z"/><path d="M14 6.5l3 3"/>',
     'ukr-lit': '<path d="M3 5.5c3-1.3 6-1.3 9 .5v14c-3-1.8-6-1.8-9-.5z"/><path d="M21 5.5c-3-1.3-6-1.3-9 .5v14c3-1.8 6-1.8 9-.5z"/>',
@@ -125,13 +126,13 @@
     '💻': ['informatyka', 'e'], '🛠': ['tekhnolohii', 'e'], '🎨': ['mystetstvo', 'f'], '🍎': ['zdorovia', 'f'],
     '🎮': ['game', 'b'], '🦉': ['owl', 'f'], '🏁': ['flag', 'c'], '☕': ['cup', 'e'], '🎲': ['dice', 'a'], '🛡': ['shield', 'a'],
     '🔤': ['letters', 'c'], '🔖': ['bookmark', 'd'], '📗': ['book', 'c'], '📕': ['book', 'b'], '🌟': ['star-on', 'd'], '💎': ['gem', 'f'],
-    '❄': ['snow', 'a'], '🎄': ['tree', 'c'],
+    '❄': ['snow', 'a'], '🎬': ['motion', 'a'], '🎄': ['tree', 'c'],
     '❤': ['heart', 'b'], '🔇': ['mute', 'b'],
   };
   // 🔥 — не медаль, а справжній живий вогонь: 8 кадрів полум'я (намальовані Gemini, фон прибрано),
   // зібрані в анімований WebP з прозорим тлом (assets/icons/fire.webp, ≈40 КБ).
   function Fire(size = 20) {
-    return `<img class="fire" src="assets/icons/fire.webp?v=22.4" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
+    return `<img class="fire" src="assets/icons/fire.webp?v=22.5" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
   }
   window.Fire = Fire;
   const RX = /\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu;
