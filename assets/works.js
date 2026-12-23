@@ -17,7 +17,8 @@
     document.body.appendChild(overlay);
 
     // Початково обрані популярні предмети
-    const defaultSelected = ['algebra', 'heohrafiia', 'fizyka'];
+    let defaultSelected = ['algebra', 'heohrafiia', 'fizyka'].filter(x => subjects.some(s => s.slug === x));
+    if (!defaultSelected.length) defaultSelected = subjects.slice(0, 3).map(s => s.slug);   // вибрано свої книжки без цих предметів
 
     overlay.innerHTML = `
       <div class="auth-modal-backdrop" id="em-bd"></div>
@@ -546,7 +547,7 @@
             window.PdfExport.generateAndPrintPdf({
               subject: 'Комплексний екзамен',
               title: `${examTitle} — ${v.label}`,
-              grade: '8 клас',
+              grade: window.P8.gradeOf(subjects.find(b => b.slug === selectedSlugs[0])),
               questions: v.questions,
               variantLabel: v.label,
               layout,
@@ -563,7 +564,7 @@
           window.PdfExport.generateAndPrintPdf({
             subject: 'Комплексний екзамен',
             title: `${examTitle} (${generated.length} ${pl(generated.length, 'варіант', 'варіанти', 'варіантів')})`,
-            grade: '8 клас',
+            grade: window.P8.gradeOf(subjects.find(b => b.slug === selectedSlugs[0])),
             variants: generated.map((g, idx) => ({
               num: idx + 1,
               label: g.label,
@@ -810,7 +811,7 @@
             window.PdfExport.generateAndPrintPdf({
               subject: v.book?.subject || 'Підручник',
               title: `${type === 'sr' ? 'Самостійна робота' : 'Контрольна робота'} (${v.label})`,
-              grade: '8 клас',
+              grade: window.P8.gradeOf(v.book || book),
               questions: v.questions,
               variantLabel: v.label,
               layout,
@@ -827,7 +828,7 @@
           window.PdfExport.generateAndPrintPdf({
             subject: book?.subject || 'Підручник',
             title: `${type === 'sr' ? 'Самостійна робота' : 'Контрольна робота'} (${generated.length} ${pl(generated.length, 'варіант', 'варіанти', 'варіантів')})`,
-            grade: '8 клас',
+            grade: window.P8.gradeOf(book),
             variants: generated.map((g, idx) => ({
               num: idx + 1,
               label: g.label,

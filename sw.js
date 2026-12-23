@@ -9,7 +9,7 @@
      «Зберегти в телефоні» (assets/offline.js), лежить окремо в p8-book-<slug> і не підрізається.
    Голос (assets/voice) і розпізнавання (assets/vendor/tesseract) мають свої кеші — тут не дублюємо.
    Нова версія сайту → змінити VERSION, щоб прибрати старий кеш файлів. */
-const VERSION = '22.5';
+const VERSION = '23.0';
 const APP = 'p8-app-' + VERSION;      // оболонка: index.html, скрипти, стилі, іконки
 const DATA = 'p8-data';               // books.json, theses/text/translation.json
 const PAGES = 'p8-pages';             // картинки сторінок
@@ -132,6 +132,8 @@ self.addEventListener('fetch', e => {
     })().catch(() => new Response(NO_PAGE, { headers: { 'Content-Type': 'image/svg+xml; charset=utf-8', 'Cache-Control': 'no-store' } })));
     return;
   }
+  // обкладинки каталогу не змінюються (id залежить від книжки); окремий кеш, щоб не витісняли сторінки підручників
+  if (p.startsWith('/catalog/covers/')) { e.respondWith(cacheFirst(req, 'p8-covers')); return; }
   if (p.endsWith('.json') && !p.startsWith('/.well-known/')) { e.respondWith(staleWhileRevalidate(e, req)); return; }
   if (url.search.includes('v=') || p.startsWith('/assets/icons/')) { e.respondWith(cacheFirst(req, APP)); return; }
 });

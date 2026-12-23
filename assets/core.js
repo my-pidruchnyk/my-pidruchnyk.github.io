@@ -6,6 +6,7 @@
    P8.ask(текст, {ok, cancel, danger}) → Promise<true|false> — підтвердження у вікні в стилі сайту
                          (замість системного confirm(), що на Android пише «Подтвердите действие на https://…»);
    P8.say(текст)        → Promise — повідомлення з однією кнопкою (замість alert()).
+   P8.allBooks(data)    — усі книжки з books.json (8 клас + інші класи); P8.gradeOf(книжка) → '9 клас'.
    Підключається першим (index.html), до решти скриптів. */
 (() => {
   'use strict';
@@ -64,5 +65,9 @@
   const ask = (text, o) => dialog(text, o);
   const say = (text, o) => dialog(text, { ok: 'Зрозуміло', ...o, cancel: '' });
 
-  window.P8 = Object.freeze({ esc, store, pl, plural, ask, say });
+  // books.json: subjects — повний набір 8 класу, more — книжки інших класів (у них є поле grade)
+  const allBooks = d => [...(d?.subjects || []), ...(d?.more || [])];
+  const gradeOf = b => `${b?.grade || 8} клас`;
+
+  window.P8 = Object.freeze({ esc, store, pl, plural, ask, say, allBooks, gradeOf });
 })();

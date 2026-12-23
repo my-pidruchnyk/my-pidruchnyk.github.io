@@ -35,6 +35,7 @@
 
   // ---------------------------------------------------------------- індекси: '*' — усі підручники, інакше — один slug
   const indexes = new Map();
+  addEventListener('p8:books', () => indexes.delete('*'));   // змінили свої книжки — інший набір для пошуку
   function getIndex(slug) {
     const key = slug || '*';
     if (!indexes.has(key)) indexes.set(key, { slug: slug || null, books: null, docs: null, loading: null, done: 0, textReady: false, onBook: new Set() });
@@ -45,7 +46,7 @@
   function loadIndex(ix) {
     if (ix.loading) return ix.loading;
     ix.loading = (async () => {
-      ix.books = (await getJSON('books.json')).subjects.filter(b => b.pages && (!ix.slug || b.slug === ix.slug));
+      ix.books = window.P8.allBooks(await getJSON('books.json')).filter(b => b.pages && (ix.slug ? b.slug === ix.slug : !b.grade || window.MyBooks?.has(b.slug)));
       ix.docs = [];
       await Promise.all(ix.books.map(async b => {
         let t = {};

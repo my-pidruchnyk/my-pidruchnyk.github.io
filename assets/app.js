@@ -62,6 +62,7 @@
     'istoriia-ukr': 'історію України', vsesvitnia: 'всесвітню історію', hromadianska: 'громадянську освіту',
     pidpryiemnytstvo: 'підприємництво', informatyka: 'інформатику', tekhnolohii: 'технології', mystetstvo: 'мистецтво', zdorovia: "«Здоров'я, безпека та добробут»",
   };
+  const base = slug => slug.replace(/-\d+$/, '');   // 'biolohiia-9' → 'biolohiia'
   const num = n => n.toLocaleString('uk-UA');
   const EM = (name, size) => window.Emblem ? window.Emblem(name, size) : '';   // емблеми замість смайликів (assets/emblems.js)
 
@@ -69,8 +70,8 @@
   function renderHome() {
     window.Speech?.stop();     // повернулись на головну — читання конспекту зупиняємо
     window.Progress?.leave();  // і відлік «сторінку дочитано» теж
-    document.title = 'Підручники 8 клас';
-    const all = state.books.subjects;
+    document.title = `Підручники ${window.MyBooks.grade || state.books.grade} клас`;
+    const all = state.books.subjects, every = window.P8.allBooks(state.books);
     const groups = new Map();
     for (const b of all) {
       if (!groups.has(b.group)) groups.set(b.group, []);
@@ -79,11 +80,11 @@
     const nReady = all.filter(ready).length;
     const nPages = all.reduce((s, b) => s + (b.pages || 0), 0);
     // остання відкрита книжка (state 'recent' пише show()); закладка на обкладинці — теж закладка
-    const rb = all.find(b => b.slug === store.get('recent') && ready(b));
+    const rb = every.find(b => b.slug === store.get('recent') && ready(b));
     const rp = rb && Math.min(store.get('last:' + rb.slug) || 1, rb.pages);
     const hello = rb
       ? `<div><div class="cy-sys">// система готова · ${nReady} ${pl(nReady, 'підручник', 'підручники', 'підручників')} · ${num(nPages)} сторінок</div>
-          <h2>Привіт! Продовжимо <span>${esc(ACC[rb.slug] || rb.subject)}</span>?<i class="cy-cur" aria-hidden="true"></i></h2>
+          <h2>Привіт! Продовжимо <span>${esc(ACC[base(rb.slug)] || rb.subject)}</span>?<i class="cy-cur" aria-hidden="true"></i></h2>
           <p>${label(rb, rp) ? `Закладка на сторінці ${label(rb, rp)} з ${lastLabel(rb)}.` : 'Закладка на початку книжки.'} Тези вже чекають поруч.</p>
           <div class="cy-bar" role="progressbar" aria-label="Прочитано" aria-valuemin="0" aria-valuemax="${rb.pages}" aria-valuenow="${rp}"><i style="width:${Math.round(rp / rb.pages * 100)}%"></i></div></div>
         <button class="cy-go" data-slug="${esc(rb.slug)}">Продовжити →</button>`
@@ -92,6 +93,25 @@
           <p>Ліворуч сторінка підручника, праворуч короткі тези саме цієї сторінки.</p></div>
         <button class="cy-go" id="to-list">До предметів ↓</button>`;
     const isTeacher = !!window.isTeacher?.();
+    const grade = window.MyBooks.grade || state.books.grade;
+    const resume = b => { const last = store.get('last:' + b.slug); return last > 1 && label(b, last) ? `<span class="res">▶ с. ${label(b, last)}</span>` : ''; };
+    const card = b => {
+      const meta = ready(b)
+        ? `<span>${b.pages} с. · тези</span>${b.demo ? '<span class="demo">демо</span>' : ''}${resume(b)}`
+        : `<span>${esc(b.note || 'чекає на PDF')}</span>`;
+      return `<button class="cy-card" data-slug="${esc(b.slug)}" ${ready(b) ? '' : 'disabled'}>
+          <span class="cy-ico" aria-hidden="true">${EM(b.slug, 46) || ICON[base(b.slug)] || '📘'}</span>
+          <span><b>${esc(b.subject)}</b><span class="cy-meta">${meta}</span></span>
+          <span class="cy-arr" aria-hidden="true">→</span>
+        </button>`;
+    };
+    card.res = resume;
+    // усі книжки за групами предметів (вигляд «Усі 18 за 8 клас», assets/mybooks.js)
+    const allGroups = () => [...groups].map(([g, list], i) => `
+      <section class="cy-group" style="--n:${NEON[g] || '#00f0ff'}" aria-label="${esc(g)}"${i ? '' : ' id="list"'}>
+        <h3>${esc(g)}</h3>
+        <div class="cy-grid">${list.map(card).join('')}</div>
+      </section>`).join('');
     app.innerHTML = `
       <main class="cy">
         <div class="cy-sky" aria-hidden="true"></div><div class="cy-floor" aria-hidden="true"></div>
@@ -99,7 +119,7 @@
           <header class="cy-top">
             <img class="cy-logo" src="assets/icons/logo.svg" alt="" width="40" height="40">
             <h1>Підручники</h1>
-            <span class="cy-lv">${state.books.grade} клас</span>
+            <span class="cy-lv">${grade} клас</span>
             <button class="cy-teacher-btn ${isTeacher ? 'authorized' : ''}" id="btn-teacher-top" type="button" title="${isTeacher ? 'Кабінет вчителя (авторизовано)' : 'Вхід для вчителя'}">
               <span class="t-ico" aria-hidden="true">👩‍🏫</span>
               <span class="t-txt">${isTeacher ? 'Вчитель ✓' : 'Вхід для вчителя'}</span>
@@ -109,8 +129,9 @@
             </button>
             ${window.Social ? window.Social.html() : ''}
             ${window.Pwa ? window.Pwa.headBtn() : ''}
-            <span class="cy-me" aria-hidden="true">${state.books.grade}</span>
+            <span class="cy-me" aria-hidden="true">${grade}</span>
           </header>
+          ${window.MyBooks.bannerHtml()}
           ${window.Progress ? window.Progress.html() : ''}
           ${window.Classroom ? window.Classroom.homeHtml() : ''}
           <section class="cy-hello">${hello}</section>
@@ -127,7 +148,7 @@
                 <h4 class="cy-hub-title">Тести</h4>
                 <p class="cy-hub-desc">12 інтерактивних запитань до кожної сторінки конспекту</p>
                 <div class="cy-hub-foot">
-                  <span>18 предметів</span>
+                  <span>${window.P8.plural(window.MyBooks.only(every).length, 'предмет', 'предмети', 'предметів')}</span>
                   <span class="cy-arr" aria-hidden="true">→</span>
                 </div>
               </button>
@@ -193,28 +214,12 @@
 
           ${window.Search ? window.Search.html() : ''}
 
-          ${[...groups].map(([g, list], i) => `
-            <section class="cy-group" style="--n:${NEON[g] || '#00f0ff'}" aria-label="${esc(g)}"${i ? '' : ' id="list"'}>
-              <h3>${esc(g)}</h3>
-              <div class="cy-grid">
-                ${list.map(b => {
-                  const last = store.get('last:' + b.slug);
-                  const meta = ready(b)
-                    ? `<span>${b.pages} с. · тези</span>${b.demo ? '<span class="demo">демо</span>' : ''}${last > 1 && label(b, last) ? `<span class="res">▶ с. ${label(b, last)}</span>` : ''}`
-                    : `<span>${esc(b.note || 'чекає на PDF')}</span>`;
-                  return `<button class="cy-card" data-slug="${esc(b.slug)}" ${ready(b) ? '' : 'disabled'}>
-                      <span class="cy-ico" aria-hidden="true">${EM(b.slug, 46) || ICON[b.slug] || '📘'}</span>
-                      <span><b>${esc(b.subject)}</b><span class="cy-meta">${meta}</span></span>
-                      <span class="cy-arr" aria-hidden="true">→</span>
-                    </button>`;
-                }).join('')}
-              </div>
-            </section>`).join('')}
+          ${window.MyBooks.homeHtml(all, card, allGroups, every)}
           <footer class="cy-foot">© ${new Date().getFullYear()} «Мій підручник» · Усі права захищено.
             Тексти й ілюстрації підручників належать їхнім авторам і видавництвам.</footer>
         </div>
       </main>`;
-    app.querySelectorAll('.cy-card:not([disabled]), .cy-go[data-slug]').forEach(el =>
+    app.querySelectorAll('.cy-card[data-slug]:not([disabled]), .cy-go[data-slug]').forEach(el =>
       el.addEventListener('click', () => openBook(el.dataset.slug)));
     document.getElementById('to-list')?.addEventListener('click', () => document.getElementById('list').scrollIntoView({ behavior: 'smooth' }));
     document.getElementById('btn-teacher-top')?.addEventListener('click', () => window.TeacherAuth?.openAuthModal());
@@ -224,15 +229,22 @@
     app.querySelectorAll('.cy-hub-card').forEach(card => {
       const hub = card.dataset.hub;
       card.addEventListener('click', () => {
-        if (hub === 'sr') window.Works?.work('sr', state.books.subjects);
-        else if (hub === 'kr') window.Works?.work('kr', state.books.subjects);
-        else if (hub === 'exams') window.Works?.exams(state.books.subjects);
+        if (hub === 'sr') window.Works?.work('sr', window.MyBooks.only(window.P8.allBooks(state.books)));
+        else if (hub === 'kr') window.Works?.work('kr', window.MyBooks.only(window.P8.allBooks(state.books)));
+        else if (hub === 'exams') window.Works?.exams(window.MyBooks.only(window.P8.allBooks(state.books)));
         else if (hub === 'mistakes') window.Quiz?.openMistakesChooser();
-        else if (hub === 'marks') window.Marks?.openList(state.books.subjects, (slug, page) => openBook(slug, page));
+        else if (hub === 'marks') window.Marks?.openList(window.P8.allBooks(state.books), (slug, page) => openBook(slug, page));
         else window.TeacherAuth?.openHubModal(hub);
       });
     });
   }
+
+  // вибрали книжки в шестерні — перемальовуємо головну
+  addEventListener('p8:books', e => {
+    if (parseHash() || !state.books) return;
+    const y = scrollY; renderHome(); scrollTo(0, y);
+    if (e.detail?.scroll) requestAnimationFrame(() => document.getElementById('list')?.scrollIntoView({ block: 'start' }));
+  });
 
   /* ---------- 🎮 Гра ---------- */
   function gameBest() {   // сума найкращих очок за всі етапи гри
@@ -255,7 +267,7 @@
   /* ---------- Читалка ---------- */
   let openSeq = 0;
   async function openBook(slug, page) {
-    const b = state.books.subjects.find(x => x.slug === slug);
+    const b = window.P8.allBooks(state.books).find(x => x.slug === slug);
     if (!b || !ready(b)) { go(); renderHome(); return; }
     state.book = b; state.texts = null;
     state.page = Math.min(Math.max(page || store.get('last:' + slug) || 1, 1), b.pages);
@@ -271,7 +283,7 @@
   function renderReader() {
     const b = state.book;
     const isTeacher = !!window.isTeacher?.();
-    document.title = `${b.subject} · 8 клас`;
+    document.title = `${b.subject} · ${window.P8.gradeOf(b)}`;
     app.innerHTML = `
       <div class="reader" style="--n:${NEON[b.group] || '#00f0ff'}">
         <div class="cy-sky" aria-hidden="true"></div>
@@ -523,8 +535,8 @@
       renderHome();
       const k = raw.replace('hub-', '');
       // прямі посилання на розділи (#sr, #kr, #exams) — ті самі вікна, що й картки на головній
-      if (k === 'sr' || k === 'kr') window.Works?.work(k, state.books.subjects);
-      else if (k === 'exams') window.Works?.exams(state.books.subjects);
+      if (k === 'sr' || k === 'kr') window.Works?.work(k, window.MyBooks.only(window.P8.allBooks(state.books)));
+      else if (k === 'exams') window.Works?.exams(window.MyBooks.only(window.P8.allBooks(state.books)));
       else window.TeacherAuth?.openHubModal(k);
       return;
     }

@@ -56,7 +56,7 @@
   // перший перегляд — коли відомі назви предметів (books.json браузер уже має в кеші)
   function init() {
     fetch('books.json').then(r => r.json()).then(d => {
-      for (const b of d.subjects || []) names[b.slug] = b.subject;
+      for (const b of window.P8.allBooks(d)) names[b.slug] = b.grade ? `${b.subject}, ${b.grade} клас` : b.subject;
     }).catch(() => {}).finally(() => {
       view();
       const t = document.querySelector('title');

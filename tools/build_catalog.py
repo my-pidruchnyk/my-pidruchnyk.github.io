@@ -1,0 +1,143 @@
+"""Каталог підручників 1–11 для меню «Мої підручники».
+
+  python tools/build_catalog.py "D:/онлайн підручники"
+
+Читає назви файлів у Підручники/ та Обкладинки/ і пише:
+  catalog/<клас>.json        — книжки класу за предметами (це бачить сайт)
+  catalog/covers/<id>.webp   — маленькі обкладинки
+  .tools/catalog-files.json  — id → які PDF належать книжці (лише для наступних кроків, на сайт не йде)
+"""
+import collections, hashlib, io, json, os, re, sys
+from concurrent.futures import ProcessPoolExecutor
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT, COVERS = ROOT / 'catalog', ROOT / 'catalog' / 'covers'
+FRESH = 2021          # старіші видання меню ховає за кнопкою «Показати ще»
+W = 220               # ширина обкладинки
+
+# папка → назва предмета на сайті
+SUBJ = {
+    'Здоров’я': 'Здоров’я', "Основи здоров’я": 'Здоров’я',
+    'Правознаство': 'Правознавство', 'Я дослідую світ': 'Я досліджую світ',
+    'Мови нац меншин': 'Мови національних меншин', 'Українська мова. Буквар': 'Українська мова',
+    'Трудове навчання': 'Технології', 'Дизайн і технології': 'Технології',
+}
+# книжки, які вже є на сайті повністю: slug → прізвище, предмет
+READY = {
+    'ukr-mova': ('Українська мова', 'Заболотний'), 'ukr-lit': ('Українська література', 'Заболотний'),
+    'zar-lit': ('Зарубіжна література', 'Ніколенко'), 'english': ('Англійська мова', 'Карпюк'),
+    'algebra': ('Алгебра', 'Істер'), 'geometria': ('Геометрія', 'Істер'), 'fizyka': ('Фізика', 'Бар’яхтар'),
+    'khimiia': ('Хімія', 'Мідак'), 'biolohiia': ('Біологія', 'Балан'), 'heohrafiia': ('Географія', 'Запотоцький'),
+    'istoriia-ukr': ('Історія України', 'Щупак'), 'vsesvitnia': ('Всесвітня історія', 'Щупак'),
+    'hromadianska': ('Громадянська освіта', 'Пометун'),
+    'pidpryiemnytstvo': ('Підприємництво і фінансова грамотність', 'Кузнєцова'),
+    'informatyka': ('Інформатика', 'Біос'), 'tekhnolohii': ('Технології', 'Ходзицька'),
+    'mystetstvo': ('Мистецтво', 'Гайдамака'), 'zdorovia': ('Здоров’я', 'Гущина'),
+}
+# книжки інших класів, які вже є на сайті: id каталогу → slug (див. books.json → more)
+READY_ID = {'9-16f48612': 'biolohiia-9'}
+ABC = ' ’абвгґдеєжзиіїйклмнопрстуфхцчшщьюя'
+apo = lambda s: re.sub(r"[‘'`ʼ]", '’', s)
+PART = re.compile(r'\s*-\s*(?:посібник,\s*)?(?:(\d)\s*частина|частина\s*(\d)).*$', re.I)
+
+
+def parse(stem, folder):
+    """Назва файла → (назва, автор, рік, уточнення)."""
+    s = re.sub(r'\s+', ' ', apo(stem).replace('_', ' ')).strip().replace('Заруубіжна', 'Зарубіжна')
+    years = [int(y) for y in re.findall(r'(?:19|20)\d\d', s)]
+    title, author, note = folder, '', ''
+    groups = re.findall(r'\(([^)]*)\)', s)
+    for g in groups:
+        if re.match(r'українська та зарубіжна', g) or re.search(r'\d+ клас|^\d+$', g): continue
+        if re.match(r'(проф|станд|поглиб|\d)', g, re.I): note = note or g; continue
+        if re.match(r'[А-ЯІЇЄҐA-Z]', g) and not author:
+            a, *rest = re.split(r',\s*(?=\d)', g); author = a; note = note or ', '.join(rest)
+    head = re.split(r'\s*\((?!українська та)|\s+\d+(?:-\d+)?\s*\(?\d*\)?\s*кла[сc]', s)[0].strip(' -')
+    if re.match(r'[А-ЯІЇЄҐ]', head): title = head
+    if not author:      # «… 10 клас Сорочинська 2018»
+        m = re.search(r'(?:кла[сc]\)?|\(\d{4}\)|зарубіжна\))\s*([А-ЯІЇЄҐ][а-яіїєґ’-]+(?:, [А-ЯІЇЄҐ][а-яіїєґ’-]+)*)', s)
+        if m: author = m.group(1)
+    if re.search(r'поглибл', s, re.I): note = note or 'поглиблене вивчення'
+    m = re.search(r'з навчанням (\w+)', s)
+    if m: note = note or m.group(0)
+    m = re.search(r'(\d+-й рік)', s)
+    if m and not note: note = m.group(1)
+    return title, author, max(years, default=0), note.replace('проф', 'профільний рівень') if note.lower() == 'проф' else note.lower()
+
+
+def cover(job):
+    from PIL import Image
+    bid, src, pdf = job
+    dst = COVERS / f'{bid}.webp'
+    if dst.exists(): return bid, True
+    try:
+        if src: im = Image.open(src)
+        else:
+            import pymupdf
+            im = Image.open(io.BytesIO(pymupdf.open(pdf)[0].get_pixmap(dpi=60).tobytes('png')))
+        im = im.convert('RGB'); h = round(im.height * W / im.width)
+        im.resize((W, h), Image.LANCZOS).crop((0, 0, W, min(h, 330))).save(dst, 'WEBP', quality=68, method=5)
+        return bid, True
+    except Exception as e:
+        return f'{bid} {src or pdf}: {e}', False
+
+
+def main(src):
+    books, covs = Path(src) / 'Підручники', Path(src) / 'Обкладинки'
+    bad = set()
+    f = Path(src) / 'Неповні книжки.txt'
+    if f.exists(): bad = {m.replace('\\', '/') for m in re.findall(r'\d+\.\s+(\d+ клас\\.+?\.pdf)', f.read_text('utf-8-sig'))}
+    pics = {}
+    for p in covs.rglob('*'):
+        if p.suffix.lower() in ('.jpg', '.jpeg', '.png', '.webp', '.gif'):
+            k = p.relative_to(covs).with_suffix('') if p.name.count('.') == 1 else Path(str(p.relative_to(covs))[:-len(p.suffix)])
+            k = k.as_posix(); pics[k] = p; pics.setdefault(PART.sub('', k), p)
+    group = collections.OrderedDict()
+    for p in sorted(books.rglob('*.pdf')):
+        k = p.relative_to(books).as_posix()[:-4]
+        group.setdefault(PART.sub('', k), []).append(p)
+    cat, files, jobs = collections.defaultdict(lambda: collections.defaultdict(list)), {}, []
+    used = set()
+    for key, pdfs in group.items():
+        grade, folder = int(key.split()[0]), apo(key.split('/')[1])
+        subj = SUBJ.get(folder, folder)
+        title, author, year, note = parse(key.split('/')[-1], subj)
+        bid = f'{grade}-' + hashlib.sha1(key.encode()).hexdigest()[:8]
+        b = {'id': bid, 't': title, 'a': author, 'y': year}
+        if len(pdfs) > 1: b['parts'] = len(pdfs)
+        if note: b['n'] = note
+        if year < FRESH or 'Попередні видання' in key: b['old'] = 1
+        if any(p.relative_to(books).as_posix() in bad for p in pdfs): b['cut'] = 1
+        if grade == 8 and year == 2025:
+            for slug, (s, a) in READY.items():
+                if slug not in used and s == subj and author.split(',')[0] == a and (title == s or s == 'Здоров’я'):
+                    b['slug'] = slug; used.add(slug); break
+        if bid in READY_ID: b['slug'] = READY_ID[bid]
+        cat[grade][subj].append(b)
+        files[bid] = [p.relative_to(books).as_posix() for p in pdfs]
+        rel = [p.relative_to(books).as_posix()[:-4] for p in pdfs]
+        pic = pics.get(key) or next((pics[r] for r in rel if r in pics), None)
+        jobs.append((bid, pic, pdfs[0]))
+    COVERS.mkdir(parents=True, exist_ok=True)
+    with ProcessPoolExecutor(6) as ex: res = list(ex.map(cover, jobs, chunksize=20))
+    fail = [r for r, ok in res if not ok]
+    good = {r for r, ok in res if ok}
+    for g, subs in cat.items():
+        for L in subs.values():
+            for b in L:
+                if b['id'] not in good: b['nocover'] = 1
+            L.sort(key=lambda b: ('slug' not in b, b.get('old', 0), -b['y'], b['a'], b['t']))
+        json.dump({'grade': g, 'subjects': [{'s': s, 'b': subs[s]} for s in sorted(subs, key=lambda s: [ABC.find(c) for c in s.lower()])]},
+                  open(OUT / f'{g}.json', 'w', encoding='utf8'), ensure_ascii=False, separators=(',', ':'))
+    json.dump(files, open(ROOT / '.tools' / 'catalog-files.json', 'w', encoding='utf8'), ensure_ascii=False, indent=0)
+    A = [b for s in cat.values() for L in s.values() for b in L]
+    print('книжок', len(A), '| нових', sum('old' not in b for b in A), '| без автора', sum(not b['a'] for b in A),
+          '| без року', sum(not b['y'] for b in A), '| неповних', sum('cut' in b for b in A), 'зі списку', len(bad),
+          '| обкладинок', len(good), 'помилки', fail[:5], '| готові', len(used), set(READY) - used)
+    return cat
+
+
+if __name__ == '__main__':
+    sys.stdout.reconfigure(encoding='utf8')
+    main(sys.argv[1])

@@ -441,6 +441,13 @@
   const build12Questions = (args) => buildQuestions(args, 12);
 
   /* Генератор запитань для однієї сторінки конспекту */
+  // Факти беремо зі сторінок з матеріалом: на сторінках завдань тези — це вказівки («Оцініть твердження…»), а не факти.
+  // Якщо таких сторінок замало — беремо все, що є.
+  const factPages = (pages, min) => {
+    const text = pages.filter(t => t && (!t.kind || t.kind === 'text'));
+    return new Set(text.reduce((n, t) => n + (t.points?.length || 0), 0) >= min ? text : pages);
+  };
+
   function generateQuestions(theses, allTheses, pageNum) {
     if (!theses) return [];
     if (Array.isArray(theses.tests) && theses.tests.length === 12) return theses.tests;
@@ -457,6 +464,7 @@
       const curP = parseInt(pageNum, 10) || 1;
       const pagesSorted = Object.keys(allTheses).map(n => parseInt(n, 10)).filter(Boolean)
         .sort((a, b) => Math.abs(a - curP) - Math.abs(b - curP));
+      const facts = factPages(Object.values(allTheses), 40);
 
       for (const p of pagesSorted) {
         const t = allTheses[String(p)];
@@ -464,7 +472,7 @@
         if (Array.isArray(t.terms)) {
           for (const item of t.terms) if (item.term && item.def) poolTerms.push(item);
         }
-        if (Array.isArray(t.points)) {
+        if (Array.isArray(t.points) && facts.has(t)) {
           for (const pt of t.points) if (pt && pt.length > 15) poolPoints.push(pt);
         }
         if (Array.isArray(t.formulas)) {
@@ -483,20 +491,12 @@
     const toNum = parseInt(pTo, 10) || fromNum;
 
     const rangePages = [];
+    const paras = t => [...String(t?.title || '').matchAll(/§\s*(\d+)/g)].map(m => +m[1]);   // на сторінці може бути два параграфи
+    const hasPara = Object.values(allTheses).some(t => paras(t).length);   // якщо в книжці є параграфи, діапазон — це вони, а не сторінки
     for (const [pStr, t] of Object.entries(allTheses)) {
       if (!t) continue;
-      const m = t.title ? t.title.match(/§\s*(\d+)/) : null;
-      const pIndex = parseInt(pStr, 10);
-      let inRange = false;
-
-      if (m) {
-        const paraNum = parseInt(m[1], 10);
-        inRange = (paraNum >= fromNum && paraNum <= toNum);
-      } else {
-        inRange = (pIndex >= fromNum && pIndex <= toNum);
-      }
-
-      if (inRange) rangePages.push(t);
+      const nums = hasPara ? paras(t) : [parseInt(pStr, 10)];
+      if (nums.some(n => n >= fromNum && n <= toNum)) rangePages.push(t);
     }
 
     const primaryTheses = rangePages.length ? rangePages : Object.values(allTheses);
@@ -504,18 +504,21 @@
     const curTerms = [];
     const curPoints = [];
     const curFormulas = [];
+    const curFacts = factPages(primaryTheses, 6);
     for (const t of primaryTheses) {
       if (Array.isArray(t.terms)) for (const item of t.terms) if (item.term && item.def) curTerms.push(item);
-      if (Array.isArray(t.points)) for (const pt of t.points) if (pt && pt.length > 15) curPoints.push(pt);
+      if (Array.isArray(t.points) && curFacts.has(t)) for (const pt of t.points) if (pt && pt.length > 15) curPoints.push(pt);
       if (Array.isArray(t.formulas)) for (const f of t.formulas) if (f) curFormulas.push(f);
     }
 
     const poolTerms = [];
     const poolPoints = [];
     const poolFormulas = [];
+    const facts = factPages(Object.values(allTheses), 40);
     for (const t of Object.values(allTheses)) {
+      if (!t) continue;
       if (Array.isArray(t.terms)) for (const item of t.terms) if (item.term && item.def) poolTerms.push(item);
-      if (Array.isArray(t.points)) for (const pt of t.points) if (pt && pt.length > 15) poolPoints.push(pt);
+      if (Array.isArray(t.points) && facts.has(t)) for (const pt of t.points) if (pt && pt.length > 15) poolPoints.push(pt);
       if (Array.isArray(t.formulas)) for (const f of t.formulas) if (f) poolFormulas.push(f);
     }
 
@@ -1160,7 +1163,7 @@
           window.PdfExport.openExportDialog({
             subject: this.book?.subject || 'Підручник',
             title: this.pageLabel ? `Тест: ${this.pageLabel}` : 'Тематичний тест',
-            grade: '8 клас',
+            grade: window.P8.gradeOf(this.book),
             questions: this.questions
           });
         }
@@ -1197,7 +1200,7 @@
         try {
           const res = await fetch('books.json');
           const data = await res.json();
-          subjects = data.subjects || [];
+          subjects = window.MyBooks.only(window.P8.allBooks(data));
         } catch {
           subjects = [];
         }
@@ -1374,7 +1377,7 @@
           window.PdfExport.openExportDialog({
             subject: currentBook?.subject || 'Підручник',
             title: `Тематичний тест: ${rangeLabel}`,
-            grade: '8 клас',
+            grade: window.P8.gradeOf(currentBook),
             questions: generatedQs
           });
         }

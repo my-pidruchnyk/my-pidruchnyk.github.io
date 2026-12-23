@@ -16,7 +16,7 @@
   const setMe = v => { try { v ? localStorage.setItem(KEY, JSON.stringify(v)) : localStorage.removeItem(KEY); } catch { /* */ } };
   let books = null;
   const bookName = async slug => {
-    try { books ??= (await (await fetch('books.json')).json()).subjects; } catch { books = []; }
+    try { books ??= window.P8.allBooks(await (await fetch('books.json')).json()); } catch { books = []; }
     return books.find(b => b.slug === slug)?.subject || (slug === 'різне' ? 'Кілька предметів' : slug);
   };
 

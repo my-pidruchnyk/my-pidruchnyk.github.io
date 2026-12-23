@@ -93,6 +93,7 @@
     'biolohiia', 'heohrafiia', 'istoriia-ukr', 'vsesvitnia', 'hromadianska', 'pidpryiemnytstvo', 'informatyka',
     'tekhnolohii', 'mystetstvo', 'zdorovia', 'tests', 'sr', 'kr', 'exams', 'marks', 'mistakes'];
   function Emblem(name, size = 44) {
+    name = String(name).replace(/-\d+$/, '');   // 'biolohiia-9' → емблема біології
     const k = size >= 32 ? PIC.indexOf(name) : -1;
     if (k >= 0) return `<span class="emblem emi" style="width:${size}px;height:${size}px;background-position:${(k % 5) * 25}% ${Math.floor(k / 5) * 25}%" aria-hidden="true"></span>`;
     const id = 'em' + (++uid);
@@ -132,7 +133,7 @@
   // 🔥 — не медаль, а справжній живий вогонь: 8 кадрів полум'я (намальовані Gemini, фон прибрано),
   // зібрані в анімований WebP з прозорим тлом (assets/icons/fire.webp, ≈40 КБ).
   function Fire(size = 20) {
-    return `<img class="fire" src="assets/icons/fire.webp?v=22.5" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
+    return `<img class="fire" src="assets/icons/fire.webp?v=23.0" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
   }
   window.Fire = Fire;
   const RX = /\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu;

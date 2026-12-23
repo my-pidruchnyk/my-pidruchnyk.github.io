@@ -97,6 +97,8 @@
 
   /* Меню шестерні — короткий список налаштувань; кожен пункт відкриває своє окреме вікно (openSet). */
   const SETS = [
+    { id: 'books', ico: 'books', col: 'var(--g3, #7dff4d)', name: 'Мої підручники', hint: '',
+      val: () => window.MyBooks.val(), html: () => window.MyBooks.html(), on: () => !!window.MyBooks },
     { id: 'theme', ico: 'mystetstvo', col: 'var(--g6, #b77dff)', name: 'Тема сайту', hint: 'Клацай теми одну за одною — сайт змінюється одразу.',
       val: () => byId(current).name, html: themesHTML, on: () => true },
     { id: 'motion', ico: 'motion', col: 'var(--g1, #00f0ff)', name: 'Анімації', hint: 'Рух на сайті. Вимкни, якщо він відволікає або телефон гальмує.',
@@ -115,7 +117,7 @@
           </button>`).join('')}
       </div>`;
   }
-  const syncMenu = () => SETS.forEach(s => {
+  const syncMenu = () => SETS.filter(s => s.on()).forEach(s => {
     const el = document.querySelector(`.tm-row[data-set="${s.id}"] small`);
     if (el) el.textContent = s.val();
   });
@@ -144,13 +146,13 @@
     ov.setAttribute('aria-hidden', 'true');
     ov.innerHTML = `
       <div class="auth-modal-backdrop" data-set-close></div>
-      <div class="auth-modal-box set-box${id === 'theme' ? ' wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="set-title">
+      <div class="auth-modal-box set-box${id !== 'motion' ? ' wide' : ''}" role="dialog" aria-modal="true" aria-labelledby="set-title">
         <header class="auth-modal-head">
           ${ico(s)}<h3 class="auth-modal-title" id="set-title">${s.name}</h3>
           <button type="button" class="auth-modal-close set-x" data-set-close aria-label="Закрити">✕</button>
           <button type="button" class="auth-modal-close set-back" data-set-back aria-label="До налаштувань" title="До налаштувань">‹</button>
         </header>
-        <div class="auth-modal-body"><p class="set-hint">${s.hint}</p>${s.html()}</div>
+        <div class="auth-modal-body">${s.hint ? `<p class="set-hint">${s.hint}</p>` : ''}${s.html()}</div>
       </div>`;
     document.body.appendChild(ov);
     document.body.classList.add('auth-modal-open');
@@ -309,7 +311,7 @@
       if (btn) { toggle(btn); return; }
       const row = e.target.closest('.tm-row');
       if (row) { toggle(row.closest('.gear-wrap').querySelector('.gear-btn'), false); openSet(row.dataset.set); return; }
-      if (e.target.closest('[data-set-back]')) { closeSet(true); return; }
+      if (e.target.closest('[data-set-back]')) { if (!window.MyBooks?.back()) closeSet(true); return; }
       if (e.target.closest('[data-set-close]')) { closeSet(); return; }
       const seg = e.target.closest('.tm-seg-btn');
       if (seg?.dataset.snow) { window.Xmas.setSnow(seg.dataset.snow === 'on'); syncSnow(); spin(1); return; }
@@ -336,5 +338,5 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
   else init();
 
-  window.SiteThemes = { list: THEMES.map(t => t.id), apply: choose, get current() { return current; } };
+  window.SiteThemes = { openSet, list: THEMES.map(t => t.id), apply: choose, get current() { return current; } };
 })();
