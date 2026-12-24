@@ -30,7 +30,7 @@ def job(a):
         if not f.exists():
             z = W / c.width; m = p.get_pixmap(matrix=pymupdf.Matrix(z, z), clip=c, alpha=False)
             Image.frombytes('RGB', (m.width, m.height), m.samples).save(f, 'WEBP', quality=Q, method=4)
-        T[num] = clean(p.get_text() if half is None else p.get_text(clip=c))
+        T[num] = fix(clean(p.get_text() if half is None else p.get_text(clip=c)))[0]     # fix — старе кодування в PDF
     return T
 
 
