@@ -23,6 +23,7 @@ def fix(s):
         elif set(ext) <= set('×÷') and not re.search('[À-ÖØ-öø-ÿа-яіїєґ]', t): 
             if not (many and re.fullmatch(r'\W*[×÷]\W*', t) is None and not re.search(r'\d', t)): return t
         elif set(ext) == {'æ'} and not many: return t
+        elif re.search('[À-ÿ]{4}', t) and re.search('[à-ÿ]', t): pass      # слово, де старе кодування змішане зі звичайним
         elif not heavy and (len(ext) < 2 or re.search('[A-Za-zА-Яа-яІіЇїЄєҐґ]', t)): return t
         r = dec(t)
         if r != t: n += 1
