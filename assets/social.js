@@ -131,6 +131,7 @@
     const box = document.getElementById('report-pop');
     if (!box || box.hidden) return;
     box.classList.remove('open');
+    box.setAttribute('aria-hidden', 'true');
     setTimeout(() => { if (!box.classList.contains('open')) box.hidden = true; }, 220);
     reportFrom?.focus?.();
   }
@@ -171,6 +172,7 @@
       <p class="rp-status" role="status"></p>
       <p class="rp-join">Чат не відкривається? Спершу <a href="${INVITE}" target="_blank" rel="noopener">приєднайся до чату</a>.</p>`;
     box.hidden = false;
+    box.setAttribute('aria-hidden', 'false');   // «Назад» на телефоні закриває це вікно (backnav.js)
     requestAnimationFrame(() => box.classList.add('open'));
     box.querySelector('.rp-go').focus({ preventScroll: true });
   }

@@ -8,7 +8,7 @@
    Записи треба додавати одразу після дотику: Chrome пропускає при «Назад» записи, додані без дії користувача. */
 (() => {
   'use strict';
-  const SEL = '.auth-modal-overlay, .quiz-overlay, .gm, .theme-menu, .soc-menu';   // + меню шестерні й Telegram (закриває Esc)
+  const SEL = '.auth-modal-overlay, .quiz-overlay, .gm, .theme-menu, .soc-menu, .report-pop';   // + меню шестерні й Telegram (закриває Esc)
   // браузер при «Назад» повертає збережену прокрутку, але поки вікно ще відкрите, сторінку прокручувати
   // заборонено (overflow: hidden) — і вона стрибала на самий верх. Прокрутку ведемо самі: лишається, де була.
   if ('scrollRestoration' in history) history.scrollRestoration = 'manual';
@@ -54,7 +54,7 @@
     if (!top || window.PageView?.isOpen?.()) return;
     // у тесті відкрито «Підтвердження перевірки» — «Назад» прибирає лише його, а не весь тест
     const conf = top.querySelector('.quiz-confirm-dialog:not([hidden]) .qcd-cancel-btn');
-    const btn = conf || top.querySelector('.auth-modal-close, #quiz-btn-close, [data-close]');
+    const btn = conf || top.querySelector('.auth-modal-close, #quiz-btn-close, [data-close], .rp-close');
     if (!conf && top.querySelector('.mb') && window.MyBooks?.back()) { setTimeout(sync, 400); return; }   // вибір книжок — на крок назад
     if (btn) btn.click();
     else document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
