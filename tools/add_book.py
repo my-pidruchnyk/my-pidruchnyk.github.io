@@ -9,6 +9,8 @@ import json, re, sys
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from fix_text import fix
+
 ROOT = Path(__file__).resolve().parent.parent
 W, Q = 1200, 62
 

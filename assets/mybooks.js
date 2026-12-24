@@ -45,7 +45,7 @@
   if (!saved?.b?.length || !DONE.includes(saved.g)) saved = null;
   let step = 1, draft = null, data = null, more = {}, seq = 0;
   const cat = {};
-  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=24.1`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=24.2`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const start = () => {
     draft = saved ? { g: saved.g, s: [...saved.s], b: saved.b.map(b => ({ ...b })) } : { g: null, s: [], b: [] };
     step = 1; more = {};
