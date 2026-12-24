@@ -1240,7 +1240,7 @@
       let subjects = booksList;
       if (!subjects || !subjects.length) {
         try {
-          const res = await fetch('books.json');
+          const res = await fetch(window.P8.BOOKS);
           const data = await res.json();
           subjects = window.MyBooks.only(window.P8.allBooks(data));
         } catch {

@@ -47,7 +47,7 @@
   function loadIndex(ix) {
     if (ix.loading) return ix.loading;
     ix.loading = (async () => {
-      ix.books = window.P8.allBooks(await getJSON('books.json')).filter(b => b.pages && (ix.slug ? b.slug === ix.slug : !b.grade || window.MyBooks?.has(b.slug)));
+      ix.books = window.P8.allBooks(await getJSON(window.P8.BOOKS)).filter(b => b.pages && (ix.slug ? b.slug === ix.slug : !b.grade || window.MyBooks?.has(b.slug)));
       ix.docs = [];
       await Promise.all(ix.books.map(async b => {
         let t = {};

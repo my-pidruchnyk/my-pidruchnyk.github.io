@@ -66,6 +66,8 @@
   const ask = (text, o) => dialog(text, o);
   const say = (text, o) => dialog(text, { ok: 'Зрозуміло', ...o, cancel: '' });
 
+  // адреса списку книжок з версією сайту: інакше після оновлення sw.js ще кілька годин віддавав би старий список
+  const BOOKS = 'books.json?v=24.1';
   // books.json: subjects — повний набір 8 класу, more — книжки інших класів (у них є поле grade)
   const allBooks = d => [...(d?.subjects || []), ...(d?.more || [])];
   const gradeOf = b => `${b?.grade || 8} клас`;
@@ -90,5 +92,5 @@
     }
     return { sign, of, nums: [...all].sort((a, b) => a - b) };
   }
-  window.P8 = Object.freeze({ paras, esc, store, pl, plural, ask, say, allBooks, gradeOf, dir });
+  window.P8 = Object.freeze({ paras, esc, store, pl, plural, ask, say, allBooks, gradeOf, dir, BOOKS });
 })();

@@ -575,7 +575,7 @@
     if (h) openBook(h.slug, h.page); else backHome();
   }
 
-  getJSON('books.json').then(data => { state.books = data; route(); })
+  getJSON(window.P8.BOOKS).then(data => { state.books = data; route(); })
     .catch(() => { app.innerHTML = '<p class="loading">Не вдалося завантажити список предметів (books.json). Оновіть сторінку.</p>'; });
   window.addEventListener('hashchange', () => { if (state.books) route(); });
 })();

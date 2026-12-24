@@ -55,7 +55,7 @@
   // заголовок вкладки змінюється при переході «головна ↔ підручник» (app.js) — по ньому й рахуємо;
   // перший перегляд — коли відомі назви предметів (books.json браузер уже має в кеші)
   function init() {
-    fetch('books.json').then(r => r.json()).then(d => {
+    fetch(window.P8.BOOKS).then(r => r.json()).then(d => {
       for (const b of window.P8.allBooks(d)) names[b.slug] = b.grade ? `${b.subject}, ${b.grade} клас` : b.subject;
     }).catch(() => {}).finally(() => {
       view();
