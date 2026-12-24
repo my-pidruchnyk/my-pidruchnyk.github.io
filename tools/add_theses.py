@@ -5,7 +5,8 @@
 import sys, re, json, glob, hashlib, datetime, os
 
 slug, src = sys.argv[1], sys.argv[2]
-base = f'books/{slug}'
+m = re.search(r'-(\d+)$', slug)
+base = f'books/{slug}' if os.path.isdir(f'books/{slug}') or not m else f'../books-{m[1]}/{slug}'
 raw = open(f'{base}/text.json', 'rb').read()
 text = json.loads(raw)
 pages, cur = {}, None

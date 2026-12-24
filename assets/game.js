@@ -85,7 +85,7 @@
   }
   async function subjBank(b) {   // усі пари «термін — означення» підручника
     if (banks.has(b.slug)) return banks.get(b.slug);
-    const pages = (await (await fetch(`books/${b.slug}/theses.json`)).json()).pages || {};
+    const pages = (await (await fetch(`${window.P8.dir(b.slug)}/theses.json`)).json()).pages || {};
     const items = [], seen = new Set();
     for (const tz of Object.values(pages)) for (const x of tz.terms || []) {
       const term = String(x.term || '').trim(), def = String(x.def || '').trim();

@@ -36,7 +36,26 @@ READY = {
     'mystetstvo': ('Мистецтво', 'Гайдамака'), 'zdorovia': ('Здоров’я', 'Гущина'),
 }
 # книжки інших класів, які вже є на сайті: id каталогу → slug (див. books.json → more)
-READY_ID = {'9-16f48612': 'biolohiia-9'}
+READY_ID = {
+    '9-53417af7': 'ukr-mova-9',
+    '9-70e99aa1': 'ukr-lit-9',
+    '9-7adf2415': 'zar-lit-9',
+    '9-7b928b97': 'english-9',
+    '9-8f420c20': 'algebra-9',
+    '9-b0d19ff4': 'geometria-9',
+    '9-4af66afc': 'fizyka-9',
+    '9-5b322e76': 'khimiia-9',
+    '9-cf5e19a7': 'heohrafiia-9',
+    '9-9102e597': 'istoriia-ukr-9',
+    '9-15dc3fd4': 'vsesvitnia-9',
+    '9-316028a2': 'hromadianska-9',
+    '9-771fa933': 'pidpryiemnytstvo-9',
+    '9-b4fbf81c': 'informatyka-9',
+    '9-864397fb': 'tekhnolohii-9',
+    '9-ae9c173d': 'mystetstvo-9',
+    '9-c78508e9': 'zdorovia-9',
+    '9-16f48612': 'biolohiia-9',
+}
 ABC = ' ’абвгґдеєжзиіїйклмнопрстуфхцчшщьюя'
 apo = lambda s: re.sub(r"[‘'`ʼ]", '’', s)
 PART = re.compile(r'\s*-\s*(?:посібник,\s*)?(?:(\d)\s*частина|частина\s*(\d)).*$', re.I)

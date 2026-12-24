@@ -1296,7 +1296,7 @@
         statsText.textContent = 'Аналіз конспектів та тем...';
 
         try {
-          const res = await fetch(`books/${slug}/theses.json`);
+          const res = await fetch(`${window.P8.dir(slug)}/theses.json`);
           const data = await res.json();
           currentTheses = data.pages || {};
 

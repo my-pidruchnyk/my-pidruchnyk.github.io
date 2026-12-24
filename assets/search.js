@@ -50,7 +50,7 @@
       ix.docs = [];
       await Promise.all(ix.books.map(async b => {
         let t = {};
-        try { t = await getJSON(`books/${b.slug}/text.json`); } catch {}
+        try { t = await getJSON(`${window.P8.dir(b.slug)}/text.json`); } catch {}
         for (const [k, txt] of Object.entries(t)) {
           const n = parseInt(k, 10);
           if (!n || !txt || !String(txt).trim()) continue;

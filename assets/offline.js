@@ -7,7 +7,7 @@
 (() => {
   'use strict';
   const ok = 'caches' in window && 'serviceWorker' in navigator;
-  const pageUrl = (slug, n) => `books/${slug}/pages/${String(n).padStart(4, '0')}.webp`;
+  const pageUrl = (slug, n) => `${window.P8.dir(slug)}/pages/${String(n).padStart(4, '0')}.webp`;
   const cname = slug => 'p8-book-' + slug;
   const abs = u => new URL(u, location.href).href;
   let job = null;   // { slug, stop }
@@ -76,7 +76,7 @@
     };
     draw();
     // тези й текст сторінок — sw.js збереже їх у p8-data
-    await Promise.allSettled([fetch(`books/${book.slug}/theses.json`), fetch(`books/${book.slug}/text.json`)]);
+    await Promise.allSettled([fetch(`${window.P8.dir(book.slug)}/theses.json`), fetch(`${window.P8.dir(book.slug)}/text.json`)]);
     let i = 0;
     const worker = async () => {
       while (!me.stop && i < todo.length) {

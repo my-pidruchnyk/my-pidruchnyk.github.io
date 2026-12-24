@@ -14,7 +14,7 @@
     if (!cache.has(url)) cache.set(url, fetch(url).then(r => { if (!r.ok) throw new Error(r.status + ' ' + url); return r.json(); }));
     try { return await cache.get(url); } catch (e) { cache.delete(url); throw e; }
   };
-  const pageUrl = (slug, n) => `books/${slug}/pages/${String(n).padStart(4, '0')}.webp`;
+  const pageUrl = (slug, n) => `${window.P8.dir(slug)}/pages/${String(n).padStart(4, '0')}.webp`;
   const ready = b => (b.pages || 0) > 0;
   // Номер, НАДРУКОВАНИЙ у книжці (page_offset/page_scale з scripts/page_labels.py); адреса й файли — за номером PDF.
   // page_scale 2 — PDF з розворотів: на одній сторінці PDF дві сторінки книжки («78–79»).
@@ -273,7 +273,7 @@
     state.page = Math.min(Math.max(page || store.get('last:' + slug) || 1, 1), b.pages);
     const my = ++openSeq;   // швидко перейшли в інший підручник — тези цього вже не потрібні
     let theses = {}, offline = false;
-    try { theses = (await getJSON(`books/${slug}/theses.json`)).pages || {}; }
+    try { theses = (await getJSON(`${window.P8.dir(slug)}/theses.json`)).pages || {}; }
     catch { offline = !navigator.onLine; }   // без інтернету й не збережено — скажемо про це чесно
     if (my !== openSeq || state.book !== b) return;
     state.theses = theses; state.thesesOffline = offline;
@@ -509,7 +509,7 @@
     document.getElementById('raw').addEventListener('toggle', async e => {
       if (!e.target.open) return;
       try {
-        state.texts ??= await getJSON(`books/${state.book.slug}/text.json`);
+        state.texts ??= await getJSON(`${window.P8.dir(state.book.slug)}/text.json`);
         document.getElementById('rawtext').textContent = state.texts[String(state.page)] || '(на сторінці немає текстового шару — скан або малюнок)';
       } catch { document.getElementById('rawtext').textContent = 'Не вдалося завантажити текст сторінки.'; }
     });

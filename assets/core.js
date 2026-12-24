@@ -7,6 +7,7 @@
                          (замість системного confirm(), що на Android пише «Подтвердите действие на https://…»);
    P8.say(текст)        → Promise — повідомлення з однією кнопкою (замість alert()).
    P8.allBooks(data)    — усі книжки з books.json (8 клас + інші класи); P8.gradeOf(книжка) → '9 клас'.
+   P8.dir(slug)         — тека книжки: 'books/fizyka' або 'books-9/fizyka-9'.
    Підключається першим (index.html), до решти скриптів. */
 (() => {
   'use strict';
@@ -69,5 +70,9 @@
   const allBooks = d => [...(d?.subjects || []), ...(d?.more || [])];
   const gradeOf = b => `${b?.grade || 8} клас`;
 
-  window.P8 = Object.freeze({ esc, store, pl, plural, ask, say, allBooks, gradeOf });
+  // де лежить книжка: 8 клас — books/<slug>/, інші класи — окремі сховища books-<клас>/<slug>/ (на GitHub ліміт ~1 ГБ на сховище)
+  const HERE = ['biolohiia-9'];   // перша книжка 9 класу лишилась у головному сховищі
+  const dir = slug => { const g = HERE.includes(slug) ? null : String(slug).match(/-(\d+)$/); return `${g ? 'books-' + g[1] : 'books'}/${slug}`; };
+
+  window.P8 = Object.freeze({ esc, store, pl, plural, ask, say, allBooks, gradeOf, dir });
 })();

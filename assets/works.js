@@ -165,7 +165,7 @@
     async function getBookTheses(slug) {
       if (thesesCache[slug]) return thesesCache[slug];
       try {
-        const res = await fetch(`books/${slug}/theses.json`);
+        const res = await fetch(`${window.P8.dir(slug)}/theses.json`);
         thesesCache[slug] = (await res.json()).pages || {};
       } catch {
         thesesCache[slug] = {};
@@ -674,7 +674,7 @@
       pfSel.innerHTML = '';
       if (ptSel) ptSel.innerHTML = '';
       try {
-        const data = await (await fetch(`books/${slug}/theses.json`)).json();
+        const data = await (await fetch(`${window.P8.dir(slug)}/theses.json`)).json();
         const nums = [...new Set(
           Object.values(data.pages || {})
             .map(t => { const m = t.title && t.title.match(/§\s*(\d+)/); return m ? +m[1] : null; })
@@ -706,7 +706,7 @@
       const pFrom = +pfSel.value;
       const pTo = ptSel ? +ptSel.value : pFrom;
       let allTheses = {};
-      try { allTheses = (await (await fetch(`books/${slug}/theses.json`)).json()).pages || {}; } catch {}
+      try { allTheses = (await (await fetch(`${window.P8.dir(slug)}/theses.json`)).json()).pages || {}; } catch {}
 
       const testsPct = +document.getElementById('sl-t').value;
       const matchPct = +document.getElementById('sl-m').value;
