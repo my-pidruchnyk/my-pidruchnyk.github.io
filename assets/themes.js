@@ -245,6 +245,7 @@
     const open = force ?? btn.getAttribute('aria-expanded') !== 'true';
     btn.setAttribute('aria-expanded', String(open));
     spin(open ? 1 : -1);
+    menu.setAttribute('aria-hidden', String(!open));   // «Назад» на телефоні закриває меню, а не застосунок (backnav.js)
     if (open) {
       syncMenu();
       menu.hidden = false;

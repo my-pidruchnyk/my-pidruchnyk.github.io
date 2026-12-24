@@ -170,6 +170,27 @@
     return null;
   }
 
+  /* Тези бувають не лише фактами: «Аналіз: порівняти відношення сил…», «Творчі завдання: зібрати пристрій (рис. 4)» —
+     це вказівки, і питати про них «правильно чи ні» безглуздо. Так само з посиланнями на рисунок чи пункт сторінки. */
+  const REF = '(?:рис|мал|табл|впр|вправ[аиіу]|завд|див|п|пп)\\.?\\s*(?:№\\s*)?\\d';
+  const REF_IN_BRACKETS = new RegExp(`\\s*\\((?:див\\.\\s*|напр\\.\\s*)?${REF}[^()]*\\)`, 'gi');
+  const HAS_REF = new RegExp(`(?:^|[\\s(«])${REF}|рубрик|№\\s*\\d|завдання\\s*:|продовження на с|на рисунку|на малюнку|на фото\\b|§\\s*\\d`, 'i');
+  const TASK_LABEL = /^[^:]{0,40}(?:завдання|запитання|вправ[аи]|підготовка|обладнання|опрацювання|експеримент|хід роботи|про[єе]кт|аналіз|робота в|в парах|домашн\S*|приклад \d+)[^:]{0,25}:/i;
+  const TASK_LABEL2 = /^\s*(?:§\s*\d+\s*[—–-]\s*)?(?:тема|мета|подано|зверніть увагу|дослідження|досліджуємо|практикум|рубрика)(?![а-яіїєґ'’])/i;
+  const TASK_VERB = /^(?:[^:]{1,45}:\s*|\d+[.)]\s*)?[а-яіїєґ'’]{3,}(?:йте|іть|їть)(?:ся)?(?![а-яіїєґ'’])/i;
+  const NOT_VERB = /^(?:містить|стоїть|лежить|боїться|шумить|болить)$/i;
+  const TASK_INF = /^[^:]{1,45}:\s*(?:не\s+)?([а-яіїєґ'’]+(?:ати|яти|ити|іти|їти|ути|сти)(?:ся|сь)?)(?![а-яіїєґ'’])/i;
+  const TASK_INF0 = /^(?:обчислити|знайти|порівняти|визначити|пояснити|довести|скласти|виконати|накреслити|побудувати|записати|прочитати|розв['’]язати|обговорити|підготувати|дослідити|назвати|описати|вибрати|обрати|з['’]ясувати|спростити|подати)(?![а-яіїєґ'’])/i;
+  const NOUN_TI = /^(?:витрати|втрати|дати|квіти|координати|результати|атрибути|депутати|солдати|штати|апарати|препарати|карбонати|сульфати|нітрати|фосфати|силікати|хлорати|мости|листи|гості|частини|міста|квадрати|мігранти|дебати|цитати|делегати|трактати|мандати|санскрити|маршрути|інститути|статути|пости|тексти|протести|контрасти|новели)$/i;
+  const cleanPoint = pt => String(pt || '').replace(REF_IN_BRACKETS, '').replace(/\s+([.,;:])/g, '$1').trim();
+  function isFact(pt) {
+    if (pt.length < 12 || HAS_REF.test(pt) || TASK_LABEL.test(pt) || TASK_LABEL2.test(pt) || TASK_INF0.test(pt)) return false;
+    const v = pt.match(TASK_VERB);
+    if (v && !NOT_VERB.test(v[0].replace(/^.*[:\s]/, ''))) return false;
+    const i = pt.match(TASK_INF);
+    return !i || NOUN_TI.test(i[1]);
+  }
+
   /* Універсальний конструктор запитань (10 для СР/КР або 12 для Тестів) */
   function buildQuestions({
     curTerms = [],
@@ -198,6 +219,8 @@
     const cTerms = shuffle(curTerms);
     const pTerms = shuffle(poolTerms);
     const distTerms = () => shuffle(pTerms).concat(shuffle(fillerTerms));  // джерело неправильних варіантів
+    curPoints = curPoints.map(cleanPoint).filter(isFact);
+    poolPoints = poolPoints.map(cleanPoint).filter(isFact);
     const cPoints = shuffle(curPoints);
     const pPoints = shuffle(poolPoints);
     const cFormulas = shuffle(curFormulas);
@@ -302,18 +325,19 @@
     // («завжди тисни „Так“» працювало). Тепер ~половина тверджень хибні (у реченні з тез термін підмінено
     // іншим терміном того ж підручника), варіанти перемішуються.
     // службові рядки тез («Впр. 7: …», «№ 1 — …», «Заставка розділу…») — не матеріал для «так/ні»
+    // (решту завдань і вказівок відсіює isFact — вище, ще до добору)
     const META_POINT = /^.{0,25}№\s*\d|^\s*(впр\.|вправ|№|завдання|заставка|запитання|питання|unit\s*\d|розділ\s+\d+\s*[:(«]|рубрика|ілюстрац|фото|малюнок|обкладинк)/i;
     // баланс «так/ні» на весь тест: хибне — коли його вдається скласти й хибних не більше, ніж правдивих;
     // зайві правдиві пропускаємо (інакше «Так» був правильним у ~80–90% питань)
     let tfTrue = 0, tfFalse = 0;
-    const TF_MAX = 220;
+    const TF_MAX = 220, FACT_MAX = 150;
     function* genTrueFalse(points) {
       for (const pt of points) {
         if (META_POINT.test(pt)) continue;
         const fake = tfFalse <= tfTrue ? falsify(pt, pTerms) : null;
         if (!fake && tfTrue > tfFalse) continue;
         const isTrue = !fake;
-        const text = (fake ? fake.text : pt).replace(/\s+/g, ' ').trim().replace(/\.$/, '');
+        const text = (fake ? fake.text : pt).replace(/\s+/g, ' ').trim().replace(/\.$/, '').replace(/«/g, '„').replace(/»/g, '“');   // лапки всередині лапок: «„Чай“ — …»
         if (text.length > TF_MAX || text.includes('…')) continue;   // твердження лише цілком: обрізане «…замінити зворотом із…» не перевірити
         const qTitle = `Чи правильне твердження: «${text}»?`;
         if (seenTitles.has(qTitle)) continue;
@@ -387,14 +411,16 @@
       for (const pt of points) {
         if (META_POINT.test(pt)) continue;   // «№ 277 — послухати…» — завдання, а не факт
         const qTitle = 'Оберіть правильний факт з теми:';
-        const correctOpt = shortText(pt, 120);
+        if (pt.length > FACT_MAX) continue;   // лише цілі речення: обрізане «…заряд не існує без…» ні про що не каже
+        const correctOpt = shortText(pt, FACT_MAX);
         const titleKey = `${qTitle}:${correctOpt}`;
         if (seenTitles.has(titleKey)) continue;
         const dists = [];
         for (const other of shuffle(pPoints)) {
           if (dists.length >= 3) break;
           if (META_POINT.test(other)) continue;
-          const d = shortText(other, 120);
+          if (other.length > FACT_MAX) continue;
+          const d = shortText(other, FACT_MAX);
           if (d !== correctOpt && !dists.includes(d) && !points.includes(other)) dists.push(d);
         }
         if (dists.length < 3) continue;
@@ -570,7 +596,7 @@
           if (conf && !conf.hidden) {
             this.closeConfirm();
           } else {
-            this.close();
+            this.leave();
           }
         }
       });
@@ -691,6 +717,17 @@
       this.el.setAttribute('aria-hidden', 'false');
       this.render();
       this.applyFontScale();
+    }
+
+    /* ✕, Esc чи «Назад» посеред тесту: відповіді зникнуть — спершу питаємо */
+    async leave() {
+      const done = this.answers.filter(a => a !== null && a !== undefined && String(a).trim() !== '').length;
+      if (this.isSubmitted || !done || !window.P8?.ask) return this.close();
+      if (this.asking) return;
+      this.asking = true;
+      const yes = await window.P8.ask('Вийти з тесту? Обрані відповіді не збережуться.', { ok: 'Вийти', cancel: 'Лишитися', danger: true });
+      this.asking = false;
+      if (yes && this.active) this.close();
     }
 
     close() {
@@ -1150,8 +1187,8 @@
       });
       this.updateSubmitButtonState();
 
-      document.getElementById('quiz-backdrop')?.addEventListener('click', () => this.close());
-      document.getElementById('quiz-btn-close')?.addEventListener('click', () => this.close());
+      document.getElementById('quiz-backdrop')?.addEventListener('click', () => this.leave());
+      document.getElementById('quiz-btn-close')?.addEventListener('click', () => this.leave());
 
       this.el.querySelectorAll('[data-qfs]').forEach(btn => {
         btn.addEventListener('click', () => this.setFontScale(+btn.dataset.qfs));

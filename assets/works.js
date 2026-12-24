@@ -32,7 +32,7 @@
           <div class="em-section">
             <label class="em-sec-lbl">Оберіть предмети для екзамену (від 1 до кількох):</label>
             <div class="em-subj-chips" id="em-subj-chips">
-              ${subjects.map(s => {
+              ${subjects.slice().sort((a, b) => defaultSelected.includes(b.slug) - defaultSelected.includes(a.slug)).map(s => {
                 const checked = defaultSelected.includes(s.slug);
                 return `
                   <label class="em-chip${checked ? ' active' : ''}">
@@ -484,7 +484,7 @@
             ${blockHead}
             <li class="wm-q">
               <span class="wm-qn">${qi + 1}.</span>
-              <span class="em-q-text">${esc(q.title)}</span>
+              <span class="em-q-text">${esc(q.title)}${optsHTML(q)}</span>
               ${q.type === 'input' ? '<span class="q-type-badge">Відкрите</span>' : ''}
             </li>
           `;
@@ -758,7 +758,7 @@
 
       const panelsHtml = generated.map((v, i) => {
         const qList = v.questions.map((q, qi) =>
-          `<li class="wm-q"><span class="wm-qn">${qi + 1}.</span>${esc(q.title)}</li>`).join('');
+          `<li class="wm-q"><span class="wm-qn">${qi + 1}.</span><span>${esc(q.title)}${optsHTML(q)}</span></li>`).join('');
         return `<div class="wm-panel${i !== 0 ? ' wm-hidden' : ''}" data-vi="${i}">
           <div class="wm-panel-btns">
             <button type="button" class="auth-submit-btn wm-btn-quiz" data-vi="${i}">▶ Пройти ${v.label} інтерактивно</button>
@@ -840,6 +840,12 @@
         }
       });
     });
+  }
+
+  // варіанти відповідей у списку питань — без них «Оберіть правильний факт з теми:» виглядало обірваним
+  function optsHTML(q) {
+    if (q.type === 'input' || !q.options?.length) return '';
+    return `<small class="wm-opts">${q.options.map((o, i) => `<i>${'АБВГ'[i] || i + 1}) ${esc(o)}</i>`).join('')}</small>`;
   }
 
   window.Works = { work: showWorkModal, exams: showExamsModal };

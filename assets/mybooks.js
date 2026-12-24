@@ -94,6 +94,7 @@
   function draw() {
     const el = box(); if (!el) return;
     el.innerHTML = view();
+    el.closest('.set-ov').dataset.hist = step;   // «Назад» на телефоні: крок назад, а не закрити весь вибір (backnav.js)
     el.closest('.auth-modal-body').scrollTop = 0;
     el.querySelector('.mb-q')?.focus({ preventScroll: true });
   }

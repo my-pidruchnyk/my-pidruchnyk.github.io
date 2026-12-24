@@ -70,7 +70,7 @@
   function renderHome() {
     window.Speech?.stop();     // повернулись на головну — читання конспекту зупиняємо
     window.Progress?.leave();  // і відлік «сторінку дочитано» теж
-    document.title = `Підручники ${window.MyBooks.grade || state.books.grade} клас`;
+    document.title = window.MyBooks.grade ? `Мій підручник — ${window.MyBooks.grade} клас` : 'Мій підручник — 8 і 9 клас';
     const all = state.books.subjects, every = window.P8.allBooks(state.books);
     const groups = new Map();
     for (const b of all) {
@@ -85,7 +85,7 @@
     const hello = rb
       ? `<div><div class="cy-sys">// система готова · ${nReady} ${pl(nReady, 'підручник', 'підручники', 'підручників')} · ${num(nPages)} сторінок</div>
           <h2>Привіт! Продовжимо <span>${esc(ACC[base(rb.slug)] || rb.subject)}</span>?<i class="cy-cur" aria-hidden="true"></i></h2>
-          <p>${label(rb, rp) ? `Закладка на сторінці ${label(rb, rp)} з ${lastLabel(rb)}.` : 'Закладка на початку книжки.'} Тези вже чекають поруч.</p>
+          <p>${label(rb, rp) ? `Закладка на сторінці ${label(rb, rp)}.` : 'Закладка на початку книжки.'} Тези вже чекають поруч.</p>
           <div class="cy-bar" role="progressbar" aria-label="Прочитано" aria-valuemin="0" aria-valuemax="${rb.pages}" aria-valuenow="${rp}"><i style="width:${Math.round(rp / rb.pages * 100)}%"></i></div></div>
         <button class="cy-go" data-slug="${esc(rb.slug)}">Продовжити →</button>`
       : `<div><div class="cy-sys">// система готова · ${nReady} з ${all.length} підручників · ${num(nPages)} сторінок</div>
@@ -266,7 +266,11 @@
 
   /* ---------- Читалка ---------- */
   let openSeq = 0;
+  let homeY = 0;   // де була прокручена головна — туди ж і повертаємо після книжки
+  const jump = y => scrollTo({ top: y, behavior: 'instant' });
+  const backHome = () => { state.book = null; renderHome(); jump(homeY); };
   async function openBook(slug, page) {
+    if (document.querySelector('.cy-wrap')) homeY = scrollY;
     const b = window.P8.allBooks(state.books).find(x => x.slug === slug);
     if (!b || !ready(b)) { go(); renderHome(); return; }
     state.book = b; state.texts = null;
@@ -278,6 +282,7 @@
     if (my !== openSeq || state.book !== b) return;
     state.theses = theses; state.thesesOffline = offline;
     renderReader();
+    jump(0);   // книжка відкривається з початку сторінки (раніше лишалась прокрутка головної — і відкривався самий низ)
   }
 
   function renderReader() {
@@ -321,7 +326,7 @@
         </div>
       </div>`;
     const $ = id => document.getElementById(id);
-    $('back').onclick = () => { if (history.state?.p8book) history.back(); else { go(); renderHome(); } };
+    $('back').onclick = () => { if (history.state?.p8book) history.back(); else { go(); backHome(); } };
     $('btn-teacher-reader')?.addEventListener('click', () => window.TeacherAuth?.openAuthModal());
     $('prev').onclick = $('hitl').onclick = $('zprev').onclick = () => turn(-1);
     $('next').onclick = $('hitr').onclick = $('znext').onclick = () => turn(1);
@@ -411,7 +416,8 @@
       flip.addEventListener('animationend', () => flip.remove());
     }
     // нова сторінка у збільшеному режимі — читаємо з початку (раніше лишалась прокрутка попередньої, часто з самого низу)
-    if (n !== state.page) document.getElementById('stagescroll')?.scrollTo(0, 0);
+    const flipped = n !== state.page;
+    if (flipped) document.getElementById('stagescroll')?.scrollTo(0, 0);
     state.page = n;
     img.src = pageUrl(b.slug, n);
     const lb = label(b, n);
@@ -427,6 +433,11 @@
     store.set('recent', b.slug);
     go(b.slug, n);
     renderNotes();
+    // телефон: гортали, читаючи конспект, — конспект нової сторінки показуємо з його початку, а не з середини
+    if (flipped) {
+      const gap = document.getElementById('notes').getBoundingClientRect().top - (document.querySelector('.bar')?.getBoundingClientRect().bottom || 0);
+      if (gap < 0) jump(Math.max(0, scrollY + gap));
+    }
     window.Find?.onPage(b, n);   // перейшли з пошуку — підсвітити знайдене на сторінці (assets/find.js)
     window.PageView?.refresh();  // відкрито на весь екран — показати нову сторінку і там
     // наперед — сусідні сторінки (гортання без очікування); з «Економією трафіку» телефона — не вантажимо зайвого
@@ -547,7 +558,7 @@
       if (h.page !== state.page) show(h.page, Math.sign(h.page - state.page));
       return;
     }
-    if (h) openBook(h.slug, h.page); else { state.book = null; renderHome(); }
+    if (h) openBook(h.slug, h.page); else backHome();
   }
 
   getJSON('books.json').then(data => { state.books = data; route(); })

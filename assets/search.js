@@ -270,6 +270,15 @@
     if (blur && document.activeElement && w.contains(document.activeElement)) document.activeElement.blur();
   }
 
+  // «Назад» на телефоні, коли відкрито пошук у підручнику: закриваємо лише пошук, а книжка лишається на тій самій сторінці
+  const inBook = () => /^#[a-z0-9-]+\.\d+$/i.test(location.hash);
+  addEventListener('popstate', () => {
+    const w = rs(), slug = document.getElementById('rs-input')?.dataset.slug;
+    if (!w?.classList.contains('open') || !document.getElementById('rs-toggle')?.offsetWidth || inBook() || !slug) return;
+    closeReader({ clear: true });
+    history.pushState({ p8book: 1 }, '', `#${slug}.${window.P8.store.get('last:' + slug) || 1}`);
+  });
+
   document.addEventListener('focusin', e => {
     const ui = uiOf(e.target);
     if (!ui || (e.target.id !== ui.input)) return;

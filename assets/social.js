@@ -49,6 +49,16 @@
       </div>`;
   }
 
+  // телефон: гортаємо вниз — кнопка Telegram ховається (затуляла стрілки карток), угору або в кінці сторінки — вертається
+  let lastY = 0;
+  addEventListener('scroll', () => {
+    const y = scrollY, d = y - lastY;
+    if (Math.abs(d) < 8) return;
+    lastY = y;
+    const end = y + innerHeight > document.documentElement.scrollHeight - 80;
+    document.querySelector('.soc-wrap')?.classList.toggle('away', d > 0 && y > 120 && !end && !isOpen());
+  }, { passive: true });
+
   const btn = () => document.getElementById('btn-soc');
   const menu = () => document.getElementById('soc-menu');
   const isOpen = () => btn()?.getAttribute('aria-expanded') === 'true';
@@ -57,6 +67,7 @@
     const b = btn(), m = menu();
     if (!b || !m) return;
     b.setAttribute('aria-expanded', 'true');
+    m.setAttribute('aria-hidden', 'false');   // «Назад» закриває меню (backnav.js)
     m.hidden = false;
     requestAnimationFrame(() => m.classList.add('open'));
     m.querySelector('.soc-item')?.focus({ preventScroll: true });
@@ -66,6 +77,7 @@
     const b = btn(), m = menu();
     if (!b || !m || !isOpen()) return;
     b.setAttribute('aria-expanded', 'false');
+    m.setAttribute('aria-hidden', 'true');
     m.classList.remove('open');
     setTimeout(() => { if (!m.classList.contains('open')) m.hidden = true; }, 220);
     if (focusBtn) b.focus();

@@ -112,7 +112,7 @@
             ${isAuth ? `
               <div class="auth-status-card">
                 <div class="auth-status-badge">✓ Статус підтверджено</div>
-                <h4>Викладач 8 класу</h4>
+                <h4>Викладач</h4>
                 <p>Вхід підтверджено сервером. Сесія діє 30 днів на цьому пристрої.</p>
                 <div class="auth-privilege-info">
                   <strong>Що доступно:</strong>

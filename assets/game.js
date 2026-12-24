@@ -16,6 +16,9 @@
    Вікно гри має клас .gm — backnav.js: «Назад» спершу ставить на паузу, вдруге — виходить. */
 (() => {
   'use strict';
+  // шрифт сайту й у грі: системний шрифт телефона часом без української «і» чи «є»
+  let gfont = '';
+  const GF = () => gfont ||= getComputedStyle(document.documentElement).getPropertyValue('--f-body').trim() || 'sans-serif';
   const P8 = window.P8;
   const KEY = 'p8:game';
   const H = 270;                       // висота світу в ігрових одиницях (ширина — за пропорцією екрана)
@@ -302,7 +305,7 @@
       glow(c, x + 7, y + 8, 14, 'rgba(124,245,195,.35)');
       c.fillStyle = '#123a4a'; c.beginPath(); c.arc(x + 7, y + 8, 9, 0, 7); c.fill();
       c.strokeStyle = '#7cf5c3'; c.lineWidth = 1.5; c.stroke();
-      c.fillStyle = '#eafff6'; c.font = 'bold 11px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+      c.fillStyle = '#eafff6'; c.font = 'bold 11px ' + GF(); c.textAlign = 'center'; c.textBaseline = 'middle';
       c.fillText(it.ch.toUpperCase(), x + 7, y + 8.5);
     } else powerIcon(c, it.k, x + 7, y + 8, t);
   }
@@ -663,7 +666,7 @@
       glow(c, gl.x + 13, gl.y + 8, gl.done ? 30 : 46 + Math.sin(t * 4) * 4, 'rgba(255,210,110,.55)');
       c.fillStyle = '#4a3a2a'; c.fillRect(gl.x + 11, gl.y + 12, 4, 44); c.fillRect(gl.x + 3, gl.y + 52, 20, 4);
       c.fillStyle = gl.done ? '#a08a5a' : '#ffd36a'; c.beginPath(); c.moveTo(gl.x, gl.y + 14); c.lineTo(gl.x + 26, gl.y + 14); c.lineTo(gl.x + 19, gl.y); c.lineTo(gl.x + 7, gl.y); c.fill();
-      if (!gl.done) { c.fillStyle = '#fff'; c.font = 'bold 9px system-ui, sans-serif'; c.textAlign = 'center'; c.fillText(gl.stage === PARTS - 1 ? 'ФІНІШ' : 'ДАЛІ', gl.x + 13, gl.y - 6); }
+      if (!gl.done) { c.fillStyle = '#fff'; c.font = 'bold 9px ' + GF(); c.textAlign = 'center'; c.fillText(gl.stage === PARTS - 1 ? 'ФІНІШ' : 'ДАЛІ', gl.x + 13, gl.y - 6); }
     }
     for (const h of L.hazards) if (h.x < x1 && h.x + h.w > x0 && h.state !== 3 && (h.k === 'ink' || h.state > 0)) drawHazard(c, h, t);
     for (const it of L.items) if (!it.got && it.x < x1 && it.x > x0) drawItem(c, it, t);
@@ -675,7 +678,7 @@
     drawHero(c, S.p, t);
     for (const q of S.parts) { c.fillStyle = q.col; c.globalAlpha = Math.min(1, q.t * 2); c.fillRect(q.x, q.y, 2.5, 2.5); }
     c.globalAlpha = 1;
-    c.font = 'bold 10px system-ui, sans-serif'; c.textAlign = 'center';
+    c.font = 'bold 10px ' + GF(); c.textAlign = 'center';
     for (const f of S.floats) { c.fillStyle = `rgba(255,240,180,${Math.min(1, f.t * 1.5)})`; c.fillText(f.txt, f.x + 7, f.y); }
     c.restore();
     if (XMAS && window.Xmas.snow) {   // вимикач «Сніг» — у меню тем на головній
@@ -698,15 +701,15 @@
     c.fillStyle = 'rgba(5,8,22,.55)'; c.fillRect(0, 0, vw, 22);
     c.textBaseline = 'middle'; c.textAlign = 'left';
     for (let i = 0; i < Math.max(3, S.lives); i++) heart(c, 10 + i * 13, 11, i < S.lives);
-    c.font = 'bold 11px system-ui, sans-serif'; c.fillStyle = '#ffe9a8';
+    c.font = 'bold 11px ' + GF(); c.fillStyle = '#ffe9a8';
     c.fillText(`★ ${S.score}`, 10 + Math.max(3, S.lives) * 13 + 6, 11.5);
-    c.textAlign = 'center'; c.fillStyle = '#9fb3d9'; c.font = 'bold 9px system-ui, sans-serif';
+    c.textAlign = 'center'; c.fillStyle = '#9fb3d9'; c.font = 'bold 9px ' + GF();
     if (S.sec !== MENU_SEC) c.fillText(`ЕТАП ${S.n + 1}/${LEVELS}${S.stage ? ' · ½' : ''}`, vw < 300 ? 30 : vw / 2, vw < 300 ? 30 : 11.5);
     // слово етапу: клітинки
     const n = S.word.length, cw = 11, sx = vw - 10 - n * cw - (offY * scale / dpr > 56 ? 0 : 150 * dpr / scale);   // угорі праворуч — кнопки ✕ ❚❚ 🔊
     for (let i = 0; i < n; i++) {
       c.fillStyle = S.got[i] ? '#1f6f62' : 'rgba(255,255,255,.08)'; c.fillRect(sx + i * cw, 4, cw - 2, 14);
-      if (S.got[i]) { c.fillStyle = '#eafff6'; c.font = 'bold 9px system-ui, sans-serif'; c.fillText(S.word[i], sx + i * cw + 4.5, 11.5); }
+      if (S.got[i]) { c.fillStyle = '#eafff6'; c.font = 'bold 9px ' + GF(); c.fillText(S.word[i], sx + i * cw + 4.5, 11.5); }
     }
     // підсилення
     let y = vw < 300 ? 40 : 30;
@@ -714,7 +717,7 @@
       if (v <= 0) continue;
       c.fillStyle = 'rgba(5,8,22,.6)'; c.fillRect(6, y, 62, 14);
       powerIcon(c, k, 14, y + 7, S.t);
-      c.fillStyle = '#eaf6ff'; c.textAlign = 'left'; c.font = 'bold 8px system-ui, sans-serif'; c.fillText(`${lbl} ${Math.ceil(v)}`, 24, y + 7.5);
+      c.fillStyle = '#eaf6ff'; c.textAlign = 'left'; c.font = 'bold 8px ' + GF(); c.fillText(`${lbl} ${Math.ceil(v)}`, 24, y + 7.5);
       y += 17;
     }
   }
