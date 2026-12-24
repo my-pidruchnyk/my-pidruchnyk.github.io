@@ -1188,7 +1188,7 @@ html.m-off .tm-go { transition: none; }
 .mb-step i { width: 34px; height: 5px; border-radius: 3px; background: var(--cy-edge); }
 .mb-step i.on { background: var(--cy-c); }
 .mb-q { margin: 0; font: 700 20px/1.25 var(--f-body, system-ui); outline: none; }
-.mb-grades { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.mb-grades { display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 10px; }
 .mb-grade { min-height: 64px; font-size: 24px; font-weight: 700; }
 .mb :is(.mb-grade, .mb-sub, .mb-book) { border: 1px solid var(--cy-edge); border-radius: min(var(--tm-r, 14px), 14px); background: transparent; transition: background .15s, border-color .15s; }
 .mb :is(.mb-grade, .mb-sub, .mb-book):hover { border-color: var(--cy-c); }

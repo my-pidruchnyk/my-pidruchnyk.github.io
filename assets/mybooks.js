@@ -7,6 +7,8 @@
   'use strict';
   const { esc, store, pl } = window.P8;
   const COVER = id => `catalog/covers/${id}.webp`;
+  // класи, які вже є на сайті; інших не показуємо ніде. Новий клас готовий → додати його сюди
+  const DONE = [8, 9];
   const FEW = 6, MORE = 12;     // скільки старих видань показати, якщо нових немає; скільки додає «Показати ще»
   const EMB = {
     'Українська мова': 'ukr-mova', 'Українська література': 'ukr-lit', 'Зарубіжна література': 'zar-lit', 'Світова література': 'zar-lit',
@@ -39,7 +41,8 @@
   const nBooks = n => `${n} ${pl(n, 'книжка', 'книжки', 'книжок')}`;
 
   let saved = store.get('mybooks');
-  if (!saved?.b?.length) saved = null;
+  // раніше вибраний клас, якого ще немає: вибір у пам’яті лишається й повернеться, коли клас з’явиться
+  if (!saved?.b?.length || !DONE.includes(saved.g)) saved = null;
   let step = 1, draft = null, data = null, more = {}, seq = 0;
   const cat = {};
   const load = async g => cat[g] ??= await fetch(`catalog/${g}.json`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
@@ -55,7 +58,7 @@
 
   function view() {
     if (step === 1) return `${head(1, 'У якому ти класі?')}
-      <div class="mb-grades">${Array.from({ length: 11 }, (_, i) => i + 1).map(g => `
+      <div class="mb-grades">${DONE.map(g => `
         <button type="button" class="mb-grade" style="--sc:${GCOL[g - 1]}" data-g="${g}" aria-pressed="${draft.g === g}">${g}</button>`).join('')}</div>`;
     if (step === 2) return `${head(2, 'Які предмети показувати на сайті?')}
       <button type="button" class="mb-link" data-all>${draft.s.length === data.subjects.length ? 'Зняти всі' : 'Вибрати всі'}</button>
@@ -150,11 +153,11 @@
     return mix.map(s => list.find(b => b.slug === s)).filter(Boolean);
   };
   // великий банер угорі головної — поки книжки не вибрано
-  const FAN = ['9-16f48612', '5-a43e44bc', '1-90afafc2', '7-ae299092', '3-ed81a9a4'];
+  const FAN = ['9-16f48612', '8-d2327c51', '9-7adf2415', '8-1afc7a06', '9-4af66afc'];
   const bannerHtml = () => saved ? '' : `
     <section class="mb-hero" aria-label="Вибери свої підручники">
       <div class="mb-fan" aria-hidden="true">${FAN.map((id, i) => `<img src="${COVER(id)}" alt="" style="--i:${i - 2}" width="110" height="148" decoding="async">`).join('')}</div>
-      <div class="mb-hero-t"><h2>Вибери свої підручники</h2><p>1–11 клас. Познач свої предмети й книжки, і на головній будуть тільки вони.</p>
+      <div class="mb-hero-t"><h2>Вибери свої підручники</h2><p>${DONE.join(' і ')} клас. Познач свої предмети й книжки, і на головній будуть тільки вони.</p>
         <button type="button" class="mb-btn big" data-mb-open>Вибрати книжки</button></div>
     </section>`;
   function homeHtml(all, card, groups, every = all) {
