@@ -74,5 +74,21 @@
   const HERE = ['biolohiia-9'];   // перша книжка 9 класу лишилась у головному сховищі
   const dir = slug => { const g = HERE.includes(slug) ? null : String(slug).match(/-(\d+)$/); return `${g ? 'books-' + g[1] : 'books'}/${slug}`; };
 
-  window.P8 = Object.freeze({ esc, store, pl, plural, ask, say, allBooks, gradeOf, dir });
+  // Параграфи книжки: номер стоїть у заголовку першої сторінки («§ 5. …») і діє до наступного параграфа.
+  // Книжка з para: 'п.' (математика) ділиться на пункти: «7. Основна властивість дробу».
+  // → { sign: '§'|'п.', of: {сторінка: [номери]}, nums: [усі номери за зростанням] }; без параграфів nums порожній.
+  const SKIP = /^(?:cover|toc|index|answers|empty|image|intro)$/;
+  function paras(theses, book) {
+    const sign = book?.para || '§', of = {}, all = new Set();
+    let cur = [];
+    for (const p of Object.keys(theses || {}).map(Number).filter(Boolean).sort((a, b) => a - b)) {
+      const t = theses[p], s = String(t?.title || '');
+      const own = sign === '§' ? [...s.matchAll(/§\s*(\d+)(?:\s*[–-]\s*(\d+))?/g)].flatMap(m => { const a = +m[1], b = +(m[2] || a); return b > a && b - a < 9 ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : [a]; })
+        : [...s.matchAll(/(?:^|\.\s)(\d+)\.\s+[А-ЯІЇЄҐ]/g)].map(m => +m[1]);
+      if (own.length) { cur = [own[own.length - 1]]; own.forEach(n => all.add(n)); }
+      of[p] = own.length ? own : SKIP.test(t?.kind || '') ? [] : cur;
+    }
+    return { sign, of, nums: [...all].sort((a, b) => a - b) };
+  }
+  window.P8 = Object.freeze({ paras, esc, store, pl, plural, ask, say, allBooks, gradeOf, dir });
 })();

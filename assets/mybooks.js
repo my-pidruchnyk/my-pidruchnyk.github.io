@@ -8,7 +8,7 @@
   const { esc, store, pl } = window.P8;
   const COVER = id => `catalog/covers/${id}.webp`;
   // класи, які вже є на сайті; інших не показуємо ніде. Новий клас готовий → додати його сюди
-  const DONE = [8, 9];
+  const DONE = [6, 8, 9];
   const FEW = 6, MORE = 12;     // скільки старих видань показати, якщо нових немає; скільки додає «Показати ще»
   const EMB = {
     'Українська мова': 'ukr-mova', 'Українська література': 'ukr-lit', 'Зарубіжна література': 'zar-lit', 'Світова література': 'zar-lit',
@@ -158,7 +158,7 @@
   const bannerHtml = () => saved ? '' : `
     <section class="mb-hero" aria-label="Вибери свої підручники">
       <div class="mb-fan" aria-hidden="true">${FAN.map((id, i) => `<img src="${COVER(id)}" alt="" style="--i:${i - 2}" width="110" height="148" decoding="async">`).join('')}</div>
-      <div class="mb-hero-t"><h2>Вибери свої підручники</h2><p>${DONE.join(' і ')} клас. Познач свої предмети й книжки, і на головній будуть тільки вони.</p>
+      <div class="mb-hero-t"><h2>Вибери свої підручники</h2><p>${DONE.join(', ').replace(/, (\d+)$/, ' і $1')} клас. Познач свої предмети й книжки, і на головній будуть тільки вони.</p>
         <button type="button" class="mb-btn big" data-mb-open>Вибрати книжки</button></div>
     </section>`;
   function homeHtml(all, card, groups, every = all) {

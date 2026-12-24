@@ -287,16 +287,12 @@
         const pt = document.getElementById(`em-pt-${slug}`);
         if (!pf || !pt) continue;
 
-        const nums = [...new Set(
-          Object.values(theses)
-            .map(t => { const m = t.title && t.title.match(/§\s*(\d+)/); return m ? +m[1] : null; })
-            .filter(Boolean)
-        )].sort((a, b) => a - b);
+        const { nums, sign } = window.P8.paras(theses, subjects.find(s => s.slug === slug));
 
         if (nums.length > 0) {
           nums.forEach(n => {
-            pf.add(new Option(`§ ${n}`, n));
-            pt.add(new Option(`§ ${n}`, n));
+            pf.add(new Option(`${sign} ${n}`, n));
+            pt.add(new Option(`${sign} ${n}`, n));
           });
           pt.value = nums[nums.length - 1];
         } else {
@@ -393,11 +389,7 @@
           pFrom = +document.getElementById(`em-pf-${slug}`)?.value || 1;
           pTo = +document.getElementById(`em-pt-${slug}`)?.value || pFrom;
         } else {
-          const nums = [...new Set(
-            Object.values(theses)
-              .map(t => { const m = t.title && t.title.match(/§\s*(\d+)/); return m ? +m[1] : null; })
-              .filter(Boolean)
-          )].sort((a, b) => a - b);
+          const { nums } = window.P8.paras(theses, book);
           if (nums.length > 0) {
             pFrom = nums[0];
             pTo = nums[nums.length - 1];
@@ -424,8 +416,8 @@
 
           // Додаємо мітку блоку предмета для кожного питання
           // § у заголовках тез є не в усіх книжках — тоді діапазон це сторінки
-          const hasPara = Object.values(cfg.theses || {}).some(t => /§\s*\d/.test(t?.title || ''));
-          const sectionBlock = `${hasPara ? '§' : 'с.'} ${cfg.pFrom}${cfg.pTo !== cfg.pFrom ? '–' + cfg.pTo : ''}`;
+          const para = window.P8.paras(cfg.theses, cfg.book);
+          const sectionBlock = `${para.nums.length ? para.sign : 'с.'} ${cfg.pFrom}${cfg.pTo !== cfg.pFrom ? '–' + cfg.pTo : ''}`;
           qs.forEach(q => {
             q.subjectBlock = cfg.book?.subject || slug;
             q.sectionBlock = sectionBlock;
@@ -675,13 +667,9 @@
       if (ptSel) ptSel.innerHTML = '';
       try {
         const data = await (await fetch(`${window.P8.dir(slug)}/theses.json`)).json();
-        const nums = [...new Set(
-          Object.values(data.pages || {})
-            .map(t => { const m = t.title && t.title.match(/§\s*(\d+)/); return m ? +m[1] : null; })
-            .filter(Boolean)
-        )].sort((a, b) => a - b);
+        const { nums, sign } = window.P8.paras(data.pages, subjects.find(s => s.slug === slug));
         if (nums.length) {
-          nums.forEach(n => { pfSel.add(new Option(`§ ${n}`, n)); if (ptSel) ptSel.add(new Option(`§ ${n}`, n)); });
+          nums.forEach(n => { pfSel.add(new Option(`${sign} ${n}`, n)); if (ptSel) ptSel.add(new Option(`${sign} ${n}`, n)); });
           if (ptSel && nums.length > 1) ptSel.value = nums[Math.min(4, nums.length - 1)];
         } else {
           const pc = subjects.find(s => s.slug === slug)?.pages || 200;

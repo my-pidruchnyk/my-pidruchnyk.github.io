@@ -20,11 +20,13 @@
   // page_scale 2 — PDF з розворотів: на одній сторінці PDF дві сторінки книжки («78–79»).
   const label = (b, i) => {
     if (b.page_offset == null) return String(i);
+    if (b.part2 && i >= b.part2) return `${i - b.part2 + 1} (ч. 2)`;   // книжка з двох частин: у другій нумерація знову з 1
     const s = b.page_scale || 1, p = s * i - b.page_offset;
     if (p < 1) return '';
     return s === 2 ? `${p}–${p + 1}` : String(p);
   };
   const fromLabel = (b, x) => (b.page_offset == null ? x : Math.floor((x + b.page_offset) / (b.page_scale || 1)));
+  const short = l => l.replace(/ \(ч\. 2\)$/, '');   // у вузькому полі — лише число
   const lastLabel = b => { const l = label(b, b.pages); return l.includes('–') ? l.split('–')[1] : l; };
 
   function parseHash() {
@@ -52,12 +54,14 @@
   const NEON = { 'Мови й література': '#00f0ff', 'Математика': '#ff2bd6', 'Природничі науки': '#7dff4d', 'Суспільство': '#ffe14d', 'Технології': '#ff8a3d', "Мистецтво й здоров'я": '#b77dff' };
   const ICON = {
     'ukr-mova': '✍️', 'ukr-lit': '📖', 'zar-lit': '🌍', english: '💬', algebra: '➗', geometria: '📐',
+    matematyka: '➗', pryroda: '🧬', istoriia: '🏰', etyka: '🤝',
     fizyka: '⚡', khimiia: '🧪', biolohiia: '🧬', heohrafiia: '🗺️', 'istoriia-ukr': '🏰', vsesvitnia: '🏛️',
     hromadianska: '🤝', pidpryiemnytstvo: '💰', informatyka: '💻', tekhnolohii: '🛠️', mystetstvo: '🎨', zdorovia: '🍎',
   };
   // знахідний відмінок для «Продовжимо …?» (з назвою в називному виходить «Продовжимо фізика?»)
   const ACC = {
     'ukr-mova': 'українську мову', 'ukr-lit': 'українську літературу', 'zar-lit': 'зарубіжну літературу', english: 'англійську',
+    matematyka: 'математику', pryroda: '«Пізнаємо природу»', istoriia: 'історію', etyka: 'етику',
     algebra: 'алгебру', geometria: 'геометрію', fizyka: 'фізику', khimiia: 'хімію', biolohiia: 'біологію', heohrafiia: 'географію',
     'istoriia-ukr': 'історію України', vsesvitnia: 'всесвітню історію', hromadianska: 'громадянську освіту',
     pidpryiemnytstvo: 'підприємництво', informatyka: 'інформатику', tekhnolohii: 'технології', mystetstvo: 'мистецтво', zdorovia: "«Здоров'я, безпека та добробут»",
@@ -70,17 +74,18 @@
   function renderHome() {
     window.Speech?.stop();     // повернулись на головну — читання конспекту зупиняємо
     window.Progress?.leave();  // і відлік «сторінку дочитано» теж
-    document.title = window.MyBooks.grade ? `Мій підручник — ${window.MyBooks.grade} клас` : 'Мій підручник — 8 і 9 клас';
+    document.title = window.MyBooks.grade ? `Мій підручник — ${window.MyBooks.grade} клас` : 'Мій підручник — 6, 8 і 9 клас';
     const all = state.books.subjects, every = window.P8.allBooks(state.books);
+    const mine = window.MyBooks.only(every);   // лічильники й «Продовжимо» — лише за своїми книжками
     const groups = new Map();
     for (const b of all) {
       if (!groups.has(b.group)) groups.set(b.group, []);
       groups.get(b.group).push(b);
     }
-    const nReady = all.filter(ready).length;
-    const nPages = all.reduce((s, b) => s + (b.pages || 0), 0);
+    const nReady = mine.filter(ready).length;
+    const nPages = mine.reduce((s, b) => s + (b.pages || 0), 0);
     // остання відкрита книжка (state 'recent' пише show()); закладка на обкладинці — теж закладка
-    const rb = every.find(b => b.slug === store.get('recent') && ready(b));
+    const rb = (window.MyBooks.grade ? mine : every).find(b => b.slug === store.get('recent') && ready(b));
     const rp = rb && Math.min(store.get('last:' + rb.slug) || 1, rb.pages);
     const hello = rb
       ? `<div><div class="cy-sys">// система готова · ${nReady} ${pl(nReady, 'підручник', 'підручники', 'підручників')} · ${num(nPages)} сторінок</div>
@@ -88,7 +93,7 @@
           <p>${label(rb, rp) ? `Закладка на сторінці ${label(rb, rp)}.` : 'Закладка на початку книжки.'} Тези вже чекають поруч.</p>
           <div class="cy-bar" role="progressbar" aria-label="Прочитано" aria-valuemin="0" aria-valuemax="${rb.pages}" aria-valuenow="${rp}"><i style="width:${Math.round(rp / rb.pages * 100)}%"></i></div></div>
         <button class="cy-go" data-slug="${esc(rb.slug)}">Продовжити →</button>`
-      : `<div><div class="cy-sys">// система готова · ${nReady} з ${all.length} підручників · ${num(nPages)} сторінок</div>
+      : `<div><div class="cy-sys">// система готова · ${nReady} з ${mine.length} підручників · ${num(nPages)} сторінок</div>
           <h2>Привіт! Обери <span>предмет</span><i class="cy-cur" aria-hidden="true"></i></h2>
           <p>Ліворуч сторінка підручника, праворуч короткі тези саме цієї сторінки.</p></div>
         <button class="cy-go" id="to-list">До предметів ↓</button>`;
@@ -303,7 +308,7 @@
           <nav class="pager" aria-label="Сторінки">
             <button id="prev" aria-label="Попередня сторінка">‹</button>
             <input id="pnum" type="text" inputmode="numeric" aria-label="Номер сторінки, як надруковано в підручнику">
-            <span class="of">з ${lastLabel(b)}</span>
+            ${b.part2 ? '<button class="of part" id="part" type="button"></button>' : `<span class="of">з ${lastLabel(b)}</span>`}
             <button id="next" aria-label="Наступна сторінка">›</button>
           </nav>
         </header>
@@ -330,7 +335,8 @@
     $('btn-teacher-reader')?.addEventListener('click', () => window.TeacherAuth?.openAuthModal());
     $('prev').onclick = $('hitl').onclick = $('zprev').onclick = () => turn(-1);
     $('next').onclick = $('hitr').onclick = $('znext').onclick = () => turn(1);
-    $('pnum').onchange = e => { const x = parseInt(e.target.value, 10); show(Number.isFinite(x) ? fromLabel(b, x) : state.page, 0); };
+    $('pnum').onchange = e => { const v = e.target.value, x = parseInt(v, 10), two = b.part2 && (/ч/i.test(v) ? /ч\D*2/i.test(v) : state.page >= b.part2);
+      show(Number.isFinite(x) ? (two ? x + b.part2 - 1 : fromLabel(b, x)) : state.page, 0); };
     // конспект: згорнути/розгорнути (лишається смужка-поле, по якій його відкривають знову) і розмір шрифту
     $('nbtoggle').onclick = () => { store.set('nbClosed', !store.get('nbClosed')); applyNotebook(); };
     $('notes').addEventListener('click', e => {
@@ -424,7 +430,15 @@
     img.alt = `${b.subject}, сторінка ${lb || n}`;
     window.PageTr?.show(b, n);
     const pn = document.getElementById('pnum');
-    pn.value = lb;
+    pn.value = short(lb);
+    const pt = document.getElementById('part');
+    if (pt) {   // підручник із двох частин: яка зараз і перехід до іншої
+      const second = n >= b.part2;
+      pt.textContent = `ч. ${second ? 2 : 1} ⇄`;
+      pt.title = second ? 'Перейти до частини 1' : 'Перейти до частини 2';
+      pt.setAttribute('aria-label', `Частина ${second ? 2 : 1}. ${pt.title}`);
+      pt.onclick = () => show(second ? 1 : b.part2, 0);
+    }
     pn.placeholder = lb ? '' : 'обкл.';
     document.getElementById('prev').disabled = document.getElementById('zprev').disabled = n <= 1;
     document.getElementById('next').disabled = document.getElementById('znext').disabled = n >= b.pages;
@@ -448,7 +462,7 @@
     window.Speech?.stop();   // нова сторінка — старий конспект більше не читаємо
     const el = document.getElementById('nbbody');
     const n = state.page, t = state.theses[String(n)], lb = label(state.book, n);
-    let html = `<div class="nb-page${lb.includes("–") ? " wide" : ""}" aria-label="Сторінка ${lb || n}">${lb || '·'}</div>`;
+    let html = `<div class="nb-page${lb.includes("–") ? " wide" : ""}" aria-label="Сторінка ${lb || n}">${short(lb) || '·'}</div>`;
     const font = `<span class="nb-font" role="group" aria-label="Розмір шрифту конспекту">
         <button data-fs="-1" aria-label="Зменшити шрифт конспекту">A−</button><button data-fs="1" aria-label="Збільшити шрифт конспекту">A+</button></span>`;
     // 🔊 «Слухати» — читає конспект уголос (assets/speech.js); лише коли на сторінці є тези

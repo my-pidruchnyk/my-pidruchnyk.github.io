@@ -107,7 +107,7 @@
   window.addEventListener('storage', e => { if (e.key === 'p8:' + MB_KEY) MistakeBank.notify(); });
 
   // «95» → «Сторінка 95» / «с. 95»; «58–59» → «Сторінки 58–59»; «§ 1 – § 3» лишається як є
-  const pageTag = (l, short) => !/^\d+(–\d+)?$/.test(l) ? l : short ? `с. ${l}` : `${l.includes('–') ? 'Сторінки' : 'Сторінка'} ${l}`;
+  const pageTag = (l, short) => !/^\d+(–\d+)?( \(ч\. 2\))?$/.test(l) ? l : short ? `с. ${l}` : `${l.includes('–') ? 'Сторінки' : 'Сторінка'} ${l}`;
 
   function shortText(text, max = 68) {
     if (!text) return '';
@@ -163,7 +163,7 @@
       const n = parseInt(m[0], 10);
       const steps = m[0].length === 4 ? [10, 20, 30, 50] : n >= 20 ? [2, 3, 5, 10] : [1, 2, 3];
       let v = n + (Math.random() < 0.5 ? -1 : 1) * steps[Math.floor(Math.random() * steps.length)];
-      if (v < 0 || v === n) v = n + steps[0];
+      if (v < 1 || v === n) v = n + steps[0];   // нуля не робимо: «точка –0» — безглуздя
       const repl = String(v);
       return { text: pt.slice(0, m.index) + repl + pt.slice(m.index + m[0].length), swappedFrom: m[0], swappedTo: repl };
     }
@@ -217,12 +217,14 @@
     const fillerTerms = fallbackTerms.filter(fb => !poolTerms.some(t => t.term === fb.term));
 
     const cTerms = shuffle(curTerms);
-    const pTerms = shuffle(poolTerms);
+    // решта книжки приходить за віддаленістю від теми: перемішуємо порціями, щоб добір ішов із найближчих сторінок
+    const near = list => { const out = []; for (let i = 0; i < list.length; i += 24) out.push(...shuffle(list.slice(i, i + 24))); return out; };
+    const pTerms = near(poolTerms);
     const distTerms = () => shuffle(pTerms).concat(shuffle(fillerTerms));  // джерело неправильних варіантів
     curPoints = curPoints.map(cleanPoint).filter(isFact);
     poolPoints = poolPoints.map(cleanPoint).filter(isFact);
     const cPoints = shuffle(curPoints);
-    const pPoints = shuffle(poolPoints);
+    const pPoints = near(poolPoints);
     const cFormulas = shuffle(curFormulas);
     const pFormulas = shuffle(poolFormulas);
 
@@ -272,7 +274,7 @@
 
     // Без «запасних» загальних слів (Енергія, Рівняння…): вони потрапляли в тести не з того предмета.
     // Якщо однослівних термінів замало — відкритих завдань буде менше, решту доберуть інші типи.
-    for (const item of shuffle(singleWordTerms)) {
+    for (const item of singleWordTerms) {
       if (questions.filter(q => q.type === 'input').length >= targetOpen || questions.length >= TARGET_COUNT) break;
       const termWord = item.term.trim();
       const qTitle = `Завдання з короткою відповіддю:\nВкажіть науковий термін, що означає: «${shortText(item.def, 220)}».\n(Запишіть відповідь одним словом)`;
@@ -517,11 +519,10 @@
     const toNum = parseInt(pTo, 10) || fromNum;
 
     const rangePages = [];
-    const paras = t => [...String(t?.title || '').matchAll(/§\s*(\d+)/g)].map(m => +m[1]);   // на сторінці може бути два параграфи
-    const hasPara = Object.values(allTheses).some(t => paras(t).length);   // якщо в книжці є параграфи, діапазон — це вони, а не сторінки
+    const para = window.P8.paras(allTheses, book), hasPara = para.nums.length > 0;   // якщо в книжці є параграфи, діапазон — це вони, а не сторінки
     for (const [pStr, t] of Object.entries(allTheses)) {
       if (!t) continue;
-      const nums = hasPara ? paras(t) : [parseInt(pStr, 10)];
+      const nums = hasPara ? para.of[pStr] || [] : [parseInt(pStr, 10)];
       if (nums.some(n => n >= fromNum && n <= toNum)) rangePages.push(t);
     }
 
@@ -541,7 +542,11 @@
     const poolPoints = [];
     const poolFormulas = [];
     const facts = factPages(Object.values(allTheses), 40);
-    for (const t of Object.values(allTheses)) {
+    // спершу вже вивчене (сторінки перед темою, від найближчих), потім наступні
+    const at = rangePages.length ? Object.keys(allTheses).map(Number).filter(n => rangePages.includes(allTheses[n])) : [1], lo = Math.min(...at);
+    const order = Object.keys(allTheses).map(Number).sort((a, b) => (a > lo) - (b > lo) || Math.abs(a - lo) - Math.abs(b - lo));
+    for (const n of order) {
+      const t = allTheses[n];
       if (!t) continue;
       if (Array.isArray(t.terms)) for (const item of t.terms) if (item.term && item.def) poolTerms.push(item);
       if (Array.isArray(t.points) && facts.has(t)) for (const pt of t.points) if (pt && pt.length > 15) poolPoints.push(pt);
@@ -1338,29 +1343,20 @@
           currentTheses = data.pages || {};
 
           // Знаходимо параграфи з позначкою §
-          const pNums = [];
-          for (const t of Object.values(currentTheses)) {
-            if (t.title) {
-              const m = t.title.match(/§\s*(\d+)/);
-              if (m) pNums.push(parseInt(m[1], 10));
-            }
-          }
+          const { nums: pNums, sign } = window.P8.paras(currentTheses, currentBook);
 
           fromSelect.innerHTML = '';
           toSelect.innerHTML = '';
 
           if (pNums.length) {
-            const minP = 1;
-            const maxP = Math.max(...pNums);
-
-            for (let i = minP; i <= maxP; i++) {
-              fromSelect.add(new Option(`§ ${i}`, String(i)));
-              toSelect.add(new Option(`§ ${i}`, String(i)));
+            for (const i of pNums) {
+              fromSelect.add(new Option(`${sign} ${i}`, String(i)));
+              toSelect.add(new Option(`${sign} ${i}`, String(i)));
             }
 
-            fromSelect.value = String(minP);
-            toSelect.value = String(Math.min(minP + 4, maxP));
-            statsText.textContent = `Доступно ${maxP} параграфів · Формат: 12 питань з 4 варіантами (А, Б, В, Г)`;
+            fromSelect.value = String(pNums[0]);
+            toSelect.value = String(pNums[Math.min(4, pNums.length - 1)]);
+            statsText.textContent = `Доступно ${window.P8.plural(pNums.length, sign === '§' ? 'параграф' : 'пункт', sign === '§' ? 'параграфи' : 'пункти', sign === '§' ? 'параграфів' : 'пунктів')} · Формат: 12 питань з 4 варіантами (А, Б, В, Г)`;
           } else {
             // Предмети без позначки § (за темами / сторінками)
             const pagesCount = currentBook?.pages || 200;

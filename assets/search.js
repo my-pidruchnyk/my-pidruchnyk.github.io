@@ -22,6 +22,7 @@
 
   const label = (b, i) => {         // та сама формула, що label() в app.js
     if (b.page_offset == null) return String(i);
+    if (b.part2 && i >= b.part2) return `${i - b.part2 + 1} (ч. 2)`;   // книжка з двох частин: у другій нумерація знову з 1
     const s = b.page_scale || 1, p = s * i - b.page_offset;
     if (p < 1) return '';
     return s === 2 ? `${p}–${p + 1}` : String(p);
