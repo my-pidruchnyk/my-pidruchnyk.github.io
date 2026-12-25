@@ -9,7 +9,7 @@
      «Зберегти в телефоні» (assets/offline.js), лежить окремо в p8-book-<slug> і не підрізається.
    Голос (assets/voice) і розпізнавання (assets/vendor/tesseract) мають свої кеші — тут не дублюємо.
    Нова версія сайту → змінити VERSION, щоб прибрати старий кеш файлів. */
-const VERSION = '25.2';
+const VERSION = '25.3';
 const APP = 'p8-app-' + VERSION;      // оболонка: index.html, скрипти, стилі, іконки
 const DATA = 'p8-data';               // books.json, theses/text/translation.json
 const PAGES = 'p8-pages';             // картинки сторінок
@@ -29,7 +29,19 @@ button{border:0;border-radius:14px;padding:14px 22px;font-size:16px;font-weight:
 <button onclick="location.reload()">Спробувати знову</button></div></body></html>`;
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(APP).then(c => c.addAll(['/', '/assets/icons/icon-192.png'])).catch(() => {}).then(() => self.skipWaiting()));
+  // разом зі сторінкою зберігаємо й усі її скрипти та стилі: інакше після оновлення (старий кеш прибрано)
+  // сайт без інтернету не відкривався, доки його ще раз не відкриють із мережею
+  e.waitUntil((async () => {
+    try {
+      const c = await caches.open(APP);
+      const res = await fetch('/', { cache: 'no-cache' });
+      if (!res.ok) throw new Error(res.status);
+      const html = await res.clone().text();
+      const files = [...new Set([...html.matchAll(/(?:src|href)="(assets\/[^"]+\?v=[^"]+)"/g)].map(m => '/' + m[1]))];
+      await Promise.allSettled([c.put('/', res), ...['/assets/icons/icon-192.png', ...files].map(f => c.add(f))]);
+    } catch { /* немає мережі чи місця — збережеться під час звичайного відкриття */ }
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
