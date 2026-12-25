@@ -45,7 +45,7 @@
   if (!saved?.b?.length || !DONE.includes(saved.g)) saved = null;
   let step = 1, draft = null, data = null, more = {}, seq = 0;
   const cat = {};
-  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=25.4`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=25.5`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     // показуємо лише книжки, які вже можна відкрити
     .then(d => ({ ...d, subjects: d.subjects.map(x => ({ ...x, b: x.b.filter(b => b.slug) })).filter(x => x.b.length) }));
   // Книжки, вибрані до того, як вони з’явились на сайті, не мають slug: беремо його з каталогу.

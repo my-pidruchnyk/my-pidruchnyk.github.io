@@ -89,7 +89,7 @@
     const rp = rb && Math.min(store.get('last:' + rb.slug) || 1, rb.pages);
     const hello = rb
       ? `<div><div class="cy-sys">// система готова · ${nReady} ${pl(nReady, 'підручник', 'підручники', 'підручників')} · ${num(nPages)} сторінок</div>
-          <h2>Привіт! Продовжимо <span>${esc(ACC[base(rb.slug)] || rb.subject)}</span>?<i class="cy-cur" aria-hidden="true"></i></h2>
+          <h2>Привіт! Продовжимо <span>${esc(ACC[base(rb.slug)] || rb.subject)}</span>${window.MyBooks.grade ? '' : ` (${window.P8.gradeOf(rb).replace(" ", "\u00a0")})`}?<i class="cy-cur" aria-hidden="true"></i></h2>
           <p>${label(rb, rp) ? `Закладка на сторінці ${label(rb, rp)}.` : 'Закладка на початку книжки.'} Тези вже чекають поруч.</p>
           <div class="cy-bar" role="progressbar" aria-label="Прочитано" aria-valuemin="0" aria-valuemax="${rb.pages}" aria-valuenow="${rp}"><i style="width:${Math.round(rp / rb.pages * 100)}%"></i></div></div>
         <button class="cy-go" data-slug="${esc(rb.slug)}">Продовжити →</button>`
