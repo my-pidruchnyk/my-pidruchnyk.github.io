@@ -2,14 +2,14 @@
    На головній лишаються тільки вибрані книжки. Поки не вибрано — кілька випадкових і підказка про шестерню.
    Список книжок: catalog/<клас>.json (tools/build_catalog.py), обкладинки: catalog/covers/<id>.webp.
    Вибір: localStorage p8:mybooks = {g: клас, s: [предмети], b: [{id, s, t, a, y, slug?}]}.
-   slug є в книжок, які вже можна читати на сайті; решта позначені «Готуємо». */
+   slug є в книжок, які вже можна читати на сайті; інших меню не показує (fresh() замінює вибрані раніше). */
 (() => {
   'use strict';
   const { esc, store, pl } = window.P8;
   const COVER = id => `catalog/covers/${id}.webp`;
   // класи, які вже є на сайті; інших не показуємо ніде. Новий клас готовий → додати його сюди
   const DONE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
-  const FEW = 6, MORE = 12;     // скільки старих видань показати, якщо нових немає; скільки додає «Показати ще»
+  const FEW = 6, MORE = 12;     // скільки книжок показати одразу; скільки додає «Показати ще»
   const EMB = {
     'Українська мова': 'ukr-mova', 'Українська література': 'ukr-lit', 'Зарубіжна література': 'zar-lit', 'Світова література': 'zar-lit',
     'Література': 'ukr-lit', 'Літературне читання': 'ukr-lit', 'Рідна мова': 'ukr-mova', 'Мови національних меншин': 'letters',
@@ -45,7 +45,29 @@
   if (!saved?.b?.length || !DONE.includes(saved.g)) saved = null;
   let step = 1, draft = null, data = null, more = {}, seq = 0;
   const cat = {};
-  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=25.3`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=25.4`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+    // показуємо лише книжки, які вже можна відкрити
+    .then(d => ({ ...d, subjects: d.subjects.map(x => ({ ...x, b: x.b.filter(b => b.slug) })).filter(x => x.b.length) }));
+  // Книжки, вибрані до того, як вони з’явились на сайті, не мають slug: беремо його з каталогу.
+  // Якщо саме цієї книжки на сайті немає — ставимо підручник з того самого предмета й класу.
+  async function fresh() {
+    if (!saved?.b.some(b => !b.slug)) return;
+    const was = saved, d = await load(was.g).catch(() => null);
+    if (!d || saved !== was) return;
+    const out = [], add = b => { if (!out.some(x => x.id === b.id)) out.push(b); };
+    let swapped = 0;
+    for (const b of was.b) {
+      if (b.slug) { add(b); continue; }
+      const list = d.subjects.find(x => x.s === b.s)?.b || [], same = list.find(x => x.id === b.id);
+      if (!same) swapped++;
+      const n = same || list[0];
+      if (n) add({ id: n.id, s: b.s, t: n.t, a: n.a, y: n.y, slug: n.slug });
+    }
+    saved = out.length ? { g: was.g, s: was.s.filter(s => out.some(b => b.s === s)), b: out } : null;
+    store.set('mybooks', saved);
+    dispatchEvent(new CustomEvent('p8:books', { detail: { scroll: false } }));
+    if (swapped) window.P8.say('Деяких вибраних книжок немає на сайті. Ми показали підручники, які вже можна читати. Змінити вибір можна в «Мої підручники».');
+  }
   const start = () => {
     draft = saved ? { g: saved.g, s: [...saved.s], b: saved.b.map(b => ({ ...b })) } : { g: null, s: [], b: [] };
     step = 1; more = {};
@@ -67,16 +89,15 @@
           <span class="em-in" aria-hidden="true">${em(s, 28)}</span><b>${esc(s)}</b><i class="mb-ok" aria-hidden="true">✓</i></button>`).join('')}</div>
       ${foot()}`;
     return `${head(3, 'За якими книжками ти вчишся?')}
-      <p class="set-hint">Звір обкладинку й автора зі своєю книжкою. Якщо її не видно, натисни «Показати ще».</p>
+      <p class="set-hint">Тут книжки, які вже є на сайті. Якщо в тебе підручник іншого автора, бери цей: клас і предмет ті самі, але порядок тем може відрізнятися.</p>
       ${data.subjects.filter(x => draft.s.includes(x.s)).map(x => `<section class="mb-sec" style="${sc(x.s)}" data-sec="${esc(x.s)}">${sec(x)}</section>`).join('')}
       ${foot()}`;
   }
   const picked = id => draft.b.some(b => b.id === id);
   function sec({ s, b }) {
-    const fresh = b.filter(x => !x.old).length;
     // вибрана раніше стара книжка теж має бути видна
     const last = b.reduce((m, x, i) => (picked(x.id) ? i + 1 : m), 0);
-    const n = Math.min(b.length, Math.max(fresh || FEW, last) + (more[s] || 0)), rest = b.length - n;
+    const n = Math.min(b.length, Math.max(FEW, last) + (more[s] || 0)), rest = b.length - n;
     return `<h5><span class="em-in" aria-hidden="true">${em(s, 26)}</span>${esc(s)}</h5>
       <div class="mb-books">${b.slice(0, n).map(x => `
         <button type="button" class="mb-book" data-b="${x.id}" aria-pressed="${picked(x.id)}">
@@ -104,7 +125,10 @@
     more = {};
     const el = box();
     el.querySelectorAll('.mb-grade').forEach(x => x.setAttribute('aria-pressed', x.dataset.g === String(g)));
-    try { const d = await load(g); if (my !== seq || !box()) return; data = d; step = 2; draw(); }
+    try { const d = await load(g); if (my !== seq || !box()) return; data = d;
+      draft.s = draft.s.filter(s => d.subjects.some(x => x.s === s));
+      draft.b = draft.b.filter(b => d.subjects.some(x => x.b.some(y => y.id === b.id)));
+      step = 2; draw(); }
     catch { if (my === seq && box()) window.P8.say('Не вдалося завантажити список книжок. Перевір інтернет і спробуй ще раз.'); }
   }
   function finish() {
@@ -170,7 +194,7 @@
           const r = b.slug && every.find(x => x.slug === b.slug);
           return `<button class="cy-card mb-card" style="${sc(b.s)}" ${r ? `data-slug="${esc(b.slug)}"` : `data-soon="${b.slug ? 'off' : ''}"`}>
             <img class="mb-pic" src="${COVER(b.id)}" alt="" width="84" height="114" loading="lazy" decoding="async">
-            <span><b>${esc(b.s)}</b><span class="cy-meta"><span>${esc([b.a, b.y || ''].filter(Boolean).join(' · '))}</span>${r ? card.res(r) : `<span class="mb-soon">${b.slug ? 'Тимчасово немає' : 'Готуємо'}</span>`}</span></span>
+            <span><b>${esc(b.s)}</b><span class="cy-meta"><span>${esc([b.a, b.y || ''].filter(Boolean).join(' · '))}</span>${r ? card.res(r) : `<span class="mb-soon">${b.slug ? 'Тимчасово немає' : 'Немає на сайті'}</span>`}</span></span>
             ${r ? '<span class="cy-arr" aria-hidden="true">→</span>' : ''}</button>`;
         }).join('')}</div>
         <div class="mb-tip slim"><p>Не та книжка чи новий клас? Вибір можна змінити будь-коли.</p><button type="button" class="mb-btn" data-mb-open>Змінити книжки</button></div>
@@ -186,9 +210,10 @@
     if (e.target.closest('[data-mb-open]')) window.SiteThemes?.openSet('books');
     else if (e.target.closest('[data-mb-all]')) { store.set('mybooks-all', 1); dispatchEvent(new CustomEvent('p8:books', { detail: { scroll: true } })); }
     else if (e.target.closest('[data-soon="off"]')) window.P8.say('Цієї книжки зараз немає на сайті. Твої закладки й нотатки збережено.');
-    else if (e.target.closest('[data-soon]')) window.P8.say('Цю книжку ще готуємо: сторінки, конспект і тести з’являться згодом. Вона вже у твоєму списку, тож вибирати її знову не треба.');
+    else if (e.target.closest('[data-soon]')) window.P8.say('Цієї книжки немає на сайті. Натисни «Змінити книжки» й вибери ту, яку вже можна читати.');
   });
 
+  setTimeout(fresh, 0);
   window.MyBooks = {
     html, homeHtml, bannerHtml,
     has: slug => !!saved?.b.some(b => b.slug === slug),
