@@ -93,7 +93,7 @@
     'biolohiia', 'heohrafiia', 'istoriia-ukr', 'vsesvitnia', 'hromadianska', 'pidpryiemnytstvo', 'informatyka',
     'tekhnolohii', 'mystetstvo', 'zdorovia', 'tests', 'sr', 'kr', 'exams', 'marks', 'mistakes'];
   // предмети 5–6 класів, що беруть значок рідного предмета
-  const ALIAS = { matematyka: 'algebra', pryroda: 'biolohiia', istoriia: 'istoriia-ukr', etyka: 'heart' };
+  const ALIAS = { matematyka: 'algebra', pryroda: 'biolohiia', istoriia: 'istoriia-ukr', etyka: 'heart', zakhyst: 'shield' };
   function Emblem(name, size = 44) {
     name = String(name).replace(/-\d+$/, '');   // 'biolohiia-9' → емблема біології
     name = ALIAS[name] || name;
@@ -136,7 +136,7 @@
   // 🔥 — не медаль, а справжній живий вогонь: 8 кадрів полум'я (намальовані Gemini, фон прибрано),
   // зібрані в анімований WebP з прозорим тлом (assets/icons/fire.webp, ≈40 КБ).
   function Fire(size = 20) {
-    return `<img class="fire" src="assets/icons/fire.webp?v=24.3" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
+    return `<img class="fire" src="assets/icons/fire.webp?v=24.4" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
   }
   window.Fire = Fire;
   const RX = /\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu;
