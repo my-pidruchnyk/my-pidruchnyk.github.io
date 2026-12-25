@@ -266,6 +266,67 @@
   ],
   "more": [
     {
+      "slug": "ukr-mova-2",
+      "grade": 2,
+      "subject": "Українська мова",
+      "group": "Мови й література",
+      "color": "#2f6db3",
+      "pages": 298,
+      "source": "Українська мова та читання (Наумчук) 2 клас 2019, 2025 - 1 частина.pdf + Українська мова та читання (Наумчук) 2 клас 2019, 2025 - 2 частина.pdf",
+      "source_sha256": "69fb97dbfb8379e3c6e7375d7e6193292b702f9c4e4e95d97b73d7ebfb13e585 + 8a46b6c1cea87130d7b4eea49ab56429250bc744882ab575ed366053d0731f1b",
+      "extracted": "2026-12-25",
+      "page_offset": null
+    },
+    {
+      "slug": "english-2",
+      "grade": 2,
+      "subject": "Англійська мова",
+      "group": "Мови й література",
+      "color": "#0f766e",
+      "pages": 123,
+      "source": "Англійська мова (Карпюк) 2 клас 2024.pdf",
+      "source_sha256": "1d9370391dc6bd5bf1d2b1e9f5639cb502ad2400cb19b81d84214de8773af8e4",
+      "extracted": "2026-12-25",
+      "page_offset": 2
+    },
+    {
+      "slug": "matematyka-2",
+      "grade": 2,
+      "subject": "Математика",
+      "group": "Математика",
+      "color": "#4338ca",
+      "pages": 147,
+      "source": "Математика (Істер) 2 клас 2025.pdf",
+      "source_sha256": "6f484794228cd65d0d5c9e573f1691b49a3d6f5751028ee4e964b558d999bb07",
+      "extracted": "2026-12-25",
+      "page_offset": 0
+    },
+    {
+      "slug": "yads-2",
+      "grade": 2,
+      "subject": "Я досліджую світ",
+      "group": "Природничі науки",
+      "color": "#0f766e",
+      "pages": 296,
+      "source": "Я досліджую світ (Гільберг, Тарнавська, Павич) 2 клас 2024 - 1 частина.pdf + Я досліджую світ (Гільберг, Тарнавська, Павич) 2 клас 2024 - 2 частина.pdf",
+      "source_sha256": "c20a302bc47163147f965f825159b88acd254fe1a2e4860eb972216382d4f41f + 675d23206617bb3f34ed5aead97c506f05219307c65c74e2a33826a888d476d8",
+      "extracted": "2026-12-25",
+      "page_offset": null
+    },
+    {
+      "slug": "mystetstvo-2",
+      "grade": 2,
+      "subject": "Мистецтво",
+      "group": "Мистецтво й здоров'я",
+      "color": "#be185d",
+      "pages": 117,
+      "source": "Мистецтво (Масол, Гайдамака, Колотило) 2 клас 2024.pdf",
+      "source_sha256": "16b3600d3ef90d4a1a96152d240cfca7bf887630a4896549491f2a0f147b4d97",
+      "extracted": "2026-12-25",
+      "page_offset": 4,
+      "para": "Урок"
+    },
+    {
       "slug": "ukr-mova-3",
       "grade": 3,
       "subject": "Українська мова",

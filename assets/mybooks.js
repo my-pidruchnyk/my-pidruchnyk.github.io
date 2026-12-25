@@ -8,7 +8,7 @@
   const { esc, store, pl } = window.P8;
   const COVER = id => `catalog/covers/${id}.webp`;
   // класи, які вже є на сайті; інших не показуємо ніде. Новий клас готовий → додати його сюди
-  const DONE = [3, 4, 5, 6, 7, 8, 9, 10, 11];
+  const DONE = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   const FEW = 6, MORE = 12;     // скільки старих видань показати, якщо нових немає; скільки додає «Показати ще»
   const EMB = {
     'Українська мова': 'ukr-mova', 'Українська література': 'ukr-lit', 'Зарубіжна література': 'zar-lit', 'Світова література': 'zar-lit',
@@ -45,7 +45,7 @@
   if (!saved?.b?.length || !DONE.includes(saved.g)) saved = null;
   let step = 1, draft = null, data = null, more = {}, seq = 0;
   const cat = {};
-  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=24.8`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=24.9`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const start = () => {
     draft = saved ? { g: saved.g, s: [...saved.s], b: saved.b.map(b => ({ ...b })) } : { g: null, s: [], b: [] };
     step = 1; more = {};
