@@ -266,6 +266,67 @@
   ],
   "more": [
     {
+      "slug": "bukvar-1",
+      "grade": 1,
+      "subject": "Українська мова",
+      "group": "Мови й література",
+      "color": "#2f6db3",
+      "pages": 228,
+      "source": "Українська мова. Буквар (Захарійчук) 1 клас 2025 - 1 частина.pdf + Українська мова. Буквар (Захарійчук) 1 клас 2025 - 2 частина.pdf",
+      "source_sha256": "654338ffb5cc1b560ae1c91404e0fce36b988888480634c90ddbe78e21dd590f + be6646a6c2806dd9a97c003b69403f5c71faa7588609fa0aa51a384135d481a7",
+      "extracted": "2026-12-25",
+      "page_offset": null
+    },
+    {
+      "slug": "english-1",
+      "grade": 1,
+      "subject": "Англійська мова",
+      "group": "Мови й література",
+      "color": "#0f766e",
+      "pages": 115,
+      "source": "Англійська мова (Карпюк) 1 клас 2024.pdf",
+      "source_sha256": "407d87d5544df025300d906462b58975eeeeced58c81a3aef0a8c7382431c8a0",
+      "extracted": "2026-12-25",
+      "page_offset": 2
+    },
+    {
+      "slug": "matematyka-1",
+      "grade": 1,
+      "subject": "Математика",
+      "group": "Математика",
+      "color": "#4338ca",
+      "pages": 165,
+      "source": "Математика (Істер) 1 клас 2025.pdf",
+      "source_sha256": "3b5737972485758ef58ef9b535aeb39cba29c49c153048e446839ad1aea309f4",
+      "extracted": "2026-12-25",
+      "page_offset": 0
+    },
+    {
+      "slug": "yads-1",
+      "grade": 1,
+      "subject": "Я досліджую світ",
+      "group": "Природничі науки",
+      "color": "#0f766e",
+      "pages": 234,
+      "source": "Я досліджую світ (Гільберг) 1 клас 2024 - 1 частина.pdf + Я досліджую світ (Гільберг) 1 клас 2024 - 2 частина.pdf",
+      "source_sha256": "328cb025b5d1d1d30d341a021fd02be5425c2002e49226b4fd514397c2e5d82e + e3d93a330545fd8ca5b307c2385ee39930c0325ef77202b5f84f5e4655d4f55a",
+      "extracted": "2026-12-25",
+      "page_offset": null
+    },
+    {
+      "slug": "mystetstvo-1",
+      "grade": 1,
+      "subject": "Мистецтво",
+      "group": "Мистецтво й здоров'я",
+      "color": "#be185d",
+      "pages": 133,
+      "source": "Мистецтво (Масол) 1 клас 2024.pdf",
+      "source_sha256": "8fe1a3c67ca8dbb297c6ff33aaf6187f1d3ef7f55d7fb4bb124cbbaeaa9139a3",
+      "extracted": "2026-12-25",
+      "page_offset": 4,
+      "para": "Урок"
+    },
+    {
       "slug": "ukr-mova-2",
       "grade": 2,
       "subject": "Українська мова",
