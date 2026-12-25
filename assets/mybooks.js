@@ -45,7 +45,7 @@
   if (!saved?.b?.length || !DONE.includes(saved.g)) saved = null;
   let step = 1, draft = null, data = null, more = {}, seq = 0;
   const cat = {};
-  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=25.0`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=25.1`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const start = () => {
     draft = saved ? { g: saved.g, s: [...saved.s], b: saved.b.map(b => ({ ...b })) } : { g: null, s: [], b: [] };
     step = 1; more = {};
@@ -158,7 +158,7 @@
   const bannerHtml = () => saved ? '' : `
     <section class="mb-hero" aria-label="Вибери свої підручники">
       <div class="mb-fan" aria-hidden="true">${FAN.map((id, i) => `<img src="${COVER(id)}" alt="" style="--i:${i - 2}" width="110" height="148" decoding="async">`).join('')}</div>
-      <div class="mb-hero-t"><h2>Вибери свої підручники</h2><p>${DONE.join(', ').replace(/, (\d+)$/, ' і $1')} клас. Познач свої предмети й книжки, і на головній будуть тільки вони.</p>
+      <div class="mb-hero-t"><h2>Вибери свої підручники</h2><p>${DONE[0]}–${DONE.at(-1)} клас. Познач свої предмети й книжки, і на головній будуть тільки вони.</p>
         <button type="button" class="mb-btn big" data-mb-open>Вибрати книжки</button></div>
     </section>`;
   function homeHtml(all, card, groups, every = all) {
