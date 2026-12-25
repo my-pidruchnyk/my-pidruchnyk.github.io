@@ -45,7 +45,7 @@
   if (!saved?.b?.length || !DONE.includes(saved.g)) saved = null;
   let step = 1, draft = null, data = null, more = {}, seq = 0;
   const cat = {};
-  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=25.1`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
+  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=25.2`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); });
   const start = () => {
     draft = saved ? { g: saved.g, s: [...saved.s], b: saved.b.map(b => ({ ...b })) } : { g: null, s: [], b: [] };
     step = 1; more = {};
@@ -154,7 +154,7 @@
     return mix.map(s => list.find(b => b.slug === s)).filter(Boolean);
   };
   // великий банер угорі головної — поки книжки не вибрано
-  const FAN = ['9-16f48612', '8-d2327c51', '9-7adf2415', '8-1afc7a06', '9-4af66afc'];
+  const FAN = ['9-16f48612', '8-d2327c51', '9-7adf2415', '8-1afc7a06', '9-8f420c20'];
   const bannerHtml = () => saved ? '' : `
     <section class="mb-hero" aria-label="Вибери свої підручники">
       <div class="mb-fan" aria-hidden="true">${FAN.map((id, i) => `<img src="${COVER(id)}" alt="" style="--i:${i - 2}" width="110" height="148" decoding="async">`).join('')}</div>
@@ -168,9 +168,9 @@
         <h3>Мої підручники · ${saved.g} клас</h3>
         <div class="cy-grid">${saved.b.map(b => {
           const r = b.slug && every.find(x => x.slug === b.slug);
-          return `<button class="cy-card mb-card" style="${sc(b.s)}" ${r ? `data-slug="${esc(b.slug)}"` : 'data-soon'}>
+          return `<button class="cy-card mb-card" style="${sc(b.s)}" ${r ? `data-slug="${esc(b.slug)}"` : `data-soon="${b.slug ? 'off' : ''}"`}>
             <img class="mb-pic" src="${COVER(b.id)}" alt="" width="84" height="114" loading="lazy" decoding="async">
-            <span><b>${esc(b.s)}</b><span class="cy-meta"><span>${esc([b.a, b.y || ''].filter(Boolean).join(' · '))}</span>${r ? card.res(r) : '<span class="mb-soon">Готуємо</span>'}</span></span>
+            <span><b>${esc(b.s)}</b><span class="cy-meta"><span>${esc([b.a, b.y || ''].filter(Boolean).join(' · '))}</span>${r ? card.res(r) : `<span class="mb-soon">${b.slug ? 'Тимчасово немає' : 'Готуємо'}</span>`}</span></span>
             ${r ? '<span class="cy-arr" aria-hidden="true">→</span>' : ''}</button>`;
         }).join('')}</div>
         <div class="mb-tip slim"><p>Не та книжка чи новий клас? Вибір можна змінити будь-коли.</p><button type="button" class="mb-btn" data-mb-open>Змінити книжки</button></div>
@@ -185,6 +185,7 @@
   document.addEventListener('click', e => {
     if (e.target.closest('[data-mb-open]')) window.SiteThemes?.openSet('books');
     else if (e.target.closest('[data-mb-all]')) { store.set('mybooks-all', 1); dispatchEvent(new CustomEvent('p8:books', { detail: { scroll: true } })); }
+    else if (e.target.closest('[data-soon="off"]')) window.P8.say('Цієї книжки зараз немає на сайті. Твої закладки й нотатки збережено.');
     else if (e.target.closest('[data-soon]')) window.P8.say('Цю книжку ще готуємо: сторінки, конспект і тести з’являться згодом. Вона вже у твоєму списку, тож вибирати її знову не треба.');
   });
 

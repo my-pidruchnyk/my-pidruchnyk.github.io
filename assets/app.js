@@ -75,7 +75,7 @@
     window.Speech?.stop();     // повернулись на головну — читання конспекту зупиняємо
     window.Progress?.leave();  // і відлік «сторінку дочитано» теж
     document.title = window.MyBooks.grade ? `Мій підручник — ${window.MyBooks.grade} клас` : 'Мій підручник — 1–11 клас';
-    const all = state.books.subjects, every = window.P8.allBooks(state.books);
+    const all = state.books.subjects.filter(b => !b.hidden), every = window.P8.allBooks(state.books);
     const mine = window.MyBooks.only(every);   // лічильники й «Продовжимо» — лише за своїми книжками
     const groups = new Map();
     for (const b of all) {
@@ -230,7 +230,7 @@
     document.getElementById('btn-teacher-top')?.addEventListener('click', () => window.TeacherAuth?.openAuthModal());
     window.Classroom?.onHome();   // «👥 Мій клас» + надіслати вчителю свіжий підсумок (assets/classroom.js)
     document.getElementById('cy-game')?.addEventListener('click', openGame);
-    app.querySelector('.xd-open')?.addEventListener('click', () => window.Xmas.openDrawers(all, openBook));   // «Зимова шухляда» (xmas.js)
+    app.querySelector('.xd-open')?.addEventListener('click', () => window.Xmas.openDrawers(state.books.subjects, openBook));   // «Зимова шухляда» (xmas.js)
     app.querySelectorAll('.cy-hub-card').forEach(card => {
       const hub = card.dataset.hub;
       card.addEventListener('click', () => {

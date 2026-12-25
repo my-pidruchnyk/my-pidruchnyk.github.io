@@ -334,10 +334,13 @@ def quiz_pool() -> list[dict]:
 def pick_quiz(day_index: int) -> dict:
     import random
     pool = quiz_pool()
-    subj = pool[day_index % len(pool)]
+    subj, k = pool[day_index % len(pool)], day_index // len(pool)
+    if subj["book"].get("hidden"):     # книжку сховано з сайту — того дня інший предмет, терміни з кінця списку (щоб не повторювались)
+        seen = [x for x in pool if not x["book"].get("hidden")]
+        subj, k = seen[k % len(seen)], -1 - k // len(seen)
     order = list(range(len(subj["items"])))
     random.Random(subj["book"]["slug"]).shuffle(order)          # фіксований порядок для предмета
-    n, lb, term, d = subj["items"][order[(day_index // len(pool)) % len(order)]]
+    n, lb, term, d = subj["items"][order[k % len(order)]]
     rnd = random.Random(f"{subj['book']['slug']}:{term}")
     others = [it[2] for it in subj["items"] if it[2].lower() != term.lower() and len(it[2]) <= QUIZ_OPT_MAX]
     rnd.shuffle(others)

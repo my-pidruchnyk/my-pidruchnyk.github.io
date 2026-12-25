@@ -146,6 +146,8 @@ READY_ID = {
     '9-c78508e9': 'zdorovia-9',
     '9-16f48612': 'biolohiia-9',
 }
+# сховані з сайту через права видавництва (у books.json вони з позначкою hidden)
+HIDDEN = {'informatyka', 'informatyka-9', 'fizyka-9', 'tekhnolohii-9'}
 ABC = ' ’абвгґдеєжзиіїйклмнопрстуфхцчшщьюя'
 apo = lambda s: re.sub(r"[‘'`ʼ]", '’', s)
 PART = re.compile(r'\s*-\s*(?:посібник,\s*)?(?:(\d)\s*частина|частина\s*(\d)).*$', re.I)
@@ -223,6 +225,7 @@ def main(src):
                 if slug not in used and s == subj and author.split(',')[0] == a and (title == s or s == 'Здоров’я'):
                     b['slug'] = slug; used.add(slug); break
         if bid in READY_ID: b['slug'] = READY_ID[bid]
+        if b.get('slug') in HIDDEN: del b['slug']
         cat[grade][subj].append(b)
         files[bid] = [p.relative_to(books).as_posix() for p in pdfs]
         rel = [p.relative_to(books).as_posix()[:-4] for p in pdfs]

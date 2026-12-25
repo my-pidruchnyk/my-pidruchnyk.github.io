@@ -206,6 +206,7 @@
     },
     {
       "slug": "informatyka",
+      "hidden": true,
       "subject": "Інформатика",
       "group": "Технології",
       "color": "#155e75",
@@ -1082,6 +1083,7 @@
     },
     {
       "slug": "fizyka-9",
+      "hidden": true,
       "grade": 9,
       "subject": "Фізика",
       "group": "Природничі науки",
@@ -1178,6 +1180,7 @@
     },
     {
       "slug": "informatyka-9",
+      "hidden": true,
       "grade": 9,
       "subject": "Інформатика",
       "group": "Технології",
@@ -1190,6 +1193,7 @@
     },
     {
       "slug": "tekhnolohii-9",
+      "hidden": true,
       "grade": 9,
       "subject": "Технології",
       "group": "Технології",

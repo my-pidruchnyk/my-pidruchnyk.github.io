@@ -67,9 +67,10 @@
   const say = (text, o) => dialog(text, { ok: 'Зрозуміло', ...o, cancel: '' });
 
   // адреса списку книжок з версією сайту: інакше після оновлення sw.js ще кілька годин віддавав би старий список
-  const BOOKS = 'books.json?v=25.1';
+  const BOOKS = 'books.json?v=25.2';
   // books.json: subjects — повний набір 8 класу, more — книжки інших класів (у них є поле grade)
-  const allBooks = d => [...(d?.subjects || []), ...(d?.more || [])];
+  // hidden: true — книжку сховано з сайту (права видавництва): її не показуємо ніде, файли лишаються. Дозвіл є → прибрати позначку тут і в HIDDEN (tools/build_catalog.py)
+  const allBooks = (d, hidden = false) => [...(d?.subjects || []), ...(d?.more || [])].filter(b => hidden || !b.hidden);
   const gradeOf = b => `${b?.grade || 8} клас`;
 
   // де лежить книжка: 8 клас — books/<slug>/, інші класи — окремі сховища books-<клас>/<slug>/ (на GitHub ліміт ~1 ГБ на сховище)
