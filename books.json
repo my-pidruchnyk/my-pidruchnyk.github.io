@@ -266,6 +266,67 @@
   ],
   "more": [
     {
+      "slug": "ukr-mova-3",
+      "grade": 3,
+      "subject": "Українська мова",
+      "group": "Мови й література",
+      "color": "#2f6db3",
+      "pages": 294,
+      "source": "Українська мова та читання (Остапенко) 3 клас 2025 - частина 1.pdf + Українська мова та читання (Остапенко) 3 клас 2025 - частина 2.pdf",
+      "source_sha256": "967bb30ef8109bada1c40f899e4210ad784df08d72e83ac28d7d072e5188c75f + e8ff2668b7c7ecf622393105353935cbb42f8c91f61fcaf7d88f6b7edf03789b",
+      "extracted": "2026-12-25",
+      "page_offset": null
+    },
+    {
+      "slug": "english-3",
+      "grade": 3,
+      "subject": "Англійська мова",
+      "group": "Мови й література",
+      "color": "#0f766e",
+      "pages": 136,
+      "source": "Англійська мова (Карпюк) 3 клас 2025.pdf",
+      "source_sha256": "3184242a6c017f4609f92f9007b9b4b87d3d7c708a108d07a146da95a2f59697",
+      "extracted": "2026-12-25",
+      "page_offset": 1
+    },
+    {
+      "slug": "matematyka-3",
+      "grade": 3,
+      "subject": "Математика",
+      "group": "Математика",
+      "color": "#4338ca",
+      "pages": 208,
+      "source": "Математика (Козак, Корчевська) 3 клас 2025 - частина 1.pdf + Математика (Козак, Корчевська) 3 клас 2025 - частина 2.pdf",
+      "source_sha256": "19d9aec5ff3a8e4a9b087c45c79f27a53219519d6c9f15c81fad70e7ff73a44d + 0ab43753de0fd5fd0e6a1c93ecd199891ce9345c5a73d2874966b08013fc3f5f",
+      "extracted": "2026-12-25",
+      "page_offset": null
+    },
+    {
+      "slug": "yads-3",
+      "grade": 3,
+      "subject": "Я досліджую світ",
+      "group": "Природничі науки",
+      "color": "#0f766e",
+      "pages": 294,
+      "source": "Я досліджую світ (Волощенко, Козак, Остапенко) 3 клас 2025 - частина 1.pdf + Я досліджую світ (Волощенко, Козак, Остапенко) 3 клас 2025 - частина 2.pdf",
+      "source_sha256": "56dd411ab2b765d87f784a46c6f80937c5550d04d481f563c55335add7bf5756 + 174f60325e2e7bbc376b964ccf509aae14951c1606a8584ed6bc03ac2398f579",
+      "extracted": "2026-12-25",
+      "page_offset": null
+    },
+    {
+      "slug": "mystetstvo-3",
+      "grade": 3,
+      "subject": "Мистецтво",
+      "group": "Мистецтво й здоров'я",
+      "color": "#be185d",
+      "pages": 131,
+      "source": "Мистецтво (Стеценко, Остапенко) 3 клас 2025.pdf",
+      "source_sha256": "49c61df37cabf033e7a1454ad17736010a881a38e62ccc7c402f2673202d81a4",
+      "extracted": "2026-12-25",
+      "page_offset": 2,
+      "para": "Урок"
+    },
+    {
       "slug": "ukr-mova-4",
       "grade": 4,
       "subject": "Українська мова",
