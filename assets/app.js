@@ -74,7 +74,7 @@
   function renderHome() {
     window.Speech?.stop();     // повернулись на головну — читання конспекту зупиняємо
     window.Progress?.leave();  // і відлік «сторінку дочитано» теж
-    document.title = window.MyBooks.grade ? `Мій підручник — ${window.MyBooks.grade} клас` : 'Мій підручник — 6–10 клас';
+    document.title = window.MyBooks.grade ? `Мій підручник — ${window.MyBooks.grade} клас` : 'Мій підручник — 6–11 клас';
     const all = state.books.subjects, every = window.P8.allBooks(state.books);
     const mine = window.MyBooks.only(every);   // лічильники й «Продовжимо» — лише за своїми книжками
     const groups = new Map();
