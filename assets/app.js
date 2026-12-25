@@ -54,14 +54,14 @@
   const NEON = { 'Мови й література': '#00f0ff', 'Математика': '#ff2bd6', 'Природничі науки': '#7dff4d', 'Суспільство': '#ffe14d', 'Технології': '#ff8a3d', "Мистецтво й здоров'я": '#b77dff' };
   const ICON = {
     'ukr-mova': '✍️', 'ukr-lit': '📖', 'zar-lit': '🌍', english: '💬', algebra: '➗', geometria: '📐',
-    matematyka: '➗', pryroda: '🧬', istoriia: '🏰', etyka: '🤝',
+    matematyka: '➗', pryroda: '🧬', istoriia: '🏰', etyka: '🤝', chytannia: '📖', yads: '🔎', dyzain: '🛠️',
     fizyka: '⚡', khimiia: '🧪', biolohiia: '🧬', heohrafiia: '🗺️', 'istoriia-ukr': '🏰', vsesvitnia: '🏛️',
     hromadianska: '🤝', pidpryiemnytstvo: '💰', informatyka: '💻', tekhnolohii: '🛠️', mystetstvo: '🎨', zdorovia: '🍎', zakhyst: '🛡️',
   };
   // знахідний відмінок для «Продовжимо …?» (з назвою в називному виходить «Продовжимо фізика?»)
   const ACC = {
     'ukr-mova': 'українську мову', 'ukr-lit': 'українську літературу', 'zar-lit': 'зарубіжну літературу', english: 'англійську',
-    matematyka: 'математику', pryroda: '«Пізнаємо природу»', istoriia: 'історію', etyka: 'етику',
+    matematyka: 'математику', pryroda: '«Пізнаємо природу»', istoriia: 'історію', etyka: 'етику', chytannia: '«Літературне читання»', yads: '«Я досліджую світ»', dyzain: '«Дизайн і технології»',
     algebra: 'алгебру', geometria: 'геометрію', fizyka: 'фізику', khimiia: 'хімію', biolohiia: 'біологію', heohrafiia: 'географію',
     'istoriia-ukr': 'історію України', vsesvitnia: 'всесвітню історію', hromadianska: 'громадянську освіту',
     pidpryiemnytstvo: 'підприємництво', informatyka: 'інформатику', tekhnolohii: 'технології', mystetstvo: 'мистецтво', zdorovia: "«Здоров'я, безпека та добробут»", zakhyst: '«Захист України»',
@@ -74,7 +74,7 @@
   function renderHome() {
     window.Speech?.stop();     // повернулись на головну — читання конспекту зупиняємо
     window.Progress?.leave();  // і відлік «сторінку дочитано» теж
-    document.title = window.MyBooks.grade ? `Мій підручник — ${window.MyBooks.grade} клас` : 'Мій підручник — 5–11 клас';
+    document.title = window.MyBooks.grade ? `Мій підручник — ${window.MyBooks.grade} клас` : 'Мій підручник — 4–11 клас';
     const all = state.books.subjects, every = window.P8.allBooks(state.books);
     const mine = window.MyBooks.only(every);   // лічильники й «Продовжимо» — лише за своїми книжками
     const groups = new Map();

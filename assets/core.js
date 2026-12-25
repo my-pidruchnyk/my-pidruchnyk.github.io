@@ -67,7 +67,7 @@
   const say = (text, o) => dialog(text, { ok: 'Зрозуміло', ...o, cancel: '' });
 
   // адреса списку книжок з версією сайту: інакше після оновлення sw.js ще кілька годин віддавав би старий список
-  const BOOKS = 'books.json?v=24.6';
+  const BOOKS = 'books.json?v=24.7';
   // books.json: subjects — повний набір 8 класу, more — книжки інших класів (у них є поле grade)
   const allBooks = d => [...(d?.subjects || []), ...(d?.more || [])];
   const gradeOf = b => `${b?.grade || 8} клас`;
