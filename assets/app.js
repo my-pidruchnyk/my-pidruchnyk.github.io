@@ -17,14 +17,27 @@
   // книжка без сканів: замість сторінки — картка з номером, учень відкриває свій підручник
   const paperCard = (b, n) => {
     const lb = label(b, n), t = (y, size, weight, fill, s) => `<text x="300" y="${y}" font-size="${size}" font-weight="${weight}" fill="${fill}">${esc(s)}</text>`;
-    return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 800" width="1200" height="1600"><rect width="600" height="800" fill="#fbf7ec"/>
-      <rect x="28" y="28" width="544" height="744" rx="22" fill="none" stroke="${b.color}" stroke-width="4"/>
-      <g fill="none" stroke="${b.color}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><path d="M300 190c-34-24-78-32-130-28v128c52-4 96 4 130 28 34-24 78-32 130-28V162c-52-4-96 4-130 28zM300 190v128"/></g>
-      <g font-family="Segoe UI,Roboto,Arial,sans-serif" text-anchor="middle">${t(400, 32, 400, '#4a4636', 'Відкрий свій підручник')}
-      ${lb ? t(490, 76, 800, '#1d1b14', 'с. ' + lb) : t(480, 48, 800, '#1d1b14', 'початок книжки')}
-      ${t(570, 28, 700, '#1d1b14', `${b.subject}, ${window.P8.gradeOf(b)}`)}
-      ${t(640, 24, 400, '#5d5848', 'Тут немає фото сторінки, але є')}${t(674, 24, 400, '#5d5848', 'конспект, терміни й тест до неї')}</g></svg>`);
+    return 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 560" width="1200" height="1120"><rect width="600" height="560" fill="#fbf7ec"/>
+      <rect x="28" y="28" width="544" height="504" rx="22" fill="none" stroke="${b.color}" stroke-width="4"/>
+      <g transform="translate(0 -92)" fill="none" stroke="${b.color}" stroke-width="9" stroke-linejoin="round" stroke-linecap="round"><path d="M300 190c-34-24-78-32-130-28v128c52-4 96 4 130 28 34-24 78-32 130-28V162c-52-4-96 4-130 28zM300 190v128"/></g>
+      <g font-family="Segoe UI,Roboto,Arial,sans-serif" text-anchor="middle">${t(290, 32, 400, '#4a4636', 'Відкрий свій підручник')}
+      ${lb ? t(376, 76, 800, '#1d1b14', 'с. ' + lb) : t(366, 48, 800, '#1d1b14', 'початок книжки')}
+      ${t(440, 28, 700, '#1d1b14', `${b.subject}, ${window.P8.gradeOf(b)}`)}
+      ${t(492, 24, 400, '#5d5848', 'Конспект і тест — поруч')}</g></svg>`);
   };
+  // над конспектом такої книжки: пояснення й кнопки — схожий підручник з усіма сторінками (twin) та видання на сайті видавництва (official)
+  const paperNote = (b, lb) => {
+    const tw = b.twin && window.P8.allBooks(state.books).find(x => x.slug === b.twin && ready(x));
+    return `<section class="np" aria-label="Як користуватися цим підручником">
+      <p>Читай ${lb ? `с. ${lb}` : 'сторінку'} у своєму підручнику, а тут коротке пояснення й тест. Книжки під рукою немає?</p>
+      <div>${tw ? `<button type="button" class="np-b" data-np-twin="${esc(tw.slug)}" title="${esc(tw.subject)}. Порядок тем може відрізнятися">Схожий підручник зі сторінками</button>` : ''}
+      ${b.official ? `<a class="np-b" href="${esc(b.official)}" target="_blank" rel="noopener noreferrer" title="Безкоштовно, але треба зареєструватися">Ця книжка на сайті видавництва</a>` : ''}</div>
+    </section>`;
+  };
+  document.addEventListener('click', e => {
+    const t = e.target.closest?.('[data-np-twin]');
+    if (t) openBook(t.dataset.npTwin);
+  });
   const pageUrl = (slug, n) => state.book?.nopages && state.book.slug === slug ? paperCard(state.book, n) : `${window.P8.dir(slug)}/pages/${String(n).padStart(4, '0')}.webp`;
   const ready = b => (b.pages || 0) > 0;
   // Номер, НАДРУКОВАНИЙ у книжці (page_offset/page_scale з scripts/page_labels.py); адреса й файли — за номером PDF.
@@ -113,7 +126,7 @@
     const resume = b => { const last = store.get('last:' + b.slug); return last > 1 && label(b, last) ? `<span class="res">▶ с. ${label(b, last)}</span>` : ''; };
     const card = b => {
       const meta = ready(b)
-        ? `<span>${grade ? '' : `${window.P8.gradeOf(b)} · `}${b.pages} с. · ${b.nopages ? 'лише конспект' : 'тези'}</span>${b.demo ? '<span class="demo">демо</span>' : ''}${resume(b)}`
+        ? `<span>${grade ? '' : `${window.P8.gradeOf(b)} · `}${b.pages} с. · ${b.nopages ? 'конспект і тести' : 'тези'}</span>${b.demo ? '<span class="demo">демо</span>' : ''}${resume(b)}`
         : `<span>${esc(b.note || 'чекає на PDF')}</span>`;
       return `<button class="cy-card" data-slug="${esc(b.slug)}" ${ready(b) ? '' : 'disabled'}>
           <span class="cy-ico" aria-hidden="true">${EM(b.slug, 46) || ICON[base(b.slug)] || '📘'}</span>
@@ -315,7 +328,7 @@
     const isTeacher = !!window.isTeacher?.();
     document.title = `${b.subject} · ${window.P8.gradeOf(b)}`;
     app.innerHTML = `
-      <div class="reader" style="--n:${NEON[b.group] || '#00f0ff'}">
+      <div class="reader${b.nopages ? ' nopages' : ''}" style="--n:${NEON[b.group] || '#00f0ff'}">
         <div class="cy-sky" aria-hidden="true"></div>
         <header class="bar">
           <button class="back" id="back" title="До списку предметів">← Предмети</button>
@@ -505,6 +518,7 @@
         </button>` : '';
     const side = quiz + (window.Marks?.marginBtn(state.book.slug, n) || '') + (state.book.nopages ? '' : window.Offline?.marginBtn() || '') + report;
     if (side) html += `<div class="nb-margin">${side}</div>`;
+    if (state.book.nopages) html += paperNote(state.book, lb);
     // блоки нотатки й збереження — одразу під рядком кнопок (відкриваються кнопками з полів)
     const extras = (window.Marks ? window.Marks.body(state.book.slug, n) : '') + (window.Offline ? window.Offline.html() : '');
     if (!t) {

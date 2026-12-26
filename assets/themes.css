@@ -1294,3 +1294,12 @@ html[data-theme="pixel"] .mb-hero { background: #8bac0f; }
 html[data-theme="crt"] .mb-hero { background: var(--cy-c); }
 html:is([data-theme="pixel"], [data-theme="crt"]) .mb-hero h2 { font-size: 22px; }
 html.m-off .mb-fan img { transition: none; }
+
+/* книжка «конспект і тести» (без сканів): пояснення й кнопки над конспектом */
+.np { --npc: var(--cy-c, var(--n, #4fd8ff)); margin: 0 0 16px; padding: 12px 14px; border: 1px solid color-mix(in srgb, var(--npc) 45%, transparent); border-radius: min(var(--tm-r, 14px), 14px); background: color-mix(in srgb, var(--npc) 9%, transparent); font: 500 15px/1.45 var(--f-body, system-ui); }
+.np p { margin: 0 0 10px; }
+.np div { display: flex; flex-wrap: wrap; gap: 8px; }
+.np-b { display: flex; align-items: center; flex: 1 1 200px; box-sizing: border-box; min-height: 44px; padding: 8px 14px; text-align: left; text-decoration: none; border: 1px solid var(--npc); border-radius: min(var(--tm-r, 12px), 12px); background: none; color: inherit; font: 700 14px/1.25 var(--f-body, system-ui); cursor: pointer; }
+.np-b:hover { background: color-mix(in srgb, var(--npc) 16%, transparent); }
+.np-b:focus-visible { outline: 2px solid var(--npc); outline-offset: 2px; }
+.reader.nopages #zoom { display: none; }

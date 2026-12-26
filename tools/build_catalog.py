@@ -230,6 +230,7 @@ def main(src):
                     b['slug'] = slug; used.add(slug); break
         if bid in READY_ID: b['slug'] = READY_ID[bid]
         if b.get('slug') in HIDDEN: del b['slug']
+        if b.get('slug') in ('informatyka', 'informatyka-9', 'fizyka-9', 'tekhnolohii-9'): b['np'] = 1   # лише конспект (nopages у books.json)
         cat[grade][subj].append(b)
         files[bid] = [p.relative_to(books).as_posix() for p in pdfs]
         rel = [p.relative_to(books).as_posix()[:-4] for p in pdfs]

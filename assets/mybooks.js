@@ -51,7 +51,7 @@
   const chips = () => `<div class="mb-cls" role="group" aria-label="Клас">${DONE.map(g => `<button type="button" style="--sc:${GCOL[g - 1]}" data-look="${g}" aria-pressed="${look === g}" aria-label="${g} клас">${g}</button>`).join('')}</div>`;
   let step = 1, draft = null, data = null, more = {}, seq = 0;
   const cat = {};
-  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=25.6`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=25.7`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     // показуємо лише книжки, які вже можна відкрити
     .then(d => ({ ...d, subjects: d.subjects.map(x => ({ ...x, b: x.b.filter(b => b.slug) })).filter(x => x.b.length) }));
   // Книжки, вибрані до того, як вони з’явились на сайті, не мають slug: беремо його з каталогу.
@@ -108,7 +108,7 @@
       <div class="mb-books">${b.slice(0, n).map(x => `
         <button type="button" class="mb-book" data-b="${x.id}" aria-pressed="${picked(x.id)}">
           <span class="mb-cov"><img src="${COVER(x.id)}" alt="" loading="lazy" decoding="async"><i class="mb-ok" aria-hidden="true">✓</i></span>
-          <b>${esc(x.a || x.t)}</b><small>${esc([x.a && x.t !== s ? x.t : '', x.y || '', x.parts ? `${x.parts} ${pl(x.parts, 'частина', 'частини', 'частин')}` : '', x.n || '', x.cut ? 'неповна' : ''].filter(Boolean).join(' · '))}</small>
+          <b>${esc(x.a || x.t)}</b><small>${esc([x.a && x.t !== s ? x.t : '', x.y || '', x.parts ? `${x.parts} ${pl(x.parts, 'частина', 'частини', 'частин')}` : '', x.n || '', x.cut ? 'неповна' : '', x.np ? 'конспект і тести' : ''].filter(Boolean).join(' · '))}</small>
         </button>`).join('')}</div>
       ${rest ? `<button type="button" class="mb-more" data-more="${esc(s)}">Показати ще (${rest})</button>` : ''}`;
   }
