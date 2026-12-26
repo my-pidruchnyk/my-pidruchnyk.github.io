@@ -51,7 +51,7 @@
   const chips = () => `<div class="mb-cls" role="group" aria-label="Клас">${DONE.map(g => `<button type="button" style="--sc:${GCOL[g - 1]}" data-look="${g}" aria-pressed="${look === g}" aria-label="${g} клас">${g}</button>`).join('')}</div>`;
   let step = 1, draft = null, data = null, more = {}, seq = 0;
   const cat = {};
-  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=26.0`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=26.1`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     // показуємо лише книжки, які вже можна відкрити
     .then(d => ({ ...d, subjects: d.subjects.map(x => ({ ...x, b: x.b.filter(b => b.slug) })).filter(x => x.b.length) }));
   // Книжки, вибрані до того, як вони з’явились на сайті, не мають slug: беремо його з каталогу.
@@ -175,6 +175,18 @@
   });
 
   /* ---------- головна ---------- */
+  // мої книжки: споріднені предмети поруч — мови, математика, природничі, історія й суспільство, технології, мистецтво й здоров’я
+  const ORDER = ['Українська мова', 'Рідна мова', 'Українська література', 'Література', 'Літературне читання', 'Зарубіжна література', 'Світова література',
+    'Англійська мова', 'Німецька мова', 'Французька мова', 'Іспанська мова', 'Мови національних меншин', 'Математика', 'Алгебра', 'Геометрія', 'Інформатика',
+    'Фізика', 'Астрономія', 'Хімія', 'Біологія', 'Біологія і екологія', 'Пізнаємо природу', 'Природознавство', 'Я досліджую світ', 'Я у світі', 'Я і Україна', 'Географія',
+    'Історія України', 'Історія', 'Всесвітня історія', 'Громадянська освіта', 'Правознавство', 'Людина і світ', 'Етика', 'Підприємництво і фінансова грамотність', 'Економіка',
+    'Технології', 'Дизайн і технології', 'Мистецтво', 'Художня культура', 'Музичне мистецтво', 'Здоров’я', 'Захист Вітчизни'];
+  const place = b => (ORDER.indexOf(bare(b.s)) + 1) || 99;
+  // Рядки завжди повні: 17 книжок у 4 колонки — це 4+4+3+3+3, а не одна самотня картка внизу. Сітка має 12 частин.
+  const span = (i, n, cols) => {
+    const rows = Math.ceil(n / cols), k = Math.floor(n / rows), wide = n % rows;   // перші wide рядків мають на картку більше
+    return 12 / (i < wide * (k + 1) ? k + 1 : k);
+  };
   let mix = null;   // випадкові книжки: однакові, поки сайт відкритий; ті, що вже читали, — першими
   const random = list => {
     if (!mix) {
@@ -195,11 +207,11 @@
     if (saved) return `
       <section class="cy-group" style="--n:#00f0ff" aria-label="Мої підручники" id="list">
         <h3>Мої підручники · ${saved.g} клас</h3>
-        <div class="cy-grid">${saved.b.map(b => {
+        <div class="cy-grid mb-grid">${[...saved.b].sort((a, b) => place(a) - place(b)).map((b, i, { length: n }) => {
           const r = b.slug && every.find(x => x.slug === b.slug);
-          return `<button class="cy-card mb-card" style="${sc(b.s)}" ${r ? `data-slug="${esc(b.slug)}"` : `data-soon="${b.slug ? 'off' : ''}"`}>
+          return `<button class="cy-card mb-card" style="${sc(b.s)};--c4:${span(i, n, 4)};--c3:${span(i, n, 3)};--c2:${span(i, n, 2)}" ${r ? `data-slug="${esc(b.slug)}"` : `data-soon="${b.slug ? 'off' : ''}"`}>
             <img class="mb-pic" src="${COVER(b.id)}" alt="" width="84" height="114" loading="lazy" decoding="async">
-            <span><b>${esc(b.s)}</b><span class="cy-meta"><span>${esc([b.a, b.y || ''].filter(Boolean).join(' · '))}</span>${r ? card.res(r) : `<span class="mb-soon">${b.slug ? 'Тимчасово немає' : 'Немає на сайті'}</span>`}</span></span>
+            <span><b>${esc(window.P8.soft(b.s))}</b><span class="cy-meta"><span>${esc([b.a, b.y || ''].filter(Boolean).join(' · '))}</span>${r ? card.res(r) : `<span class="mb-soon">${b.slug ? 'Тимчасово немає' : 'Немає на сайті'}</span>`}</span></span>
             ${r ? '<span class="cy-arr" aria-hidden="true">→</span>' : ''}</button>`;
         }).join('')}</div>
         <div class="mb-tip slim"><p>Не та книжка чи новий клас? Вибір можна змінити будь-коли.</p><button type="button" class="mb-btn" data-mb-open>Змінити книжки</button></div>

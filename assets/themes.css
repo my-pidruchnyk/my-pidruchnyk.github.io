@@ -1255,6 +1255,16 @@ html.m-off .mb * { transition: none; }
 .cy .mb-card { grid-template-columns: auto minmax(0, 1fr) auto; padding: 12px; gap: 14px; border: 2px solid var(--sc); background: linear-gradient(120deg, color-mix(in srgb, var(--sc) 46%, var(--cy-bg)), color-mix(in srgb, var(--sc) 16%, var(--cy-bg))); box-shadow: 0 6px 22px color-mix(in srgb, var(--sc) 24%, transparent); --n: var(--sc); }
 .cy .mb-card:hover:not(:disabled) { box-shadow: 0 10px 30px color-mix(in srgb, var(--sc) 45%, transparent); border-color: var(--sc); }
 .mb-card b { font-size: 18px; }
+/* сітка «Мої підручники»: рядки завжди повні (частки рахує mybooks.js) */
+.mb-grid { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+.cy .mb-grid > .mb-card { position: relative; grid-column: span 12; grid-template-columns: auto minmax(0, 1fr); }
+@media (min-width: 620px) { .cy .mb-grid > .mb-card { grid-column: span var(--c2); } }
+@media (min-width: 960px) { .cy .mb-grid > .mb-card { grid-column: span var(--c3); } }
+@media (min-width: 1180px) { .cy .mb-grid > .mb-card { grid-column: span var(--c4); } }
+.mb-grid .cy-arr { position: absolute; right: 14px; bottom: 12px; }
+.mb-grid .cy-meta > span:first-child { padding-right: 26px; }
+.cy-card > span:not([class]) { min-width: 0; }
+.cy-card b { overflow-wrap: break-word; hyphens: manual; }
 .mb-card .cy-meta { color: var(--cy-ink); font: 500 13px/1.45 var(--f-body, system-ui); flex-direction: column; align-items: flex-start; gap: 6px; margin-top: 4px; }
 .mb-card .mb-pic { width: 84px; height: 114px; border-radius: 8px; box-shadow: 0 6px 16px rgb(0 0 0 / .4); }
 .mb-card :is(.mb-soon, .res) { padding: 4px 10px; border-radius: 20px; background: var(--sc); color: #14121f; font-style: normal; font-weight: 700; font-size: 12px; opacity: 1; }

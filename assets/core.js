@@ -70,7 +70,7 @@
   const say = (text, o) => dialog(text, { ok: 'Зрозуміло', ...o, cancel: '' });
 
   // адреса списку книжок з версією сайту: інакше після оновлення sw.js ще кілька годин віддавав би старий список
-  const BOOKS = 'books.json?v=26.0';
+  const BOOKS = 'books.json?v=26.1';
   // books.json: subjects — повний набір 8 класу, more — книжки інших класів (у них є поле grade)
   // nopages: true — «лише конспект»: сканів і тексту книжки на сайті немає (права видавництва), є наш конспект, терміни й тести
   // hidden: true — книжку сховано з сайту (права видавництва): її не показуємо ніде, файли лишаються. Дозвіл є → прибрати позначку тут і в HIDDEN (tools/build_catalog.py)
@@ -99,5 +99,7 @@
     }
     return { sign, of, nums: [...all].sort((a, b) => a - b) };
   }
-  window.P8 = Object.freeze({ inApp, paras, esc, store, pl, plural, ask, say, allBooks, gradeOf, dir, BOOKS });
+  // довгі слова в назвах предметів: показуємо, де їх можна перенести, щоб назва не вилазила з картки
+  const soft = s => String(s ?? '').replace(/Підприємництво/g, 'Підприєм\u00adництво').replace(/Громадянська/g, 'Громадян\u00adська');
+  window.P8 = Object.freeze({ inApp, paras, soft, esc, store, pl, plural, ask, say, allBooks, gradeOf, dir, BOOKS });
 })();

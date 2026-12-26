@@ -133,7 +133,7 @@
         : `<span>${esc(b.note || 'чекає на PDF')}</span>`;
       return `<button class="cy-card" data-slug="${esc(b.slug)}" ${ready(b) ? '' : 'disabled'}>
           <span class="cy-ico" aria-hidden="true">${EM(b.slug, 46) || ICON[base(b.slug)] || '📘'}</span>
-          <span><b>${esc(b.subject)}</b><span class="cy-meta">${meta}</span></span>
+          <span><b>${esc(window.P8.soft(b.subject))}</b><span class="cy-meta">${meta}</span></span>
           <span class="cy-arr" aria-hidden="true">→</span>
         </button>`;
     };
