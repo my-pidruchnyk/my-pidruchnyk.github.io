@@ -137,11 +137,12 @@
             <span class="cy-me" aria-hidden="true">${grade}</span>
           </header>
           ${window.MyBooks.bannerHtml()}
-          ${window.Progress ? window.Progress.html() : ''}
-          ${window.Classroom ? window.Classroom.homeHtml() : ''}
-          <section class="cy-hello">${hello}</section>
-          ${window.Xmas?.homeHtml?.() || ''}
-          
+          <!-- головне: «Продовжити» (2 колонки) + серія днів (1 колонка) -->
+          <div class="cy-lead">
+            <section class="cy-hello">${hello}</section>
+            ${window.Progress ? window.Progress.html() : ''}
+          </div>
+
           <!-- 4 ключові розділи контролю знань (хаби) -->
           <section class="cy-hubs" aria-label="Розділи оцінювання та контролю знань">
             <div class="cy-hubs-grid">
@@ -217,6 +218,13 @@
 
           <!-- 🎮 гра «Нічна бібліотека» (assets/game.js вантажиться лише при відкритті) -->
 
+          <!-- «Мій клас» і взимку «Зимова шухляда» — парою -->
+          <div class="cy-pair">
+            ${window.Classroom ? window.Classroom.homeHtml() : ''}
+            ${window.Xmas?.homeHtml?.() || ''}
+          </div>
+
+          <!-- пошук — одразу над книжками -->
           ${window.Search ? window.Search.html() : ''}
 
           ${window.MyBooks.homeHtml(all, card, allGroups, every)}

@@ -4999,3 +4999,53 @@ html.gm-open { overflow: hidden; }
   /* прізвище автора не рветься посеред слова */
   .mb .mb-book b { font-size: 12.5px; letter-spacing: -.01em; overflow-wrap: break-word; hyphens: auto; }
 }
+/* ========================================================
+   Розкладка головної: одна сітка на 3 колонки й однаковий відступ --hg між усіма блоками
+   «Продовжити» + серія → 6 розділів → «Мій клас» + «Зимова шухляда» → пошук → книжки
+   ======================================================== */
+.cy-wrap { --hg: 16px; }
+.cy-lead, .cy-pair { display: grid; gap: var(--hg); margin: 0 0 var(--hg); }
+.cy-wrap .cy-lead > *, .cy-wrap .cy-pair > * { margin: 0; min-width: 0; }
+.cy-search { margin: 0 0 30px; }
+.cy-hubs { margin: 0 0 var(--hg); }
+.cy-hubs-grid { gap: var(--hg); }
+
+/* серія — картка в одну колонку: вогник із текстом, тиждень на всю ширину, дві цифри поруч */
+.cy-lead > .cy-progress, .cy-lead > .cy-progress.empty { grid-template-columns: 1fr 1fr; align-content: center; gap: 14px 16px; padding: 18px 20px; }
+.cy-lead :is(.pg-streak, .pg-week) { grid-column: 1 / -1; }
+.cy-lead .pg-week { justify-content: space-between; }
+.cy-lead .pg-stat { grid-column: auto; }
+.cy-lead .pg-fire { width: 44px; height: 44px; font-size: 24px; }
+.cy-lead .pg-streak { gap: 12px; }
+
+/* пара: значок, текст, кнопка праворуч — однаково в обох */
+.cy-pair > :is(.cy-class, .xd-home) {
+  display: flex; flex-wrap: nowrap; align-items: center; justify-content: flex-start; gap: 14px;
+  padding: 14px 18px; border-radius: 20px;
+}
+html[data-theme] .cy-pair > :is(.cy-class, .xd-home) { border-radius: var(--t-r, 20px); box-shadow: var(--t-shadow); }
+.cy-pair > .cy-class:empty { display: none; }
+.cy-pair > .cy-class > .cl-t { flex: 1 1 auto; }
+.cy-pair :is(.cl-ico, .xd-home > .emblem, .cl-ico .emblem) { flex: none; width: 40px; height: 40px; }
+.cy-pair .cl-ico { display: grid; place-items: center; font-size: 28px; }
+.cy-pair :is(.cl-t, .xd-ht) { gap: 3px; }
+.cy-pair :is(.cl-t, .xd-ht) b { font: 800 17px/1.2 var(--f-cy); }
+.cy-pair :is(.cl-t, .xd-ht) small { font-size: 13.5px; line-height: 1.35; color: var(--cy-soft); opacity: 1; }
+.cy-pair :is(.cl-btn, .xd-open) { flex: none; min-height: 44px; padding: 10px 18px; font: 700 15px/1.1 var(--f-body, system-ui); }
+
+@media (min-width: 901px) {
+  .cy-lead { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  /* кнопка — під текстом: заголовок має всю ширину й не ламається на три рядки */
+  .cy-lead > .cy-hello { grid-column: span 2; grid-template-columns: 1fr; align-content: center; gap: 18px; }
+  .cy-lead > .cy-hello > .cy-go { justify-self: start; }
+  .cy-lead .cy-bar { max-width: none; }
+}
+@media (min-width: 761px) {
+  .cy-pair { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cy-pair > :only-child { grid-column: 1 / -1; }
+}
+@media (max-width: 600px) {
+  .cy-wrap { --hg: 14px; }
+  .cy-pair > :is(.cy-class, .xd-home) { padding: 12px 14px; gap: 12px; }
+  .cy-pair :is(.cl-btn, .xd-open) { padding: 10px 14px; font-size: 14px; }
+}
