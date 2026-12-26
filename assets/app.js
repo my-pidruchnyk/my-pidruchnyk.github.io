@@ -37,6 +37,9 @@
   document.addEventListener('click', e => {
     const t = e.target.closest?.('[data-np-twin]');
     if (t) openBook(t.dataset.npTwin);
+    // застосунок на телефоні без браузера: посилання нема чим відкрити — показуємо адресу
+    const l = window.P8.inApp && e.target.closest?.('a.np-b');
+    if (l) setTimeout(() => { if (!document.hidden && document.hasFocus()) window.P8.say(`На цьому телефоні немає браузера, щоб відкрити сайт видавництва. Відкрий цю адресу на іншому пристрої: ${l.href.replace('https://', '')}`); }, 1800);
   });
   const pageUrl = (slug, n) => state.book?.nopages && state.book.slug === slug ? paperCard(state.book, n) : `${window.P8.dir(slug)}/pages/${String(n).padStart(4, '0')}.webp`;
   const ready = b => (b.pages || 0) > 0;
