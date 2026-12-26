@@ -280,6 +280,44 @@
   ],
   "more": [
     {
+      "slug": "algebra-m-8",
+      "grade": 8,
+      "subject": "Алгебра (Мерзляк)",
+      "group": "Математика",
+      "color": "#4338ca",
+      "pages": 277,
+      "source": "Алгебра (Мерзляк) 8 клас 2025.pdf",
+      "source_sha256": "ca23adbdf7c0c7db569f2c18f50b622ccf2dd5753ddce853783a21f8d6b2d93c",
+      "extracted": "2026-12-26",
+      "page_offset": 3,
+      "para": "п."
+    },
+    {
+      "slug": "geometria-m-8",
+      "grade": 8,
+      "subject": "Геометрія (Мерзляк)",
+      "group": "Математика",
+      "color": "#7c3aed",
+      "pages": 245,
+      "source": "Геометрія (Мерзляк) 8 клас 2025.pdf",
+      "source_sha256": "3f66820c301572821b7b3a455a917119e6ebc1dc175109f6566697ce6b24e7e2",
+      "extracted": "2026-12-26",
+      "page_offset": 3,
+      "para": "п."
+    },
+    {
+      "slug": "ukr-mova-a-8",
+      "grade": 8,
+      "subject": "Українська мова (Авраменко)",
+      "group": "Мови й література",
+      "color": "#2f6db3",
+      "pages": 185,
+      "source": "Українська мова (Авраменко) 8 клас 2025.pdf",
+      "source_sha256": "3e51637878ff987061e0c319ec14a51dfe412aaa956fe97a38cdf99238920bde",
+      "extracted": "2026-12-26",
+      "page_offset": 1
+    },
+    {
       "slug": "bukvar-1",
       "grade": 1,
       "subject": "Українська мова",
