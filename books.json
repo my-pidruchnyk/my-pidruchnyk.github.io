@@ -206,8 +206,7 @@
     },
     {
       "slug": "informatyka",
-      "hidden": true,
-      "subject": "Інформатика",
+      "subject": "Інформатика (Біос)",
       "group": "Технології",
       "color": "#155e75",
       "pages": 214,
@@ -219,7 +218,20 @@
         "pages": 214,
         "date": "2026-10-04"
       },
-      "page_offset": 3
+      "page_offset": 3,
+      "nopages": true
+    },
+    {
+      "slug": "informatyka-b",
+      "subject": "Інформатика (Морзе)",
+      "group": "Технології",
+      "color": "#155e75",
+      "pages": 244,
+      "source": "Інформатика (Морзе) 8 клас 2025.pdf",
+      "source_sha256": "90ec8928e839067db09a62e0904d31eb3d99f7f0dd99e8e386625109dec56e87",
+      "extracted": "2026-12-26",
+      "page_offset": 2,
+      "para": "Квест"
     },
     {
       "slug": "tekhnolohii",
@@ -1083,16 +1095,28 @@
     },
     {
       "slug": "fizyka-9",
-      "hidden": true,
       "grade": 9,
-      "subject": "Фізика",
+      "subject": "Фізика (Бар’яхтар)",
       "group": "Природничі науки",
       "color": "#1b4f8a",
       "pages": 291,
       "source": "Фізика (Бар’яхтар) 9 клас 2026.pdf",
       "source_sha256": "09397ab7e3470e7c7df1ea5da6c58aa7ee7cafa1d4b8afb63b9c0ccaf439019e",
       "extracted": "2026-12-23",
-      "page_offset": 0
+      "page_offset": 0,
+      "nopages": true
+    },
+    {
+      "slug": "fizyka-b-9",
+      "grade": 9,
+      "subject": "Фізика (Засєкіна)",
+      "group": "Природничі науки",
+      "color": "#1b4f8a",
+      "pages": 260,
+      "source": "Фізика (Засєкіна) 9 клас 2026.pdf",
+      "source_sha256": "11188b4c439fe95b51f5e1935aa78f9c0494c2a6282635d5aa012b4653ba52ef",
+      "extracted": "2026-12-26",
+      "page_offset": 3
     },
     {
       "slug": "khimiia-9",
@@ -1180,29 +1204,54 @@
     },
     {
       "slug": "informatyka-9",
-      "hidden": true,
       "grade": 9,
-      "subject": "Інформатика",
+      "subject": "Інформатика (Біос)",
       "group": "Технології",
       "color": "#155e75",
       "pages": 210,
       "source": "Інформатика (Біос) 9 клас 2026.pdf",
       "source_sha256": "0dada8a45a9633ad69b227c87ff20b9aeeb6e0e584d197ca3ab92c9db7dae7c0",
       "extracted": "2026-12-23",
-      "page_offset": 1
+      "page_offset": 1,
+      "nopages": true
+    },
+    {
+      "slug": "informatyka-b-9",
+      "grade": 9,
+      "subject": "Інформатика (Морзе)",
+      "group": "Технології",
+      "color": "#155e75",
+      "pages": 212,
+      "source": "Інформатика (Морзе) 9 клас 2026.pdf",
+      "source_sha256": "4968d1e0e7a903124eca267bf82faaef828adfbc6a04f21f826438c9abed55b6",
+      "extracted": "2026-12-26",
+      "page_offset": 2,
+      "para": "Проєкт"
     },
     {
       "slug": "tekhnolohii-9",
-      "hidden": true,
       "grade": 9,
-      "subject": "Технології",
+      "subject": "Технології (Ходзицька)",
       "group": "Технології",
       "color": "#525252",
       "pages": 260,
       "source": "Технології (Ходзицька) 9 клас 2026.pdf",
       "source_sha256": "ff35e559c7c76a39ea88f8c0cc4c40859a3ab7b6a08c7b2ae95d1c0dd089022f",
       "extracted": "2026-12-23",
-      "page_offset": 2
+      "page_offset": 2,
+      "nopages": true
+    },
+    {
+      "slug": "tekhnolohii-b-9",
+      "grade": 9,
+      "subject": "Технології (Терещук)",
+      "group": "Технології",
+      "color": "#525252",
+      "pages": 169,
+      "source": "Технології (Терещук) 9 клас 2026.pdf",
+      "source_sha256": "be8b3f5fdf89100cc4058c1fe526ebc124c04661207901842654bce80064bb23",
+      "extracted": "2026-12-26",
+      "page_offset": 1
     },
     {
       "slug": "mystetstvo-9",

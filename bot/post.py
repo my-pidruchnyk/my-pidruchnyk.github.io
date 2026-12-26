@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Щоденний пост бота «Школярик» у канал (і, за бажання, у чат) про сайт «Підручники 8 клас».
+"""Щоденний пост бота «Школярик» у канал (і, за бажання, у чат) про сайт «Мій підручник».
 
 Логіка — без стану, усе виводиться з дати запуску:
   * перші N днів від guide_start (bot/config.json) — гайд: bot/guide/01.html, 02.html, …
@@ -312,6 +312,8 @@ def quiz_pool() -> list[dict]:
     books = json.loads((REPO / "books.json").read_text(encoding="utf-8"))["subjects"]
     pool = []
     for b in books:
+        if b["slug"].endswith("-b"):     # друга книжка з предмета — не змінює чергу предметів
+            continue
         f = REPO / "books" / b["slug"] / "theses.json"
         if not f.exists():
             continue
@@ -335,8 +337,8 @@ def pick_quiz(day_index: int) -> dict:
     import random
     pool = quiz_pool()
     subj, k = pool[day_index % len(pool)], day_index // len(pool)
-    if subj["book"].get("hidden"):     # книжку сховано з сайту — того дня інший предмет, терміни з кінця списку (щоб не повторювались)
-        seen = [x for x in pool if not x["book"].get("hidden")]
+    if subj["book"].get("nopages"):     # книжку сховано з сайту — того дня інший предмет, терміни з кінця списку (щоб не повторювались)
+        seen = [x for x in pool if not x["book"].get("nopages")]
         subj, k = seen[k % len(seen)], -1 - k // len(seen)
     order = list(range(len(subj["items"])))
     random.Random(subj["book"]["slug"]).shuffle(order)          # фіксований порядок для предмета

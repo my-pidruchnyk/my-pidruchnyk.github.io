@@ -191,6 +191,10 @@
     return !i || NOUN_TI.test(i[1]);
   }
 
+  /* «Він виник у 1960-х» — у запитанні не видно, хто «він». Такі тези в тест не йдуть, хіба що інших замало. */
+  const NO_SUBJECT = /^(?:він|вона|воно|вони|його|їх|її|їхн[іяє]й?|це|цей|ця|ці|такий|така|такі|там|тут|потім|далі|тому|(?:у|в|на|за|з|для) (?:ньому|ній|них|нього|неї|ним|ними|цього|цьому))(?![а-яіїєґ'’])/i;
+  const ownSubject = list => { const ok = list.filter(p => !NO_SUBJECT.test(p)); return ok.length >= 2 ? ok : list; };
+
   /* Універсальний конструктор запитань (10 для СР/КР або 12 для Тестів) */
   function buildQuestions({
     curTerms = [],
@@ -221,8 +225,8 @@
     const near = list => { const out = []; for (let i = 0; i < list.length; i += 24) out.push(...shuffle(list.slice(i, i + 24))); return out; };
     const pTerms = near(poolTerms);
     const distTerms = () => shuffle(pTerms).concat(shuffle(fillerTerms));  // джерело неправильних варіантів
-    curPoints = curPoints.map(cleanPoint).filter(isFact);
-    poolPoints = poolPoints.map(cleanPoint).filter(isFact);
+    curPoints = ownSubject(curPoints.map(cleanPoint).filter(isFact));
+    poolPoints = ownSubject(poolPoints.map(cleanPoint).filter(isFact));
     const cPoints = shuffle(curPoints);
     const pPoints = near(poolPoints);
     const cFormulas = shuffle(curFormulas);
@@ -1356,7 +1360,7 @@
 
             fromSelect.value = String(pNums[0]);
             toSelect.value = String(pNums[Math.min(4, pNums.length - 1)]);
-            statsText.textContent = `Доступно ${window.P8.plural(pNums.length, sign === '§' ? 'параграф' : 'пункт', sign === '§' ? 'параграфи' : 'пункти', sign === '§' ? 'параграфів' : 'пунктів')} · Формат: 12 питань з 4 варіантами (А, Б, В, Г)`;
+            statsText.textContent = `Доступно ${window.P8.plural(pNums.length, ...({ '§': ['параграф', 'параграфи', 'параграфів'], 'Проєкт': ['проєкт', 'проєкти', 'проєктів'], 'Квест': ['квест', 'квести', 'квестів'] }[sign] || ['пункт', 'пункти', 'пунктів']))} · Формат: 12 питань з 4 варіантами (А, Б, В, Г)`;
           } else {
             // Предмети без позначки § (за темами / сторінками)
             const pagesCount = currentBook?.pages || 200;

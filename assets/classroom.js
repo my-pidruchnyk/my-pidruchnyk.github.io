@@ -219,7 +219,9 @@
         const x = e.target.closest('[data-exp]');
         if (x) {
           const st = body.querySelector('.cl-exp-st');
-          if (x.dataset.exp === 'csv') {
+          if (x.dataset.exp === 'csv' && window.P8.inApp) {
+            st.textContent = 'Застосунок не вміє зберігати файли. Натисніть «Копіювати» і вставте в таблицю або відкрийте сайт у браузері.';
+          } else if (x.dataset.exp === 'csv') {
             download(`Клас ${d.name} — ${new Date().toLocaleDateString('uk-UA')}.xlsx`, window.Xlsx.blob(rep.sheets));
             st.textContent = 'Файл збережено в «Завантаження». Якщо не з\'явився — натисніть «Копіювати» і вставте в таблицю.';
           } else {

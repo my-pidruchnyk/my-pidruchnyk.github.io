@@ -37,6 +37,10 @@ READY = {
 }
 # книжки інших класів, які вже є на сайті: id каталогу → slug (див. books.json → more)
 READY_ID = {
+    '8-5e3473f4': 'informatyka-b',
+    '9-94f774f3': 'informatyka-b-9',
+    '9-b441e724': 'fizyka-b-9',
+    '9-4affafd1': 'tekhnolohii-b-9',
     '6-04a4c9f8': 'ukr-mova-6',
     '6-a7cf2239': 'ukr-lit-6',
     '6-cb4ada18': 'zar-lit-6',
@@ -147,7 +151,7 @@ READY_ID = {
     '9-16f48612': 'biolohiia-9',
 }
 # сховані з сайту через права видавництва (у books.json вони з позначкою hidden)
-HIDDEN = {'informatyka', 'informatyka-9', 'fizyka-9', 'tekhnolohii-9'}
+HIDDEN = set()
 ABC = ' ’абвгґдеєжзиіїйклмнопрстуфхцчшщьюя'
 apo = lambda s: re.sub(r"[‘'`ʼ]", '’', s)
 PART = re.compile(r'\s*-\s*(?:посібник,\s*)?(?:(\d)\s*частина|частина\s*(\d)).*$', re.I)

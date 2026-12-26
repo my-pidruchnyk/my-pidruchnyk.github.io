@@ -121,7 +121,7 @@
 
   function reportText(info) {
     return [
-      `⚠️ Помилка в тезах: ${info.subject}, с. ${info.page}${info.title ? ` («${info.title}»)` : ''}`,
+      `Помилка в тезах: ${info.subject}, с. ${info.page}${info.title ? ` («${info.title}»)` : ''}`,
       `Посилання: ${info.url}`,
       'Що не так: ',
     ].join('\n');

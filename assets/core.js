@@ -7,6 +7,7 @@
                          (замість системного confirm(), що на Android пише «Подтвердите действие на https://…»);
    P8.say(текст)        → Promise — повідомлення з однією кнопкою (замість alert()).
    P8.allBooks(data)    — усі книжки з books.json (8 клас + інші класи); P8.gradeOf(книжка) → '9 клас'.
+   P8.inApp             — true у застосунку, який показує сайт через WebView (не друкує й не завантажує файли).
    P8.dir(slug)         — тека книжки: 'books/fizyka' або 'books-9/fizyka-9'.
    Підключається першим (index.html), до решти скриптів. */
 (() => {
@@ -17,6 +18,8 @@
     get(k) { try { return JSON.parse(localStorage.getItem('p8:' + k)); } catch { return null; } },
     set(k, v) { try { localStorage.setItem('p8:' + k, JSON.stringify(v)); } catch { /* приватний режим / немає місця */ } },
   };
+  // сайт відкрито всередині нашого застосунку через WebView (на телефоні немає Chrome): друку й завантажень там немає
+  const inApp = /; wv\)/.test(navigator.userAgent);
   const pl = (n, one, few, many) => {
     const a = Math.abs(n) % 10, b = Math.abs(n) % 100;
     return a === 1 && b !== 11 ? one : a >= 2 && a <= 4 && (b < 12 || b > 14) ? few : many;
@@ -67,8 +70,9 @@
   const say = (text, o) => dialog(text, { ok: 'Зрозуміло', ...o, cancel: '' });
 
   // адреса списку книжок з версією сайту: інакше після оновлення sw.js ще кілька годин віддавав би старий список
-  const BOOKS = 'books.json?v=25.5.1';
+  const BOOKS = 'books.json?v=25.6';
   // books.json: subjects — повний набір 8 класу, more — книжки інших класів (у них є поле grade)
+  // nopages: true — «лише конспект»: сканів і тексту книжки на сайті немає (права видавництва), є наш конспект, терміни й тести
   // hidden: true — книжку сховано з сайту (права видавництва): її не показуємо ніде, файли лишаються. Дозвіл є → прибрати позначку тут і в HIDDEN (tools/build_catalog.py)
   const allBooks = (d, hidden = false) => [...(d?.subjects || []), ...(d?.more || [])].filter(b => hidden || !b.hidden);
   const gradeOf = b => `${b?.grade || 8} клас`;
@@ -78,6 +82,7 @@
   const dir = slug => { const g = HERE.includes(slug) ? null : String(slug).match(/-(\d+)$/); return `${g ? 'books-' + g[1] : 'books'}/${slug}`; };
 
   // Параграфи книжки: номер стоїть у заголовку першої сторінки («§ 5. …») і діє до наступного параграфа.
+  // para: 'Проєкт' / 'Квест' — книжки Морзе без параграфів («Проєкт 3. …», «Квест 5. …»).
   // Книжка з para: 'п.' (математика) ділиться на пункти: «7. Основна властивість дробу».
   // → { sign: '§'|'п.', of: {сторінка: [номери]}, nums: [усі номери за зростанням] }; без параграфів nums порожній.
   const SKIP = /^(?:cover|toc|index|answers|empty|image|intro)$/;
@@ -86,12 +91,12 @@
     let cur = [];
     for (const p of Object.keys(theses || {}).map(Number).filter(Boolean).sort((a, b) => a - b)) {
       const t = theses[p], s = String(t?.title || '');
-      const own = sign === '§' ? [...s.matchAll(/§\s*(\d+)(?:\s*[–-]\s*(\d+))?/g)].flatMap(m => { const a = +m[1], b = +(m[2] || a); return b > a && b - a < 9 ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : [a]; })
+      const own = /^(Проєкт|Квест)$/.test(sign) ? [...s.matchAll(/^(?:Проєкт|Квест) (\d+)\./g)].map(m => +m[1]) : sign === '§' ? [...s.matchAll(/§\s*(\d+)(?:\s*[–-]\s*(\d+))?/g)].flatMap(m => { const a = +m[1], b = +(m[2] || a); return b > a && b - a < 9 ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : [a]; })
         : [...s.matchAll(/(?:^|\.\s)(\d+)\.\s+[А-ЯІЇЄҐ]/g)].map(m => +m[1]);
       if (own.length) { cur = [own[own.length - 1]]; own.forEach(n => all.add(n)); }
       of[p] = own.length ? own : SKIP.test(t?.kind || '') ? [] : cur;
     }
     return { sign, of, nums: [...all].sort((a, b) => a - b) };
   }
-  window.P8 = Object.freeze({ paras, esc, store, pl, plural, ask, say, allBooks, gradeOf, dir, BOOKS });
+  window.P8 = Object.freeze({ inApp, paras, esc, store, pl, plural, ask, say, allBooks, gradeOf, dir, BOOKS });
 })();

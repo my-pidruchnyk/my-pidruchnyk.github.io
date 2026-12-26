@@ -83,7 +83,7 @@
   let books = null;
   const banks = new Map();
   async function getBooks() {
-    books ??= (await (await fetch(window.P8.BOOKS)).json()).subjects.filter(b => b.pages);
+    books ??= (await (await fetch(window.P8.BOOKS)).json()).subjects.filter(b => b.pages && !b.slug.endsWith('-b'));
     return books;
   }
   async function subjBank(b) {   // усі пари «термін — означення» підручника

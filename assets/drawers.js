@@ -162,7 +162,7 @@
         </article>
         <div class="xd-nav">
           <button type="button" class="xd-b" data-go="grid">← До шухляд</button>
-          ${bySlug[c.s] && !bySlug[c.s].hidden ? '<button type="button" class="xd-b" data-go="book">Сторінка підручника</button>' : ''}
+          ${bySlug[c.s] && !bySlug[c.s].nopages ? '<button type="button" class="xd-b" data-go="book">Сторінка підручника</button>' : ''}
           <button type="button" class="xd-b" data-go="next">Наступна →</button>
         </div>`;
       body.scrollTop = 0;

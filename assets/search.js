@@ -47,11 +47,16 @@
   function loadIndex(ix) {
     if (ix.loading) return ix.loading;
     ix.loading = (async () => {
-      ix.books = window.P8.allBooks(await getJSON(window.P8.BOOKS)).filter(b => b.pages && (ix.slug ? b.slug === ix.slug : !b.grade || window.MyBooks?.has(b.slug)));
+      ix.books = window.P8.allBooks(await getJSON(window.P8.BOOKS)).filter(b => b.pages && (ix.slug ? b.slug === ix.slug : window.MyBooks?.has(b.slug) || (b.grade || 8) === (window.MyBooks?.grade || 8)));
       ix.docs = [];
       await Promise.all(ix.books.map(async b => {
         let t = {};
-        try { t = await getJSON(`${window.P8.dir(b.slug)}/text.json`); } catch {}
+        try {
+          if (b.nopages) {   // тексту книжки немає — шукаємо в нашому конспекті
+            const th = (await getJSON(`${window.P8.dir(b.slug)}/theses.json`)).pages || {};
+            for (const [k, p] of Object.entries(th)) t[k] = [p.title, ...(p.points || []), ...(p.terms || []).map(x => `${x.term} — ${x.def}`)].filter(Boolean).join('\n');
+          } else t = await getJSON(`${window.P8.dir(b.slug)}/text.json`);
+        } catch {}
         for (const [k, txt] of Object.entries(t)) {
           const n = parseInt(k, 10);
           if (!n || !txt || !String(txt).trim()) continue;
@@ -220,7 +225,7 @@
       <section class="cy-search" role="search">
         <label class="srch-field">
           <span class="srch-ico" aria-hidden="true">🔍</span>
-          <input type="search" id="srch-input" placeholder="Пошук по всіх підручниках — наприклад, «фотосинтез»"
+          <input type="search" id="srch-input" placeholder="Пошук у підручниках${window.MyBooks?.grade ? ` за ${window.MyBooks.grade} клас` : ''} — наприклад, «${(window.MyBooks?.grade || 8) > 4 ? 'фотосинтез' : 'весна'}»"
                  autocomplete="off" spellcheck="false" aria-label="Пошук по всіх підручниках" aria-controls="srch-results">
           <kbd class="srch-kbd" aria-hidden="true">/</kbd>
         </label>

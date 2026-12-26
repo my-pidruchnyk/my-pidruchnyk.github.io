@@ -1272,6 +1272,15 @@ html:is([data-theme="pixel"], [data-theme="crt"]) .mb-step i.on { background: va
 html:is([data-theme="pixel"], [data-theme="crt"]) .cy .mb-tip { background: var(--cy-c); }
 html[data-theme="pixel"] .cy .mb-tip:not(#a) { background: #8bac0f; }
 html.m-off .mb-grade { transition: none; }
+/* шестерня без вибраного класу: «1–11» дрібніше, щоб уміщалось у кружечок */
+.gear-num.all { font-size: 12px; letter-spacing: -.03em; }
+/* кнопки класів 1–11 на головній і у вікні «У якому ти класі?» */
+.mb-cls { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 8px; max-width: 760px; margin: 0 0 18px; }
+.mb-cls button { min-height: 48px; padding: 0; border: 0; border-radius: min(var(--tm-r, 14px), 14px); background: var(--sc); color: #14121f; font: 800 20px/1 var(--f-body, system-ui); cursor: pointer; }
+.mb-cls button[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--cy-bg), 0 0 0 6px var(--sc); }
+/* планшет: шапка в один рядок, шестерня не падає вниз */
+@media (min-width: 900px) and (max-width: 1100px) { html .cy-top { gap: 10px 8px; } html .cy-top :is(.cy-teacher-btn, .cy-game-btn, .cy-soc-btn, .cy-app-btn) { padding-left: 9px; padding-right: 9px; gap: 6px; font-size: 12px; letter-spacing: -.03em; } }
+.mb-cls button:focus-visible { outline: 3px solid var(--cy-ink); outline-offset: 2px; }
 .mb-hero { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 12px 28px; margin: 18px 0; padding: 26px 30px; overflow: hidden; color: #14121f; border-radius: var(--t-r-big, 28px); background: linear-gradient(105deg, #ffd23f, #ff9350 38%, #ff7bbd 72%, #b48cff); }
 .mb-hero h2 { margin: 0 0 8px; font: 800 clamp(26px, 4vw, 38px)/1.1 var(--f-body, system-ui); color: #14121f; }
 .mb-hero p { margin: 0 0 16px; max-width: 46ch; font: 600 16px/1.45 var(--f-body, system-ui); }

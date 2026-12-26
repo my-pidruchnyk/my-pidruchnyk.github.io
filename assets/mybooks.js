@@ -10,6 +10,7 @@
   // класи, які вже є на сайті; інших не показуємо ніде. Новий клас готовий → додати його сюди
   const DONE = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   const FEW = 6, MORE = 12;     // скільки книжок показати одразу; скільки додає «Показати ще»
+  const bare = s => String(s).replace(/ \(.+\)$/, '');   // «Фізика (Засєкіна)» → «Фізика»: емблема й колір від предмета
   const EMB = {
     'Українська мова': 'ukr-mova', 'Українська література': 'ukr-lit', 'Зарубіжна література': 'zar-lit', 'Світова література': 'zar-lit',
     'Література': 'ukr-lit', 'Літературне читання': 'ukr-lit', 'Рідна мова': 'ukr-mova', 'Мови національних меншин': 'letters',
@@ -22,7 +23,7 @@
     'Технології': 'tekhnolohii', 'Дизайн і технології': 'tekhnolohii', 'Мистецтво': 'mystetstvo', 'Художня культура': 'mystetstvo', 'Музичне мистецтво': 'mystetstvo',
     'Здоров’я': 'zdorovia', 'Захист Вітчизни': 'shield', 'Я досліджую світ': 'eye', 'Я у світі': 'eye', 'Я і Україна': 'eye',
   };
-  const em = (s, n) => window.Emblem?.(EMB[s] || 'book', n) || '';
+  const em = (s, n) => window.Emblem?.(EMB[bare(s)] || 'book', n) || '';
   // яскравий колір кожного предмета (плитки, обкладинки, картки на головній)
   const COL = {
     'Українська мова': '#4da3ff', 'Українська література': '#ffc93d', 'Зарубіжна література': '#b48cff', 'Світова література': '#b48cff',
@@ -37,15 +38,20 @@
     'Захист Вітчизни': '#9ccc52', 'Я досліджую світ': '#4be0c0', 'Я у світі': '#4be0c0', 'Я і Україна': '#ffd23f',
   };
   const GCOL = ['#ff6b7a', '#ff9350', '#ffc93d', '#b6e04a', '#5fe07a', '#38dcb4', '#2fd9e8', '#4da3ff', '#8f8cff', '#c77bff', '#ff6fc8'];
-  const sc = s => `--sc:${COL[s] || '#4fd8ff'}`;
+  const sc = s => `--sc:${COL[bare(s)] || '#4fd8ff'}`;
   const nBooks = n => `${n} ${pl(n, 'книжка', 'книжки', 'книжок')}`;
 
   let saved = store.get('mybooks');
   // раніше вибраний клас, якого ще немає: вибір у пам’яті лишається й повернеться, коли клас з’явиться
   if (!saved?.b?.length || !DONE.includes(saved.g)) saved = null;
+  // клас, який просто дивляться (книжки ще не вибрано): кнопки класів на головній. Нічого не натиснули — null, у шапці «1–11»
+  let look = DONE.find(g => g === store.get('mybooks-look')) || (store.get('mybooks-all') ? 8 : null);
+  const setLook = (g, scroll) => { look = g; store.set('mybooks-look', g); dispatchEvent(new CustomEvent('p8:books', { detail: { scroll } })); };
+  const gOf = b => b.grade || 8;
+  const chips = () => `<div class="mb-cls" role="group" aria-label="Клас">${DONE.map(g => `<button type="button" style="--sc:${GCOL[g - 1]}" data-look="${g}" aria-pressed="${look === g}" aria-label="${g} клас">${g}</button>`).join('')}</div>`;
   let step = 1, draft = null, data = null, more = {}, seq = 0;
   const cat = {};
-  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=25.5.1`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=25.6`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     // показуємо лише книжки, які вже можна відкрити
     .then(d => ({ ...d, subjects: d.subjects.map(x => ({ ...x, b: x.b.filter(b => b.slug) })).filter(x => x.b.length) }));
   // Книжки, вибрані до того, як вони з’явились на сайті, не мають slug: беремо його з каталогу.
@@ -182,11 +188,10 @@
   const bannerHtml = () => saved ? '' : `
     <section class="mb-hero" aria-label="Вибери свої підручники">
       <div class="mb-fan" aria-hidden="true">${FAN.map((id, i) => `<img src="${COVER(id)}" alt="" style="--i:${i - 2}" width="110" height="148" decoding="async">`).join('')}</div>
-      <div class="mb-hero-t"><h2>Вибери свої підручники</h2><p>${DONE[0]}–${DONE.at(-1)} клас. Познач свої предмети й книжки, і на головній будуть тільки вони.</p>
+      <div class="mb-hero-t"><h2>Вибери свої підручники</h2><p>Є книжки для ${DONE[0]}–${DONE.at(-1)} класів. Познач свої предмети й книжки, і на головній будуть тільки вони.</p>
         <button type="button" class="mb-btn big" data-mb-open>Вибрати книжки</button></div>
     </section>`;
   function homeHtml(all, card, groups, every = all) {
-    const n = all.length;
     if (saved) return `
       <section class="cy-group" style="--n:#00f0ff" aria-label="Мої підручники" id="list">
         <h3>Мої підручники · ${saved.g} клас</h3>
@@ -199,28 +204,61 @@
         }).join('')}</div>
         <div class="mb-tip slim"><p>Не та книжка чи новий клас? Вибір можна змінити будь-коли.</p><button type="button" class="mb-btn" data-mb-open>Змінити книжки</button></div>
       </section>`;
-    const tip = `<div class="mb-tip"><span class="em-in mb-tip-ico" aria-hidden="true">${window.Emblem?.('books', 52) || ''}</span><p>${store.get('mybooks-all') ? 'Хочеш бачити лише свої книжки?' : 'Тут показано випадкові підручники.'} Щоб вибрати свої, натисни шестерню вгорі, а в ній «Мої підручники».</p>
-      <button type="button" class="mb-btn big" data-mb-open>Вибрати свої</button>
-      ${store.get('mybooks-all') ? '' : `<button type="button" class="mb-btn ghost" data-mb-all>Усі ${n} за 8 клас</button>`}</div>`;
-    if (store.get('mybooks-all')) return groups() + tip;
-    return `<section class="cy-group" style="--n:#00f0ff" aria-label="Підручники" id="list"><h3>Підручники</h3>
+    const tip = `<div class="mb-tip"><span class="em-in mb-tip-ico" aria-hidden="true">${window.Emblem?.('books', 52) || ''}</span><p>${look ? 'Хочеш бачити лише свої книжки?' : 'Тут показано випадкові підручники різних класів.'} Щоб вибрати свої, натисни шестерню вгорі, а в ній «Мої підручники».</p>
+      <button type="button" class="mb-btn big" data-mb-open>Вибрати свої</button></div>`;
+    const top = t => `<section class="cy-group" style="--n:#00f0ff" aria-label="${t}" id="list"><h3>${t}</h3>${chips()}`;
+    if (look) return `${top(`Підручники · ${look} клас`)}</section>${groups()}${tip}`;
+    return `${top('У якому ти класі?')}
       <div class="cy-grid">${random(all).map(card).join('')}</div>${tip}</section>`;
   }
   document.addEventListener('click', e => {
     if (e.target.closest('[data-mb-open]')) window.SiteThemes?.openSet('books');
-    else if (e.target.closest('[data-mb-all]')) { store.set('mybooks-all', 1); dispatchEvent(new CustomEvent('p8:books', { detail: { scroll: true } })); }
+    else if (e.target.closest('.cy [data-look]')) setLook(+e.target.closest('[data-look]').dataset.look, false);
     else if (e.target.closest('[data-soon="off"]')) window.P8.say('Цієї книжки зараз немає на сайті. Твої закладки й нотатки збережено.');
     else if (e.target.closest('[data-soon]')) window.P8.say('Цієї книжки немає на сайті. Натисни «Змінити книжки» й вибери ту, яку вже можна читати.');
   });
 
+  // тести, СР, КР, екзамени й пошук: якщо клас ще невідомий — спершу питаємо його → Promise<чи можна далі>
+  function need() {
+    if (saved || look) return Promise.resolve(true);
+    return new Promise(done => {
+      const ov = document.createElement('div'), back = document.activeElement;
+      ov.className = 'auth-modal-overlay p8-dlg'; ov.setAttribute('aria-hidden', 'true');
+      ov.innerHTML = `<div class="auth-modal-backdrop" data-close></div>
+        <div class="auth-modal-box p8-dlg-box" role="dialog" aria-modal="true" aria-label="У якому ти класі?">
+          <header class="auth-modal-head"><h3 class="auth-modal-title">У якому ти класі?</h3></header>
+          <div class="auth-modal-body">${chips()}<div class="p8-dlg-btns"><button type="button" class="auth-cancel-btn" data-close>Скасувати</button></div></div></div>`;
+      document.body.classList.add('auth-modal-open');
+      const end = g => {
+        document.removeEventListener('keydown', key, true);
+        ov.setAttribute('aria-hidden', 'true'); ov.innerHTML = ''; ov.remove();
+        document.body.classList.remove('auth-modal-open');
+        if (g) setLook(g, false); else back?.blur?.();
+        done(!!g);
+      };
+      const key = e => { if (e.key === 'Escape') { e.stopPropagation(); e.preventDefault(); end(0); } };
+      document.addEventListener('keydown', key, true);
+      ov.addEventListener('click', e => {
+        const b = e.target.closest('[data-look]');
+        if (b) end(+b.dataset.look); else if (e.target.closest('[data-close]')) end(0);
+      });
+      document.body.appendChild(ov);
+      requestAnimationFrame(() => { ov.setAttribute('aria-hidden', 'false'); ov.querySelector('[data-look]')?.focus({ preventScroll: true }); });
+    });
+  }
+
+  document.addEventListener('focusin', e => {
+    if (e.target.id === 'srch-input' && !saved && !look) need().then(ok => ok && document.getElementById('srch-input')?.focus());
+  });
   setTimeout(fresh, 0);
   window.MyBooks = {
-    html, homeHtml, bannerHtml,
+    html, homeHtml, bannerHtml, need,
     has: slug => !!saved?.b.some(b => b.slug === slug),
-    get grade() { return saved?.g || null; },
+    get grade() { return saved?.g || look; },   // null — клас ще не вибрано
+    get mine() { return !!saved; },
     val: () => saved ? `${saved.g} клас · ${nBooks(saved.b.length)}` : 'Вибери клас і книжки',
     back() { if (!box() || step === 1) return false; step--; draw(); return true; },
-    // для СР, КР та екзаменів: лише свої книжки, які вже є на сайті; якщо таких немає — увесь 8 клас
-    only(list) { const m = saved ? list.filter(b => saved.b.some(x => x.slug === b.slug)) : []; return m.length ? m : list.filter(b => !b.grade); },
+    // для СР, КР та екзаменів: лише свої книжки, які вже є на сайті; якщо таких немає — увесь клас; клас невідомий — усе
+    only(list) { const m = saved ? list.filter(b => saved.b.some(x => x.slug === b.slug)) : []; const g = saved?.g || look; return m.length || !g ? (saved ? m : list) : list.filter(b => gOf(b) === g); },
   };
 })();

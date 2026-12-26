@@ -1,4 +1,4 @@
-/* Теми сайту + шестерня-перемикач (замість кружечка «8» у шапці головної).
+/* Теми сайту + шестерня-перемикач (замість кружечка з номером класу в шапці головної).
    - Тема ставиться на <html data-theme="…" data-tone="light|dark"> ще ДО малювання (скрипт у <head>) — без «спалаху».
    - Вибір зберігається в localStorage `p8:theme`; «Неон» = поточний дизайн = без атрибута.
    - app.js не змінюється: головна перемальовується через innerHTML, тож шестерню підставляємо MutationObserver-ом
@@ -227,12 +227,12 @@
   }
 
   function mount(me) {
-    const grade = me.textContent.trim() || '8';
+    const grade = me.textContent.trim() || '1–11';   // клас не вибрано
     const wrap = document.createElement('div');
     wrap.className = 'gear-wrap';
     wrap.innerHTML = `
       <button type="button" class="gear-btn" aria-haspopup="menu" aria-expanded="false" aria-controls="theme-menu"
-              title="Налаштування" aria-label="Налаштування сайту">${GEAR_SVG}<span class="gear-num">${grade}</span></button>
+              title="Налаштування" aria-label="Налаштування сайту">${GEAR_SVG}<span class="gear-num${grade.length > 2 ? ' all' : ''}">${grade}</span></button>
       ${menuHTML()}`;
     me.replaceWith(wrap);
     wrap.querySelector('.gear-svg').style.setProperty('--gear-rot', `${spins * 120}deg`);

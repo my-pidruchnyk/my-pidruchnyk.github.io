@@ -157,6 +157,34 @@
       document.body.classList.remove('auth-modal-open');
     }
 
+    /* Застосунок: показуємо роботу у вікні поверх сайту; закривається ✕ або «Назад» (backnav.js) */
+    showInApp(html, name) {
+      document.getElementById('pdf-view')?.remove();
+      const ov = document.createElement('div');
+      ov.id = 'pdf-view';
+      ov.className = 'auth-modal-overlay';
+      ov.innerHTML = `
+        <div class="auth-modal-backdrop"></div>
+        <div class="auth-modal-box pdf-view-box" role="dialog" aria-modal="true" aria-labelledby="pdf-view-title">
+          <header class="auth-modal-head">
+            <h3 id="pdf-view-title" class="auth-modal-title">${esc(name)}</h3>
+            <button type="button" class="auth-modal-close" aria-label="Закрити">✕</button>
+          </header>
+          <p class="pdf-view-note">У застосунку роботу можна лише переглянути. Щоб зберегти її в PDF чи надрукувати, відкрийте <b>my-pidruchnyk.github.io</b> у браузері, наприклад у Chrome, і створіть роботу там.</p>
+          <iframe class="pdf-view-page" title="Робота для друку" sandbox="allow-same-origin"></iframe>
+        </div>`;
+      const onKey = e => { if (e.key === 'Escape') { e.stopImmediatePropagation(); close(); } };
+      const close = () => { document.removeEventListener('keydown', onKey, true); ov.setAttribute('aria-hidden', 'true'); ov.remove(); };
+      ov.querySelector('.auth-modal-close').addEventListener('click', close);
+      ov.querySelector('.auth-modal-backdrop').addEventListener('click', close);
+      document.addEventListener('keydown', onKey, true);
+      document.body.appendChild(ov);
+      // пишемо в порожню рамку, а не через srcdoc: той додає зайвий запис в історію, і «Назад» спрацьовувало б не з першого разу
+      const d = ov.querySelector('iframe').contentDocument;
+      d.open(); d.write(html.replace(/<script>[\s\S]*?<\/script>/g, '')); d.close();
+      ov.setAttribute('aria-hidden', 'false');
+    }
+
     /* Генерація чистого HTML-документа для безпомилкового векторного друку в PDF */
     generateAndPrintPdf(cfg) {
       const {
@@ -270,6 +298,7 @@
     break-inside: avoid;
   }
   .q-title {
+    white-space: pre-line;   /* завдання на відповідність: 1, 2, 3, А, Б, В — кожне з нового рядка */
     font-weight: 600;
     margin-bottom: 4px;
     color: #000;
@@ -356,6 +385,16 @@
     border-radius: 4px;
   }
 
+  @media screen and (max-width: 640px) {
+    body { padding: 0 !important; overflow-wrap: anywhere; }
+    .print-sheet { padding: 16px !important; margin-bottom: 12px !important; }
+    .q-opts-grid { grid-template-columns: minmax(0, 1fr); }
+    .compact-wrap { flex-direction: column; }
+    .compact-col + .compact-col { border-left: 0; padding-left: 0; border-top: 1.5px dashed #777; padding-top: 16px; }
+    .doc-title-row, .student-form-row { flex-wrap: wrap; gap: 6px 16px; }
+    .keys-table th, .keys-table td { padding: 6px; }
+    .keys-table th { width: auto !important; }
+  }
   @media screen {
     body { padding: 20px; background: #e5e7eb; }
     .print-sheet {
@@ -519,6 +558,9 @@
 </body>
 </html>
       `;
+
+      // У застосунку (WebView) друку немає, а нове вікно відкрилося б замість сайту, і з нього не вийти
+      if (window.P8.inApp) { this.showInApp(printHtml, `${subject} · ${title}`); return; }
 
       // Відкриття друку у відокремленому вікні
       const printWindow = window.open('', '_blank', 'width=900,height=800');

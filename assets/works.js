@@ -494,6 +494,7 @@
       }).join('');
 
       preview.innerHTML = `${pdfBarHtml}<div class="wm-tabs">${tabsHtml}</div><div class="wm-panels">${panelsHtml}</div>`;
+      preview.scrollIntoView({ block: 'start', behavior: 'smooth' });   // на телефоні готова робота лишалася під екраном
 
       // Перемикання вкладок
       preview.querySelectorAll('.wm-tab').forEach(tab => {
@@ -757,6 +758,7 @@
       }).join('');
 
       preview.innerHTML = `${pdfBarHtml}<div class="wm-tabs">${tabsHtml}</div><div class="wm-panels">${panelsHtml}</div>`;
+      preview.scrollIntoView({ block: 'start', behavior: 'smooth' });   // на телефоні готова робота лишалася під екраном
 
       preview.querySelectorAll('.wm-tab').forEach(tab => {
         tab.addEventListener('click', () => {
