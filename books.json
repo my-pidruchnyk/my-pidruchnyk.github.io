@@ -280,6 +280,42 @@
   ],
   "more": [
     {
+      "slug": "khimiia-y-8",
+      "grade": 8,
+      "subject": "Хімія (Ярошенко)",
+      "group": "Природничі науки",
+      "color": "#0e7490",
+      "pages": 229,
+      "source": "Хімія (Ярошенко) 8 клас 2025.pdf",
+      "source_sha256": "557ed346f24cefde47760068ac45402d4d46e1cebc0bc41752eb85d63b46ebca",
+      "extracted": "2026-12-26",
+      "page_offset": 3
+    },
+    {
+      "slug": "biolohiia-s-8",
+      "grade": 8,
+      "subject": "Біологія (Соболь)",
+      "group": "Природничі науки",
+      "color": "#3f7d20",
+      "pages": 280,
+      "source": "Біологія (Соболь) 8 клас 2025.pdf",
+      "source_sha256": "f87953e15a1f94ef527a9cd11d8ac2d9fe3e8e11b2ced8e6c5acec3e97fe7b3e",
+      "extracted": "2026-12-26",
+      "page_offset": 0
+    },
+    {
+      "slug": "istoriia-ukr-v-8",
+      "grade": 8,
+      "subject": "Історія України (Власов)",
+      "group": "Суспільство",
+      "color": "#b45309",
+      "pages": 258,
+      "source": "Історія України (Власов) 8 клас 2025.pdf",
+      "source_sha256": "890d6fad1ca65041adaab0874df044c9177c222e9d5ac5b964893899f12ab925",
+      "extracted": "2026-12-26",
+      "page_offset": 2
+    },
+    {
       "slug": "algebra-m-8",
       "grade": 8,
       "subject": "Алгебра (Мерзляк)",

@@ -37,6 +37,9 @@ READY = {
 }
 # книжки інших класів, які вже є на сайті: id каталогу → slug (див. books.json → more)
 READY_ID = {
+    '8-91334fb2': 'khimiia-y-8',
+    '8-5ef663ec': 'biolohiia-s-8',
+    '8-40edc62d': 'istoriia-ukr-v-8',
     '8-7801a36e': 'algebra-m-8',
     '8-f6e21cce': 'geometria-m-8',
     '8-4f643255': 'ukr-mova-a-8',

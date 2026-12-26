@@ -520,8 +520,8 @@
   /* Генератор запитань за обраним діапазоном параграфів/сторінок */
   function generateQuestionsForRange(book, pFrom, pTo, allTheses, options = {}) {
     if (!allTheses) return [];
-    const fromNum = parseInt(pFrom, 10) || 1;
-    const toNum = parseInt(pTo, 10) || fromNum;
+    const fromNum = parseFloat(pFrom) || 1;
+    const toNum = parseFloat(pTo) || fromNum;
 
     const rangePages = [];
     const para = window.P8.paras(allTheses, book), hasPara = para.nums.length > 0;   // якщо в книжці є параграфи, діапазон — це вони, а не сторінки
