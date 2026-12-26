@@ -4649,17 +4649,17 @@ code { font-family: var(--f-mono, monospace); letter-spacing: .08em; }
 .em-fire { vertical-align: -0.5em; }
 
 /* намальовані емблеми (Gemini) — свій набір для кожної теми; браузер вантажить лише файл поточної теми */
-:root { --emi: url(icons/emblems/neon.webp?v=26.1); }
-html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=26.1); }
-html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=26.1); }
-html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=26.1); }
-html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=26.1); }
-html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=26.1); }
-html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=26.1); }
-html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=26.1); }
-html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=26.1); }
-html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=26.1); }
-html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=26.1); }
+:root { --emi: url(icons/emblems/neon.webp?v=26.2); }
+html[data-theme="space"] { --emi: url(icons/emblems/space.webp?v=26.2); }
+html[data-theme="chalk"] { --emi: url(icons/emblems/chalk.webp?v=26.2); }
+html[data-theme="blueprint"] { --emi: url(icons/emblems/blueprint.webp?v=26.2); }
+html[data-theme="pixel"] { --emi: url(icons/emblems/pixel.webp?v=26.2); }
+html[data-theme="bauhaus"] { --emi: url(icons/emblems/bauhaus.webp?v=26.2); }
+html[data-theme="scrapbook"] { --emi: url(icons/emblems/scrapbook.webp?v=26.2); }
+html[data-theme="petrykivka"] { --emi: url(icons/emblems/petrykivka.webp?v=26.2); }
+html[data-theme="aero"] { --emi: url(icons/emblems/aero.webp?v=26.2); }
+html[data-theme="newspaper"] { --emi: url(icons/emblems/newspaper.webp?v=26.2); }
+html[data-theme="crt"] { --emi: url(icons/emblems/crt.webp?v=26.2); }
 .emblem.emi { display: block; flex: none; background: var(--emi) 0 0 / 500% 500% no-repeat; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .28)); }
 
 /* ========================================================
@@ -4925,6 +4925,12 @@ html.gm-open { overflow: hidden; }
 .gm-ib .em-in { display: inline-flex; }
 .gm-pad button { display: inline-flex; align-items: center; justify-content: center; } .gm-pad svg { pointer-events: none; }
 /* гра: «папки» розділів за складністю */
+.gm-grade { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 2px 0 8px; font-size: 17px; }
+.gm-grade button { padding: 6px 12px; min-height: 36px; border-radius: 10px; border: 1px solid rgb(255 255 255 / .28); background: rgb(255 255 255 / .08); color: #eaf0ff; font: 600 13px var(--f-body); cursor: pointer; }
+.gm-grade button:hover { border-color: #7cf5c3; }
+.gm-cls { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin: 10px 0 14px; }
+.gm-cls button { min-height: 56px; border-radius: 12px; border: 1px solid rgb(255 255 255 / .2); background: rgb(255 255 255 / .07); color: #fff; font: 700 21px var(--f-body); cursor: pointer; transition: transform .12s, border-color .15s; }
+.gm-cls button:hover { border-color: #7cf5c3; transform: translateY(-2px); } .gm-cls button.on { background: rgb(124 245 195 / .22); border-color: #7cf5c3; }
 .gm-folders { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 10px; margin: 16px 0 8px; }
 .gm-fold { --f: #7cf5c3; position: relative; text-align: left; display: flex; flex-direction: column; gap: 5px; padding: 12px 14px 14px; cursor: pointer;
   border-radius: 4px 14px 14px 14px; border: 1px solid color-mix(in srgb, var(--f) 45%, transparent);

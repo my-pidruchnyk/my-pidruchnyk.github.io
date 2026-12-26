@@ -1,16 +1,18 @@
 /* 🎮 «Нічна бібліотека» — гра-платформер «Мого підручника».
    Маленька книжка біжить нічними полицями бібліотеки: збирає сторінки й зірки знань, стрибає на «Помилки»,
    «Клякси», павучків-«Нудьг» і «Шпаргалки», оминає щілини, чорнило й томи, що падають.
-   18 розділів — по одному на кожен підручник, у кожному 8 етапів (відкриваються по черзі, щоразу довші й хитріші).
+   Розділи — підручники обраного класу 1–11 (по одному на предмет), у кожному 8 етапів (відкриваються по черзі, щоразу довші й хитріші).
+   Клас береться з «Моїх підручників» (MyBooks.grade), у меню гри його можна змінити; для 1–6 класів етапи легші (GRADE_EASE).
    Етап має дві половини; наприкінці кожної — питання з тез цього підручника («Знайко»): правильно — ще одне життя.
    По трасі розкидані літери «слова етапу» (термін із тез) — зібрав усі: +100 і життя.
    Траси однакові для всіх (зерно — предмет і номер етапу), тож рейтинг чесний: сума найкращих очок за всі етапи.
-   Рейтинг — сервер server/src/index.js (/game/...), гравець записується ніком і областю.
+   Рейтинг — сервер server/src/index.js (/game/...), гравець записується ніком і областю; окремо за клас і разом за всі класи.
+   Новий предмет чи клас у грі — додай slug і в GAME_SLUGS на сервері (tools/game_slugs.py).
    «Квиток етапу»: на старті сервер видає підписаний час початку, на фініші перевіряє, що етап тривав правдоподібно
    довго й очок не забагато, і дає підтвердження (d.proof). У рейтинг ідуть лише підтверджені результати.
    Якщо учень у класі вчителя (classroom.js, 'p8:class') — є ще вкладка «Мій клас».
    Після 4 етапів поспіль — картка «Перерва» (20 секунд відпочинку для очей).
-   Узимку (window.Xmas.on) — «Моя ялинка»: 12 прикрас у фіксованих місцях (TOYS), знайдена одразу висить на ялинці в меню (d.toys).
+   Узимку (window.Xmas.on) — «Моя ялинка»: 12 прикрас у фіксованих місцях (TOYS; для інших класів — toysFor), знайдена одразу висить на ялинці в меню (d.toys).
    Очок прикраси не дають, щоб рейтинг лишався чесним.
    Прогрес і значки — у localStorage 'p8:game'. Вантажиться лише коли гру відкрили (app.js → openGame).
    Вікно гри має клас .gm — backnav.js: «Назад» спершу ставить на паузу, вдруге — виходить. */
@@ -29,13 +31,19 @@
   const HARD = { mystetstvo: -0.3, tekhnolohii: -0.3, zdorovia: -0.3,
     'ukr-lit': 0, 'zar-lit': 0, hromadianska: 0, heohrafiia: 0,
     'ukr-mova': 0.3, english: 0.3, biolohiia: 0.3, 'istoriia-ukr': 0.3, vsesvitnia: 0.3, pidpryiemnytstvo: 0.3, informatyka: 0.3,
-    fizyka: 0.6, khimiia: 0.6, algebra: 0.9, geometria: 0.9 };
+    fizyka: 0.6, khimiia: 0.6, algebra: 0.9, geometria: 0.9,
+    // предмети інших класів
+    dyzain: -0.3, etyka: -0.3, bukvar: 0, chytannia: 0, yads: 0, pryroda: 0, istoriia: 0.3, zakhyst: 0.3, matematyka: 0.9 };
+  // молодшим — легше: наскільки складнішає кожен наступний етап і скільки відняти від складності розділу
+  const GRADE_EASE = g => g <= 2 ? [0.14, 0.5] : g <= 4 ? [0.2, 0.35] : g <= 6 ? [0.25, 0.15] : [0.3, 0];
   const HARD_NAME = { '-0.3': [1, 'легкий'], 0: [2, 'нескладний'], 0.3: [3, 'середній'], 0.6: [4, 'складний'], 0.9: [5, 'найскладніший'] };
   const meter = k => `<span class="gm-hard" data-k="${k}"><i></i><i></i><i></i><i></i><i></i></span>`;
   const hardTag = slug => { const [k, name] = HARD_NAME[hardOf(slug)]; return meter(k) + name; };
   // «папки» меню: розділи, згруповані за складністю
   const FOLDERS = [[-0.3, 'Легкі'], [0, 'Нескладні'], [0.3, 'Середні'], [0.6, 'Складні'], [0.9, 'Найскладніші']];
-  const hardOf = slug => HARD[slug] ?? 0.3;
+  const gradeOfSlug = slug => +(slug.match(/-(\d+)$/)?.[1] || 8);
+  const hardOf = slug => HARD[slug.replace(/-\d+$/, '')] ?? 0.3;
+  const diffOf = (slug, n) => { const [st, off] = GRADE_EASE(gradeOfSlug(slug)); return Math.max(0, n * st + hardOf(slug) - off); };
 
   // ---------------------------------------------------------------- збереження
   const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) || {}; } catch { return {}; } };
@@ -49,13 +57,13 @@
     ['gold', '🔖', 'Золота закладка', 'Знайти золоту закладку'],
     ['sec1', '📗', 'Розділ пройдено', 'Пройти всі 8 етапів одного розділу'],
     ['sec5', '📚', 'П\'ять розділів', 'Пройти 5 розділів повністю'],
-    ['sec18', '🏛', 'Уся бібліотека', 'Пройти всі 18 розділів'],
+    ['sec18', '🏛', 'Уся бібліотека', 'Пройти всі розділи одного класу'],
     ['stars', '🌟', 'Зоряний учень', 'Зібрати 3 зірки в усіх етапах одного розділу'],
     ['k10', '💎', 'Десять тисяч', 'Набрати 10 000 очок разом'],
     ['lb', '🏆', 'У рейтингу', 'Записатися в рейтинг гравців'],
   ];
   // 🎄 прикраси: ключ, назва, розділ, етап (з нуля), вигляд і колір, місце на ялинці (SVG 200×230)
-  const TOYS = [
+  const TOYS8 = [
     ['sova', 'Сова', 'mystetstvo', 0, 'owl', '#b98a5a', 100, 62], ['klubok', 'Клубок', 'tekhnolohii', 0, 'ball', '#ff7a59', 80, 88],
     ['yabluko', 'Яблуко', 'zdorovia', 0, 'apple', '#e23b4e', 121, 92], ['pero', 'Перо', 'ukr-lit', 0, 'feather', '#8fd3ff', 100, 113],
     ['dzvin', 'Дзвоник', 'english', 0, 'bell', '#ffcf4a', 76, 122], ['hlobus', 'Глобус', 'heohrafiia', 0, 'globe', '#4aa8ff', 125, 123],
@@ -63,11 +71,24 @@
     ['metelyk', 'Метелик', 'biolohiia', 1, 'fly', '#c48bff', 57, 181], ['lampa', 'Лампочка', 'fizyka', 1, 'bulb', '#ffe566', 143, 181],
     ['kolba', 'Колба', 'khimiia', 1, 'flask', '#5ee0b0', 86, 180], ['kub', 'Кристал', 'geometria', 1, 'gem', '#7fe9ff', 114, 180],
   ];
+  let TOYS = TOYS8;
+  // в інших класах ті самі 12 прикрас: де є такий самий предмет — там, решта — по черзі в розділах, де прикрас найменше
+  function toysFor(list) {
+    if (list.some(b => b.slug === 'mystetstvo')) return TOYS8;
+    const cnt = new Map(list.map(b => [b.slug, 0])), out = [], rest = [];
+    const put = (t, slug) => { const n = cnt.get(slug); cnt.set(slug, n + 1); out.push([t[0], t[1], slug, n, ...t.slice(4)]); };
+    for (const t of TOYS8) {
+      const same = list.find(b => b.slug.replace(/-\d+$/, '') === t[2] && !cnt.get(b.slug));
+      if (same) put(t, same.slug); else rest.push(t);
+    }
+    for (const t of rest) put(t, [...cnt].sort((a, b) => a[1] - b[1])[0][0]);
+    return TOYS8.map(t => out.find(o => o[0] === t[0]));
+  }
   const REGIONS = ['Вінницька', 'Волинська', 'Дніпропетровська', 'Донецька', 'Житомирська', 'Закарпатська', 'Запорізька', 'Івано-Франківська',
     'Київська', 'Кіровоградська', 'Луганська', 'Львівська', 'Миколаївська', 'Одеська', 'Полтавська', 'Рівненська', 'Сумська', 'Тернопільська',
     'Харківська', 'Херсонська', 'Хмельницька', 'Черкаська', 'Чернівецька', 'Чернігівська', 'м. Київ', 'АР Крим'];
   const regName = r => /^(м\.|АР)/.test(r) ? r : r + ' обл.';
-  const total = d => Object.values(d.prog || {}).reduce((a, arr) => a + arr.reduce((x, y) => x + (y || 0), 0), 0);
+  const total = (d, g) => Object.entries(d.prog || {}).reduce((a, [slug, arr]) => g && gradeOfSlug(slug) !== g ? a : a + arr.reduce((x, y) => x + (y || 0), 0), 0);
   const fmt = n => Number(n || 0).toLocaleString('uk-UA');
 
 
@@ -80,10 +101,14 @@
   const hash = n => { let x = Math.imul(n | 0, 2654435761) ^ 0x5bd1e995; x ^= x >>> 13; x = Math.imul(x, 0x27d4eb2d); return ((x ^ (x >>> 15)) >>> 0) / 4294967296; };
 
   // ---------------------------------------------------------------- розділи, питання й слово етапу з тез
-  let books = null;
+  let books = null, all = null, grade = null;   // розділи обраного класу, усі книжки сайту, клас
+  const GRADES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
   const banks = new Map();
   async function getBooks() {
-    books ??= (await (await fetch(window.P8.BOOKS)).json()).subjects.filter(b => b.pages && !b.slug.endsWith('-b'));
+    // один розділ на предмет: книжки інших авторів (-m-8, -b-9, informatyka-b) у грі не повторюємо
+    all ??= P8.allBooks(await (await fetch(P8.BOOKS)).json()).filter(b => b.pages && !/-[a-z](-\d+)?$/.test(b.slug));
+    books = all.filter(b => (b.grade || 8) === grade);
+    TOYS = toysFor(books);
     return books;
   }
   async function subjBank(b) {   // усі пари «термін — означення» підручника
@@ -92,7 +117,7 @@
     const items = [], seen = new Set();
     for (const tz of Object.values(pages)) for (const x of tz.terms || []) {
       const term = String(x.term || '').trim(), def = String(x.def || '').trim();
-      if (!term || term.length > 40 || def.length < 15 || def.length > 170 || seen.has(term.toLowerCase())) continue;
+      if (!term || term.length > 40 || def.length < 15 || def.length > 170 || seen.has(term.toLowerCase()) || def.toLowerCase().includes(term.toLowerCase())) continue;   // відповідь не має бути в самому питанні
       seen.add(term.toLowerCase());
       items.push({ term, def });
     }
@@ -420,7 +445,7 @@
   }
   function newRun(sec = MENU_SEC, n = 0, data = null) {
     const word = data?.word?.up || 'ЗНАННЯ';
-    const diff = Math.max(0, n * 0.3 + hardOf(sec.slug));
+    const diff = diffOf(sec.slug, n);
     const L = build(`${sec.slug}:${n}`, word, diff, partLen(n));
     return {
       sec, n, data, diff, L, word, t: 0, state: 'play', stage: 0, score: 0, lives: 3, stomps: 0, right: 0, hurtStage: false, cleanStages: 0,
@@ -775,6 +800,7 @@
   };
   async function menu() {
     S.state = 'menu'; hist();
+    if (!grade) { gradePanel(); return; }
     if (!books) {
       panel('<h2>📚 Нічна бібліотека</h2><p class="gm-sub">Відкриваємо полиці…</p>');
       try { await getBooks(); } catch { panel('<h2>Немає зв\'язку</h2><p class="gm-sub">Не вдалося завантажити список підручників. Перевір інтернет.</p><div class="gm-btns"><button type="button" class="gm-go" data-act="menu">Спробувати ще</button></div>'); return; }
@@ -783,17 +809,28 @@
     const d = load();
     const allStars = books.reduce((a, b) => a + secInfo(d, b).stars, 0);
     panel(`<h2>📚 Нічна бібліотека</h2>
-      <p class="gm-sub">18 розділів — по одному на кожен підручник, у кожному 8 етапів. Двічі за етап — питання з цього підручника: правильна відповідь дає ❤.</p>
-      <p class="gm-rec">Усього очок: <b>${fmt(total(d))}</b> · зірок: <b>${allStars}</b> з ${books.length * LEVELS * 3}${d.lb ? ` · у рейтингу як <b>${esc(d.lb.nick)}</b>` : ''}</p>
+      <p class="gm-grade"><b>${grade} клас</b><button type="button" data-act="grade">Змінити клас</button></p>
+      <p class="gm-sub">${P8.plural(books.length, 'розділ', 'розділи', 'розділів')} — по одному на кожен предмет, у кожному 8 етапів. Двічі за етап — питання з цього підручника: правильна відповідь дає ❤.</p>
+      <p class="gm-rec">Очок за ${grade} клас: <b>${fmt(total(d, grade))}</b> · зірок: <b>${allStars}</b> з ${books.length * LEVELS * 3}${d.lb ? ` · у рейтингу як <b>${esc(d.lb.nick)}</b>` : ''}</p>
       <div class="gm-folders">${FOLDERS.map(([h, name], fi) => {
-        const list = books.filter(b => hardOf(b.slug) === h), info = list.map(b => secInfo(d, b));
-        const done = info.reduce((a, x) => a + x.done, 0), all = list.length * LEVELS;
+        const list = books.filter(b => hardOf(b.slug) === h);
+        if (!list.length) return '';
+        const info = list.map(b => secInfo(d, b));
+        const done = info.reduce((a, x) => a + x.done, 0), max = list.length * LEVELS;
         return `<button type="button" class="gm-fold" data-fold="${fi}" data-k="${fi + 1}"><span class="gm-fold-tab"></span>
           <b>${meter(fi + 1)}${name}</b><small>${list.map(b => esc(b.subject)).join(' · ')}</small>
-          <span class="gm-fold-st">${list.length} розд. · ${done}/${all} етапів · ★ ${info.reduce((a, x) => a + x.stars, 0)}${toysIn(list) ? ` · 🎄 ${toysIn(list)}` : ''}</span><i style="width:${all ? done / all * 100 : 0}%"></i></button>`;
+          <span class="gm-fold-st">${list.length} розд. · ${done}/${max} етапів · ★ ${info.reduce((a, x) => a + x.stars, 0)}${toysIn(list) ? ` · 🎄 ${toysIn(list)}` : ''}</span><i style="width:${done / max * 100}%"></i></button>`;
       }).join('')}</div>
       <div class="gm-btns"><button type="button" class="gm-go" data-act="lb">🏆 Рейтинг</button>${XMAS || d.toys ? `<button type="button" data-act="tree">🎄 Моя ялинка ${toysGot(d)}/${TOYS.length}</button>` : ''}<button type="button" data-act="badges">Значки</button><button type="button" data-act="help">Як грати</button></div>`);
   }
+  function gradePanel() {   // вибір класу: свій клас уже відмічено
+    S.state = 'menu'; hist();
+    panel(`<h2>У якому ти класі?</h2>
+      <p class="gm-sub">Питання в грі будуть із підручників цього класу. Пройдені етапи інших класів збережуться.</p>
+      <div class="gm-cls" role="group" aria-label="Клас">${GRADES.map(g => `<button type="button" data-grade="${g}" class="${g === grade ? 'on' : ''}" aria-pressed="${g === grade}" aria-label="${g} клас">${g}</button>`).join('')}</div>
+      ${grade ? '<div class="gm-btns"><button type="button" data-act="menu">← Назад</button></div>' : ''}`);
+  }
+  function setGrade(g) { grade = lbGrade = g; books = null; curSec = curLvl = curFold = 0; menu(); }
   let curSec = 0, curLvl = 0, curFold = 0;
   function folder(fi) {   // відкрита «папка»: розділи однієї складності
     S.state = 'menu'; hist(); curFold = fi;
@@ -875,10 +912,10 @@
     if (S.stomps >= 10) list.push('hunter');
     if (S.right >= PARTS) list.push('wise');
     if (S.gold) list.push('gold');
-    const full = Object.values(d.prog).filter(a => a.filter(v => v > 0).length >= LEVELS).length;
+    const passed = a => (a || []).filter(v => v > 0).length >= LEVELS, full = Object.values(d.prog).filter(passed).length;
     if (full >= 1) list.push('sec1');
     if (full >= 5) list.push('sec5');
-    if (full >= 18) list.push('sec18');
+    if (books.every(b => passed(d.prog[b.slug]))) list.push('sec18');
     if (Object.values(d.stars).some(a => a.length >= LEVELS && a.every(v => v >= 3))) list.push('stars');
     if (total(d) >= 10000) list.push('k10');
     return { isNew, stars, fresh: award(list) };
@@ -998,15 +1035,23 @@
   async function syncScores() {
     const d = load();
     if (!d.lb) return null;
-    const proofs = Object.values(d.proof || {}).map(x => x.p);
+    // лише ще не надіслані підтвердження (у кожного ok — нік, на який воно вже зараховане), не більше 40 за раз
+    const fresh = Object.entries(d.proof || {}).filter(([, x]) => x.ok !== d.lb.id).slice(0, 40), proofs = fresh.map(([, x]) => x.p);
     let cls = null;
     try { const c = JSON.parse(localStorage.getItem('p8:class')); if (c?.id && c?.secret) cls = { id: c.id, secret: c.secret }; } catch { /* */ }
-    try { return await api('/game/score', { id: d.lb.id, secret: d.lb.secret, proofs, student: cls }); }
+    try {
+      const r = await api('/game/score', { id: d.lb.id, secret: d.lb.secret, proofs, student: cls });
+      const x = load();
+      for (const [k, v] of fresh) if (x.proof?.[k]?.p === v.p) x.proof[k].ok = d.lb.id;
+      save(x);
+      return fresh.length === 40 ? syncScores() : r;
+    }
     catch (e) { if (e.status === 404) { const x = load(); delete x.lb; save(x); } return null; }
   }
-  let lbScope = 'all', lbTok = 0;
+  let lbScope = 'all', lbGrade = null, lbTok = 0;   // lbGrade: клас або 0 — усі класи разом
   async function lbPanel(scope) {
     S.state = 'menu'; hist();
+    lbGrade ??= grade || 0;
     if (scope) lbScope = scope;
     const tok = ++lbTok, me = load().lb;
     let inClass = false;
@@ -1016,7 +1061,7 @@
     let res;
     try {
       if (me) await syncScores();
-      const q = new URLSearchParams({ region: lbScope === 'reg' && me ? me.region : '', cls: lbScope === 'cls' ? '1' : '', id: load().lb?.id || '' });
+      const q = new URLSearchParams({ region: lbScope === 'reg' && me ? me.region : '', cls: lbScope === 'cls' ? '1' : '', grade: lbGrade || '', id: load().lb?.id || '' });
       res = await api('/game/top?' + q);
     } catch (e) {
       if (tok === lbTok && root) panel(`<h2>🏆 Рейтинг</h2><p class="gm-sub">${esc(e.message)}</p><div class="gm-btns"><button type="button" class="gm-go" data-act="lb">Спробувати ще</button><button type="button" data-act="menu">Назад</button></div>`);
@@ -1030,6 +1075,7 @@
       : `<p class="gm-sub">${empty}</p>`;
     panel(`<h2>🏆 Найкращі читачі</h2>
       <div class="gm-tabs"><button type="button" data-act="lb-all" class="${lbScope === 'all' ? 'on' : ''}">Уся Україна</button><button type="button" data-act="lb-reg" class="${lbScope === 'reg' ? 'on' : ''}"${my ? '' : ' disabled'}>${my ? esc(regName(my.region)) : 'Моя область'}</button>${inClass ? `<button type="button" data-act="lb-cls" class="${lbScope === 'cls' ? 'on' : ''}"${my ? '' : ' disabled'}>${res.className ? 'Клас ' + esc(res.className) : 'Мій клас'}</button>` : ''}</div>
+      ${grade ? `<div class="gm-tabs"><button type="button" data-act="lb-g" class="${lbGrade ? 'on' : ''}">${grade} клас</button><button type="button" data-act="lb-g0" class="${lbGrade ? '' : 'on'}">Усі класи разом</button></div>` : ''}
       ${my ? `<p class="gm-rec">Ти — <b>${esc(my.nick)}</b> · місце: <b>${res.me?.rank || '—'}</b> · очок у рейтингу: <b>${fmt(res.me?.total || 0)}</b> · гравців: ${fmt(res.players)}</p>` : ''}
       ${list}
       ${my ? '' : `<form class="gm-reg"><p><b>Потрапити в рейтинг:</b> придумай нік і обери область. Нік бачать усі — не пиши справжнє ім'я й прізвище.</p>
@@ -1077,6 +1123,7 @@
   }
   function onVis() { if (document.hidden && S?.state === 'play') pause(true); }
 
+  let own = null;   // клас із «Моїх підручників», з яким відкривали гру востаннє
   function open() {
     if (root) return;
     root = document.createElement('div');
@@ -1097,15 +1144,19 @@
     root.dataset.hist = '1';
     root.setAttribute('aria-hidden', 'false');
     root.addEventListener('click', e => {
-      const a = e.target.closest('[data-act], [data-opt], [data-close], [data-sec], [data-lvl], [data-fold]');
+      const a = e.target.closest('[data-act], [data-opt], [data-close], [data-sec], [data-lvl], [data-fold], [data-grade]');
       if (!a || a.disabled) return;
       if (a.hasAttribute('data-close')) { if (S.state === 'play') pause(true); else close(); return; }
       if (a.dataset.opt !== undefined) { S.onAnswer?.(+a.dataset.opt); return; }
       if (a.dataset.sec !== undefined) { levels(+a.dataset.sec); return; }
       if (a.dataset.fold !== undefined) { folder(+a.dataset.fold); return; }
       if (a.dataset.lvl !== undefined) { start(curSec, +a.dataset.lvl); return; }
+      if (a.dataset.grade !== undefined) { setGrade(+a.dataset.grade); return; }
       const act = a.dataset.act;
-      if (act === 'again') start(curSec, curLvl);
+      if (act === 'grade') gradePanel();
+      else if (act === 'lb-g') { lbGrade = grade; lbPanel(); }
+      else if (act === 'lb-g0') { lbGrade = 0; lbPanel(); }
+      else if (act === 'again') start(curSec, curLvl);
       else if (act === 'nextlvl') start(curSec, curLvl + 1);
       else if (act === 'levels') { S = newRun(); levels(curSec); }
       else if (act === 'help') helpPanel();
@@ -1128,6 +1179,8 @@
     bindPad();
     addEventListener('keydown', onKey, true); addEventListener('keyup', onKey, true);
     addEventListener('resize', resize); document.addEventListener('visibilitychange', onVis);
+    const mine = window.MyBooks?.grade || null;   // клас учня; у меню гри його можна змінити
+    if (mine !== own) { own = mine; if (mine) { grade = lbGrade = mine; books = null; } }
     menu();
     last = performance.now(); raf = requestAnimationFrame(loop);
   }

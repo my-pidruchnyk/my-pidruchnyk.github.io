@@ -280,6 +280,42 @@
   ],
   "more": [
     {
+      "slug": "ukr-lit-a-8",
+      "grade": 8,
+      "subject": "Українська література (Авраменко)",
+      "group": "Мови й література",
+      "color": "#c2410c",
+      "pages": 208,
+      "source": "Українська література (Авраменко) 8 клас 2025.pdf",
+      "source_sha256": "df45cb531e4c648c49ea44d3e55e83a6af3018cb478fcbe265e7c94cd5c635c2",
+      "extracted": "2026-12-26",
+      "page_offset": 0
+    },
+    {
+      "slug": "ukr-lit-y-8",
+      "grade": 8,
+      "subject": "Українська література (Яценко)",
+      "group": "Мови й література",
+      "color": "#c2410c",
+      "pages": 265,
+      "source": "Українська література (Яценко) 8 клас 2025.pdf",
+      "source_sha256": "42030cfb0d106e5cae591f2fcd70b74b5bde26de40655e9d78aa0baf0f802d65",
+      "extracted": "2026-12-26",
+      "page_offset": 1
+    },
+    {
+      "slug": "ukr-lit-k-8",
+      "grade": 8,
+      "subject": "Українська література (Калинич)",
+      "group": "Мови й література",
+      "color": "#c2410c",
+      "pages": 307,
+      "source": "Українська література (Калинич) 8 клас 2025.pdf",
+      "source_sha256": "1feb4d8bad3a8383e8ca4ad22f2ef6ec7a199c513e6b018c205e070a50e1320b",
+      "extracted": "2026-12-26",
+      "page_offset": 3
+    },
+    {
       "slug": "khimiia-y-8",
       "grade": 8,
       "subject": "Хімія (Ярошенко)",
