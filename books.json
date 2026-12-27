@@ -280,6 +280,42 @@
   ],
   "more": [
     {
+      "slug": "algebra-b-8",
+      "grade": 8,
+      "subject": "Алгебра (Бевз)",
+      "group": "Математика",
+      "color": "#4338ca",
+      "pages": 275,
+      "source": "Алгебра (Бевз) 8 клас 2025.pdf",
+      "source_sha256": "f52655a43acba9061bc51fd7d05cd82d31a12e92a1f88b2f88b28f8d43ac0865",
+      "extracted": "2026-12-27",
+      "page_offset": 2
+    },
+    {
+      "slug": "algebra-t-8",
+      "grade": 8,
+      "subject": "Алгебра (Тарасенкова)",
+      "group": "Математика",
+      "color": "#4338ca",
+      "pages": 356,
+      "source": "Алгебра (Тарасенкова) 8 клас 2025.pdf",
+      "source_sha256": "f7114947940decaa52f9de9b14780ffe721a3c751c412c946a21d4bfe4e6eaf3",
+      "extracted": "2026-12-27",
+      "page_offset": 2
+    },
+    {
+      "slug": "geometria-b-8",
+      "grade": 8,
+      "subject": "Геометрія (Бевз)",
+      "group": "Математика",
+      "color": "#7c3aed",
+      "pages": 259,
+      "source": "Геометрія (Бевз) 8 клас 2025.pdf",
+      "source_sha256": "e58492fcdf2f2daf44b9e3e6c5a49615357482a44bd4ba1f1b7dc7e6673f8aff",
+      "extracted": "2026-12-27",
+      "page_offset": 2
+    },
+    {
       "slug": "ukr-lit-a-8",
       "grade": 8,
       "subject": "Українська література (Авраменко)",
