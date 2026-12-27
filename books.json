@@ -953,6 +953,71 @@
       "page_offset": 2
     },
     {
+      "slug": "hromadianska-6",
+      "grade": 6,
+      "subject": "Громадянська освіта",
+      "group": "Суспільство",
+      "color": "#9a3412",
+      "pages": 132,
+      "source": "Громадянська освіта (Охредько) 6 клас 2026.pdf",
+      "source_sha256": "dfee87b3e5223fcdf69bdd4142ea44da1f7ec99188b7bf05a955099cddcfd5b2",
+      "extracted": "2026-12-27",
+      "page_offset": 2,
+      "nopages": true
+    },
+    {
+      "slug": "etyka-b-6",
+      "grade": 6,
+      "subject": "Етика (Іртищева)",
+      "group": "Суспільство",
+      "color": "#be123c",
+      "pages": 118,
+      "source": "Етика (Іртищева) 6 клас 2023.pdf",
+      "source_sha256": "73f2baf498c544d151f6b449a2cf49da42ba3b1f19e4e8da8073581e26e696d7",
+      "extracted": "2026-12-27",
+      "page_offset": 3
+    },
+    {
+      "slug": "etyka-6",
+      "grade": 6,
+      "subject": "Етика (Мартинюк)",
+      "group": "Суспільство",
+      "color": "#be123c",
+      "pages": 174,
+      "source": "Етика (Мартинюк) 6 клас 2023.pdf",
+      "source_sha256": "a936dee05a4f7a068c991afb5b08f82e95ff40ffd7329fcd731e48945012d336",
+      "extracted": "2026-12-27",
+      "page_offset": 2,
+      "nopages": true,
+      "twin": "etyka-b-6"
+    },
+    {
+      "slug": "informatyka-b-6",
+      "grade": 6,
+      "subject": "Інформатика (Коршунова)",
+      "group": "Технології",
+      "color": "#155e75",
+      "pages": 158,
+      "source": "Інформатика (Коршунова) 6 клас 2023.pdf",
+      "source_sha256": "06e471f173d11996e59654fca8a596b2288bbb28bb8ed17f06817ab79b36a0e6",
+      "extracted": "2026-12-27",
+      "page_offset": -1
+    },
+    {
+      "slug": "informatyka-6",
+      "grade": 6,
+      "subject": "Інформатика (Бондаренко)",
+      "group": "Технології",
+      "color": "#155e75",
+      "pages": 274,
+      "source": "Інформатика (Бондаренко) 6 клас 2023.pdf",
+      "source_sha256": "44756670d0418b6d997de4cb986dd97952ff43e24c248a4d09ecef381f62689b",
+      "extracted": "2026-12-27",
+      "page_offset": 2,
+      "nopages": true,
+      "twin": "informatyka-b-6"
+    },
+    {
       "slug": "tekhnolohii-6",
       "grade": 6,
       "subject": "Технології",
@@ -1143,6 +1208,31 @@
       "source_sha256": "3543bdc2f3f1d58625f9bbb10a68d630e2fb0caf3706342177b56e4b5e151fda",
       "extracted": "2026-12-24",
       "page_offset": 2
+    },
+    {
+      "slug": "informatyka-b-7",
+      "grade": 7,
+      "subject": "Інформатика",
+      "group": "Технології",
+      "color": "#155e75",
+      "pages": 211,
+      "source": "Інформатика (Коршунова) 7 клас 2024.pdf",
+      "source_sha256": "1a5feba66fa92a77b0a36c3d39dd556599116ed27dd9fecdd0289869cf62d0d2",
+      "extracted": "2026-12-27",
+      "page_offset": 2
+    },
+    {
+      "slug": "tekhnolohii-b-7",
+      "grade": 7,
+      "subject": "Технології",
+      "group": "Технології",
+      "color": "#525252",
+      "pages": 211,
+      "source": "Технології (Біленко) 7 клас 2024.pdf",
+      "source_sha256": "1b5f6826e6b204aa19f2298d6e28abedb839c2aaf664756581a3e27735110d06",
+      "extracted": "2026-12-27",
+      "page_offset": 2,
+      "para": "Тема"
     },
     {
       "slug": "mystetstvo-7",

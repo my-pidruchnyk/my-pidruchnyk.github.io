@@ -37,6 +37,13 @@ READY = {
 }
 # книжки інших класів, які вже є на сайті: id каталогу → slug (див. books.json → more)
 READY_ID = {
+    '6-9cd1bf5a': 'hromadianska-6',
+    '6-4c3659fc': 'etyka-b-6',
+    '6-f45f7051': 'etyka-6',
+    '6-f5fb052a': 'informatyka-b-6',
+    '6-9598c254': 'informatyka-6',
+    '7-50a1ca81': 'informatyka-b-7',
+    '7-31d718e1': 'tekhnolohii-b-7',
     '8-fb5ab6f7': 'algebra-b-8',
     '8-c3bbcdd6': 'algebra-t-8',
     '8-3e1b05dc': 'geometria-b-8',
@@ -242,7 +249,7 @@ def main(src):
                     b['slug'] = slug; used.add(slug); break
         if bid in READY_ID: b['slug'] = READY_ID[bid]
         if b.get('slug') in HIDDEN: del b['slug']
-        if b.get('slug') in ('informatyka', 'informatyka-9', 'fizyka-9', 'tekhnolohii-9'): b['np'] = 1   # лише конспект (nopages у books.json)
+        if b.get('slug') in ('informatyka', 'informatyka-9', 'fizyka-9', 'tekhnolohii-9', 'etyka-6', 'informatyka-6', 'hromadianska-6'): b['np'] = 1   # лише конспект (nopages у books.json)
         cat[grade][subj].append(b)
         files[bid] = [p.relative_to(books).as_posix() for p in pdfs]
         rel = [p.relative_to(books).as_posix()[:-4] for p in pdfs]
