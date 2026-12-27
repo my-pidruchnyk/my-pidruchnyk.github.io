@@ -42,7 +42,7 @@ const GAME_SLUGS = [
   'mystetstvo-9', 'zdorovia-9', 'ukr-mova-10', 'ukr-lit-10', 'zar-lit-10', 'english-10', 'matematyka-10', 'fizyka-10', 'khimiia-10',
   'biolohiia-10', 'heohrafiia-10', 'istoriia-ukr-10', 'vsesvitnia-10', 'hromadianska-10', 'informatyka-10', 'tekhnolohii-10',
   'mystetstvo-10', 'zakhyst-10', 'ukr-mova-11', 'ukr-lit-11', 'zar-lit-11', 'english-11', 'matematyka-11', 'fizyka-11',
-  'khimiia-11', 'biolohiia-11', 'heohrafiia-11', 'istoriia-ukr-11', 'vsesvitnia-11', 'informatyka-11', 'zakhyst-11'];
+  'khimiia-11', 'biolohiia-11', 'heohrafiia-11', 'istoriia-ukr-11', 'vsesvitnia-11', 'informatyka-11', 'zakhyst-11', 'etyka-6', 'informatyka-6', 'hromadianska-6'];
 const GAME_LEVELS = 8, GAME_MAX = 6000;
 // найкоротший можливий час етапу: траса ≈ 3300 + 300·n одиниць, герой біжить не швидше 150 од./с (беремо 75% — із запасом)
 const gameMinMs = n => (3300 + 300 * n) / 150 * 0.75 * 1000;

@@ -70,7 +70,7 @@
   const say = (text, o) => dialog(text, { ok: 'Зрозуміло', ...o, cancel: '' });
 
   // адреса списку книжок з версією сайту: інакше після оновлення sw.js ще кілька годин віддавав би старий список
-  const BOOKS = 'books.json?v=26.4';
+  const BOOKS = 'books.json?v=26.5';
   // books.json: subjects — повний набір 8 класу, more — книжки інших класів (у них є поле grade)
   // nopages: true — «лише конспект»: сканів і тексту книжки на сайті немає (права видавництва), є наш конспект, терміни й тести
   // hidden: true — книжку сховано з сайту (права видавництва): її не показуємо ніде, файли лишаються. Дозвіл є → прибрати позначку тут і в HIDDEN (tools/build_catalog.py)
@@ -87,14 +87,16 @@
   // Книжка з para: 'п.' (математика) ділиться на пункти: «7. Основна властивість дробу».
   // → { sign: '§'|'п.', of: {сторінка: [номери]}, nums: [усі номери за зростанням] }; без параграфів nums порожній.
   const SKIP = /^(?:cover|toc|index|answers|empty|image|intro)$/;
+  const range = (a, b) => b > a && b - a < 9 ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : [a];
   function paras(theses, book) {
     const sign = book?.para || '§', of = {}, all = new Set();
     let cur = [];
     for (const p of Object.keys(theses || {}).map(Number).filter(Boolean).sort((a, b) => a - b)) {
       const t = theses[p], s = String(t?.title || '');
-      const own = /^(Проєкт|Квест)$/.test(sign) ? [...s.matchAll(/^(?:Проєкт|Квест) (\d+)\./g)].map(m => +m[1]) : sign === '§' ? [...s.matchAll(/§\s*(\d+(?:\.\d)?)(?:\s*[–-]\s*(\d+))?/g)].flatMap(m => { const a = +m[1], b = +(m[2] || a); return b > a && b - a < 9 ? Array.from({ length: b - a + 1 }, (_, i) => a + i) : [a]; })
-        : [...s.matchAll(/(?:^|\.\s)(\d+)\.\s+[А-ЯІЇЄҐ]/g)].map(m => +m[1]);
-      if (own.length) { cur = [own[own.length - 1]]; own.forEach(n => all.add(n)); }
+      const own = /^(Проєкт|Квест)$/.test(sign) ? [...s.matchAll(/^(?:Проєкт|Квест) (\d+)\./g)].map(m => +m[1]) : sign === '§' ? [...s.matchAll(/§\s*(\d+(?:\.\d)?)(?:\s*[–-]\s*(\d+))?/g)].flatMap(m => range(+m[1], +(m[2] || m[1])))
+        : [...s.matchAll(/(?:^|\.\s)(\d+)(?:[–-](\d+))?\.\s+[А-ЯІЇЄҐ]/g)].flatMap(m => range(+m[1], +(m[2] || m[1])));
+      // спільний заголовок («§ 4–5.», «3–4. …»): усі його сторінки належать кожному з номерів
+      if (own.length) { cur = own.length < 4 && /^(?:§\s*)?\d+\s*[–-]\s*\d+\./.test(s) ? own : [own[own.length - 1]]; own.forEach(n => all.add(n)); }
       of[p] = own.length ? own : SKIP.test(t?.kind || '') ? [] : cur;
     }
     return { sign, of, nums: [...all].sort((a, b) => a - b) };

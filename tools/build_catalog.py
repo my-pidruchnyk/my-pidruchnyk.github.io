@@ -37,6 +37,13 @@ READY = {
 }
 # книжки інших класів, які вже є на сайті: id каталогу → slug (див. books.json → more)
 READY_ID = {
+    '8-0fafd8fe': 'khimiia-l-8',
+    '8-533af7a0': 'khimiia-h-8',
+    '8-4bd40469': 'biolohiia-z-8',
+    '8-768cc463': 'istoriia-ukr-p-8',
+    '8-ed97f16d': 'istoriia-ukr-h-8',
+    '8-2ccf47e0': 'ukr-mova-h-8',
+    '8-e0cb2bfd': 'ukr-mova-o-8',
     '6-9cd1bf5a': 'hromadianska-6',
     '6-4c3659fc': 'etyka-b-6',
     '6-f45f7051': 'etyka-6',
