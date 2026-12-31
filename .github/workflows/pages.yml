@@ -34,6 +34,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: .
+      - name: Зачекати, доки GitHub побачить завантажений архів (інакше «No artifacts named github-pages»)
+        run: sleep 20
       - id: deploy
         uses: actions/deploy-pages@v4
         with:
