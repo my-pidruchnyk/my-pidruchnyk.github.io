@@ -18,7 +18,7 @@
     'Алгебра': 'algebra', 'Математика': 'algebra', 'Геометрія': 'geometria', 'Фізика': 'fizyka', 'Астрономія': 'star', 'Хімія': 'khimiia',
     'Біологія': 'biolohiia', 'Біологія і екологія': 'biolohiia', 'Пізнаємо природу': 'biolohiia', 'Природознавство': 'biolohiia',
     'Географія': 'heohrafiia', 'Історія України': 'istoriia-ukr', 'Історія': 'istoriia-ukr', 'Всесвітня історія': 'vsesvitnia',
-    'Громадянська освіта': 'hromadianska', 'Правознавство': 'hromadianska', 'Людина і світ': 'hromadianska', 'Етика': 'heart',
+    'Громадянська освіта': 'hromadianska', 'Правознавство': 'pravoznavstvo', 'Людина і світ': 'hromadianska', 'Етика': 'heart',
     'Підприємництво і фінансова грамотність': 'pidpryiemnytstvo', 'Економіка': 'pidpryiemnytstvo', 'Інформатика': 'informatyka',
     'Технології': 'tekhnolohii', 'Дизайн і технології': 'tekhnolohii', 'Мистецтво': 'mystetstvo', 'Художня культура': 'mystetstvo', 'Музичне мистецтво': 'mystetstvo',
     'Здоров’я': 'zdorovia', 'Захист Вітчизни': 'shield', 'Я досліджую світ': 'eye', 'Я у світі': 'eye', 'Я і Україна': 'eye',
@@ -51,7 +51,7 @@
   const chips = () => `<div class="mb-cls" role="group" aria-label="Клас">${DONE.map(g => `<button type="button" style="--sc:${GCOL[g - 1]}" data-look="${g}" aria-pressed="${look === g}" aria-label="${g} клас">${g}</button>`).join('')}</div>`;
   let step = 1, draft = null, data = null, more = {}, seq = 0;
   const cat = {};
-  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=26.5`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
+  const load = async g => cat[g] ??= await fetch(`catalog/${g}.json?v=26.6`).then(r => { if (!r.ok) throw new Error(r.status); return r.json(); })
     // показуємо лише книжки, які вже можна відкрити
     .then(d => ({ ...d, subjects: d.subjects.map(x => ({ ...x, b: x.b.filter(b => b.slug) })).filter(x => x.b.length) }));
   // Книжки, вибрані до того, як вони з’явились на сайті, не мають slug: беремо його з каталогу.
@@ -92,7 +92,7 @@
       <button type="button" class="mb-link" data-all>${draft.s.length === data.subjects.length ? 'Зняти всі' : 'Вибрати всі'}</button>
       <div class="mb-subs">${data.subjects.map(({ s }) => `
         <button type="button" class="mb-sub" style="${sc(s)}" data-s="${esc(s)}" aria-pressed="${draft.s.includes(s)}">
-          <span class="em-in" aria-hidden="true">${em(s, 28)}</span><b>${esc(s)}</b><i class="mb-ok" aria-hidden="true">✓</i></button>`).join('')}</div>
+          <span class="em-in" aria-hidden="true">${em(s, 28)}</span><b>${esc(window.P8.soft(s))}</b><i class="mb-ok" aria-hidden="true">✓</i></button>`).join('')}</div>
       ${foot()}`;
     return `${head(3, 'За якими книжками ти вчишся?')}
       <p class="set-hint">Тут книжки, які вже є на сайті. Якщо в тебе підручник іншого автора, бери цей: клас і предмет ті самі, але порядок тем може відрізнятися.</p>
@@ -104,7 +104,7 @@
     // вибрана раніше стара книжка теж має бути видна
     const last = b.reduce((m, x, i) => (picked(x.id) ? i + 1 : m), 0);
     const n = Math.min(b.length, Math.max(FEW, last) + (more[s] || 0)), rest = b.length - n;
-    return `<h5><span class="em-in" aria-hidden="true">${em(s, 26)}</span>${esc(s)}</h5>
+    return `<h5><span class="em-in" aria-hidden="true">${em(s, 26)}</span>${esc(window.P8.soft(s))}</h5>
       <div class="mb-books">${b.slice(0, n).map(x => `
         <button type="button" class="mb-book" data-b="${x.id}" aria-pressed="${picked(x.id)}">
           <span class="mb-cov"><img src="${COVER(x.id)}" alt="" loading="lazy" decoding="async"><i class="mb-ok" aria-hidden="true">✓</i></span>

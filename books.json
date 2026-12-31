@@ -1516,6 +1516,54 @@
       "page_offset": 0
     },
     {
+      "slug": "pravoznavstvo-9",
+      "grade": 9,
+      "subject": "Правознавство",
+      "group": "Суспільство",
+      "color": "#6d28d9",
+      "pages": 136,
+      "source": "Правознавство (Наровлянський) 9 клас 2026.pdf",
+      "source_sha256": "95c660401bdf98812e2267b766d3a2238dd83c32af789fe48d5f5b125565fe34",
+      "extracted": "2026-12-29",
+      "page_offset": 0
+    },
+    {
+      "slug": "pravoznavstvo-r-9",
+      "grade": 9,
+      "subject": "Правознавство (Ремех)",
+      "group": "Суспільство",
+      "color": "#6d28d9",
+      "pages": 143,
+      "source": "Правознавство (Ремех) 9 клас 2026.pdf",
+      "source_sha256": "1e26381d9eec0a3f065b65b5406be218e35d2e8fa24baa7fc3c49b445d6700b5",
+      "extracted": "2026-12-29",
+      "page_offset": 0
+    },
+    {
+      "slug": "pravoznavstvo-f-9",
+      "grade": 9,
+      "subject": "Правознавство (Філіпенко)",
+      "group": "Суспільство",
+      "color": "#6d28d9",
+      "pages": 130,
+      "source": "Правознавство (Філіпенко) 9 клас 2026.pdf",
+      "source_sha256": "57bd5dc2c97f906d6e2ca4ca614a8c5ab310749ccf1c361e58d8379581abcb54",
+      "extracted": "2026-12-29",
+      "page_offset": 2
+    },
+    {
+      "slug": "pravoznavstvo-v-9",
+      "grade": 9,
+      "subject": "Правознавство (Васильків)",
+      "group": "Суспільство",
+      "color": "#6d28d9",
+      "pages": 181,
+      "source": "Правознавство (Васильків) 9 клас 2026.pdf",
+      "source_sha256": "d376f6aa7988a96eb1eec56b656a12c5d3579693efe097475b75393d8656d1fe",
+      "extracted": "2026-12-29",
+      "page_offset": 1
+    },
+    {
       "slug": "pidpryiemnytstvo-9",
       "grade": 9,
       "subject": "Підприємництво і фінансова грамотність",

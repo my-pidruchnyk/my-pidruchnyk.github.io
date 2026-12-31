@@ -83,17 +83,17 @@
     'ukr-mova': '✍️', 'ukr-lit': '📖', 'zar-lit': '🌍', english: '💬', algebra: '➗', geometria: '📐',
     matematyka: '➗', pryroda: '🧬', istoriia: '🏰', etyka: '🤝', chytannia: '📖', yads: '🔎', bukvar: '✍️', dyzain: '🛠️',
     fizyka: '⚡', khimiia: '🧪', biolohiia: '🧬', heohrafiia: '🗺️', 'istoriia-ukr': '🏰', vsesvitnia: '🏛️',
-    hromadianska: '🤝', pidpryiemnytstvo: '💰', informatyka: '💻', tekhnolohii: '🛠️', mystetstvo: '🎨', zdorovia: '🍎', zakhyst: '🛡️',
+    hromadianska: '🤝', pravoznavstvo: '⚖️', pidpryiemnytstvo: '💰', informatyka: '💻', tekhnolohii: '🛠️', mystetstvo: '🎨', zdorovia: '🍎', zakhyst: '🛡️',
   };
   // знахідний відмінок для «Продовжимо …?» (з назвою в називному виходить «Продовжимо фізика?»)
   const ACC = {
     'ukr-mova': 'українську мову', 'ukr-lit': 'українську літературу', 'zar-lit': 'зарубіжну літературу', english: 'англійську',
     matematyka: 'математику', pryroda: '«Пізнаємо природу»', istoriia: 'історію', etyka: 'етику', chytannia: '«Літературне читання»', yads: '«Я досліджую світ»', bukvar: '«Буквар»', dyzain: '«Дизайн і технології»',
     algebra: 'алгебру', geometria: 'геометрію', fizyka: 'фізику', khimiia: 'хімію', biolohiia: 'біологію', heohrafiia: 'географію',
-    'istoriia-ukr': 'історію України', vsesvitnia: 'всесвітню історію', hromadianska: 'громадянську освіту',
+    'istoriia-ukr': 'історію України', vsesvitnia: 'всесвітню історію', hromadianska: 'громадянську освіту', pravoznavstvo: 'правознавство',
     pidpryiemnytstvo: 'підприємництво', informatyka: 'інформатику', tekhnolohii: 'технології', mystetstvo: 'мистецтво', zdorovia: "«Здоров'я, безпека та добробут»", zakhyst: '«Захист України»',
   };
-  const base = slug => slug.replace(/(?:-b)?(?:-\d+)?$/, '');   // -b — друга книжка з предмета; 'biolohiia-9' → 'biolohiia'
+  const base = slug => slug.replace(/(?:-[a-z])?(?:-\d+)?$/, '');   // -b — друга книжка з предмета; 'biolohiia-9' → 'biolohiia'
   const num = n => n.toLocaleString('uk-UA');
   const EM = (name, size) => window.Emblem ? window.Emblem(name, size) : '';   // емблеми замість смайликів (assets/emblems.js)
 

@@ -22,6 +22,7 @@
     'istoriia-ukr': '<path d="M4 21V9l2.5-1.5L9 9V6l3-2 3 2v3l2.5-1.5L20 9v12z"/><path d="M10 21v-4.5a2 2 0 0 1 4 0V21"/>',
     vsesvitnia: '<path d="M3.5 9 12 4l8.5 5z"/><path d="M5.5 9.5v8M10 9.5v8M14 9.5v8M18.5 9.5v8M3.5 20.5h17"/>',
     hromadianska: '<circle cx="8.5" cy="8" r="3"/><circle cx="16" cy="9" r="2.5"/><path d="M3 19.5c.6-3.3 2.8-5 5.5-5s4.9 1.7 5.5 5M14.5 14.6c2.8-.6 5.6.8 6.5 4.9"/>',
+    pravoznavstvo: '<path d="M12 4v16M7.5 20.5h9M5 7h14"/><path d="M5.5 7 3 13.5h5zM18.5 7 16 13.5h5z"/><path d="M3 13.5a2.5 2.5 0 0 0 5 0M16 13.5a2.5 2.5 0 0 0 5 0"/>',
     pidpryiemnytstvo: '<path d="M4 19.5h16"/><path d="M6.5 16v-4M11 16V8.5M15.5 16v-6"/><path d="m4.5 10 5-4.5 4 3 6-4.5"/>',
     informatyka: '<rect x="3.5" y="4.5" width="17" height="11.5" rx="1.5"/><path d="M8.5 20h7M12 16v4"/><path d="m9 8.5-2 2 2 2M15 8.5l2 2-2 2"/>',
     tekhnolohii: '<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3l-5.7 5.7a1.8 1.8 0 0 0 2.5 2.5l5.7-5.7a4 4 0 0 0 5.3-5.3L14.5 11.5l-2-2z"/>',
@@ -95,7 +96,7 @@
   // предмети 5–6 класів, що беруть значок рідного предмета
   const ALIAS = { matematyka: 'algebra', pryroda: 'biolohiia', istoriia: 'istoriia-ukr', etyka: 'heart', zakhyst: 'shield', chytannia: 'ukr-lit', yads: 'eye', bukvar: 'ukr-mova', dyzain: 'tekhnolohii' };
   function Emblem(name, size = 44) {
-    name = String(name).replace(/(?:-b)?(?:-\d+)?$/, '');   // 'biolohiia-9' → емблема біології
+    name = String(name).replace(/(?:-[a-z])?(?:-\d+)?$/, '');   // 'biolohiia-9' → емблема біології
     name = ALIAS[name] || name;
     const k = size >= 32 ? PIC.indexOf(name) : -1;
     if (k >= 0) return `<span class="emblem emi" style="width:${size}px;height:${size}px;background-position:${(k % 5) * 25}% ${Math.floor(k / 5) * 25}%" aria-hidden="true"></span>`;
@@ -136,7 +137,7 @@
   // 🔥 — не медаль, а справжній живий вогонь: 8 кадрів полум'я (намальовані Gemini, фон прибрано),
   // зібрані в анімований WebP з прозорим тлом (assets/icons/fire.webp, ≈40 КБ).
   function Fire(size = 20) {
-    return `<img class="fire" src="assets/icons/fire.webp?v=26.5" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
+    return `<img class="fire" src="assets/icons/fire.webp?v=26.6" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
   }
   window.Fire = Fire;
   const RX = /\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu;

@@ -29,7 +29,7 @@
   const partLen = n => 1250 + n * 150;          // довжина половини етапу: 1-й етап коротший, 8-й — найдовший
   // складність розділу (додається до складності етапу): більше ворогів, пасток і ширші щілини
   const HARD = { mystetstvo: -0.3, tekhnolohii: -0.3, zdorovia: -0.3,
-    'ukr-lit': 0, 'zar-lit': 0, hromadianska: 0, heohrafiia: 0,
+    'ukr-lit': 0, 'zar-lit': 0, hromadianska: 0, pravoznavstvo: 0, heohrafiia: 0,
     'ukr-mova': 0.3, english: 0.3, biolohiia: 0.3, 'istoriia-ukr': 0.3, vsesvitnia: 0.3, pidpryiemnytstvo: 0.3, informatyka: 0.3,
     fizyka: 0.6, khimiia: 0.6, algebra: 0.9, geometria: 0.9,
     // предмети інших класів
