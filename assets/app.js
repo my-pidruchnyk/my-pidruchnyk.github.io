@@ -82,14 +82,14 @@
   const ICON = {
     'ukr-mova': '✍️', 'ukr-lit': '📖', 'zar-lit': '🌍', english: '💬', algebra: '➗', geometria: '📐',
     matematyka: '➗', pryroda: '🧬', istoriia: '🏰', etyka: '🤝', chytannia: '📖', yads: '🔎', bukvar: '✍️', dyzain: '🛠️',
-    fizyka: '⚡', khimiia: '🧪', biolohiia: '🧬', heohrafiia: '🗺️', 'istoriia-ukr': '🏰', vsesvitnia: '🏛️',
+    fizyka: '⚡', astronomiia: '🪐', khimiia: '🧪', biolohiia: '🧬', heohrafiia: '🗺️', 'istoriia-ukr': '🏰', vsesvitnia: '🏛️',
     hromadianska: '🤝', pravoznavstvo: '⚖️', pidpryiemnytstvo: '💰', informatyka: '💻', tekhnolohii: '🛠️', mystetstvo: '🎨', zdorovia: '🍎', zakhyst: '🛡️',
   };
   // знахідний відмінок для «Продовжимо …?» (з назвою в називному виходить «Продовжимо фізика?»)
   const ACC = {
     'ukr-mova': 'українську мову', 'ukr-lit': 'українську літературу', 'zar-lit': 'зарубіжну літературу', english: 'англійську',
     matematyka: 'математику', pryroda: '«Пізнаємо природу»', istoriia: 'історію', etyka: 'етику', chytannia: '«Літературне читання»', yads: '«Я досліджую світ»', bukvar: '«Буквар»', dyzain: '«Дизайн і технології»',
-    algebra: 'алгебру', geometria: 'геометрію', fizyka: 'фізику', khimiia: 'хімію', biolohiia: 'біологію', heohrafiia: 'географію',
+    algebra: 'алгебру', geometria: 'геометрію', fizyka: 'фізику', astronomiia: 'астрономію', khimiia: 'хімію', biolohiia: 'біологію', heohrafiia: 'географію',
     'istoriia-ukr': 'історію України', vsesvitnia: 'всесвітню історію', hromadianska: 'громадянську освіту', pravoznavstvo: 'правознавство',
     pidpryiemnytstvo: 'підприємництво', informatyka: 'інформатику', tekhnolohii: 'технології', mystetstvo: 'мистецтво', zdorovia: "«Здоров'я, безпека та добробут»", zakhyst: '«Захист України»',
   };

@@ -16,6 +16,7 @@
     algebra: '<path d="M5 12h14"/><circle cx="12" cy="6.5" r="1.3" fill="currentColor"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor"/>',
     geometria: '<path d="M4 20V4l16 16z"/><path d="M4 14.5a5.5 5.5 0 0 1 5.5 5.5"/>',
     fizyka: '<path d="M13 2.5 5 13.5h6.5L10.5 21.5 19 10.5h-6.5z"/>',
+    astronomiia: '<circle cx="12" cy="12" r="5"/><path d="M7.6 14.4c-3.3 2.2-5.3 4-4.7 4.8.9 1.2 6-1 11.200-5s8.700-8.200 7.800-9.400c-.6-.8-3.100.1-6.600 2.200"/><path d="M5 4v3M3.500 5.500h3"/>',
     khimiia: '<path d="M9.5 3.5h5M10.5 3.5v5.5L5 18.5a1.5 1.5 0 0 0 1.3 2.2h11.4a1.5 1.5 0 0 0 1.3-2.2L13.5 9V3.5"/><path d="M7.5 14.5h9"/>',
     biolohiia: '<path d="M8 3c0 6 8 6 8 12s-8 3-8 6M16 3c0 6-8 6-8 12s8 3 8 6"/><path d="M9.5 7.5h5M9.5 16.5h5"/>',
     heohrafiia: '<path d="M3.5 6.5 9 4l6 2.5 5.5-2.5v13.5L15 20l-6-2.5-5.5 2.5z"/><path d="M9 4v13.5M15 6.5V20"/>',
@@ -137,7 +138,7 @@
   // 🔥 — не медаль, а справжній живий вогонь: 8 кадрів полум'я (намальовані Gemini, фон прибрано),
   // зібрані в анімований WebP з прозорим тлом (assets/icons/fire.webp, ≈40 КБ).
   function Fire(size = 20) {
-    return `<img class="fire" src="assets/icons/fire.webp?v=26.6" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
+    return `<img class="fire" src="assets/icons/fire.webp?v=26.7" width="${size}" height="${size}" alt="" aria-hidden="true" draggable="false">`;
   }
   window.Fire = Fire;
   const RX = /\p{Extended_Pictographic}️?(?:‍\p{Extended_Pictographic}️?)*/gu;
