@@ -30,7 +30,7 @@
   // складність розділу (додається до складності етапу): більше ворогів, пасток і ширші щілини
   const HARD = { mystetstvo: -0.3, tekhnolohii: -0.3, zdorovia: -0.3,
     'ukr-lit': 0, 'zar-lit': 0, hromadianska: 0, pravoznavstvo: 0, heohrafiia: 0,
-    'ukr-mova': 0.3, english: 0.3, biolohiia: 0.3, 'istoriia-ukr': 0.3, vsesvitnia: 0.3, astronomiia: 0.3, pidpryiemnytstvo: 0.3, informatyka: 0.3,
+    'ukr-mova': 0.3, english: 0.3, biolohiia: 0.3, 'istoriia-ukr': 0.3, vsesvitnia: 0.3, astronomiia: 0.3, pidpryiemnytstvo: 0.3, ekonomika: 0.3, informatyka: 0.3,
     fizyka: 0.6, khimiia: 0.6, algebra: 0.9, geometria: 0.9,
     // предмети інших класів
     dyzain: -0.3, etyka: -0.3, bukvar: 0, chytannia: 0, yads: 0, pryroda: 0, istoriia: 0.3, zakhyst: 0.3, matematyka: 0.9 };

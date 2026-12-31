@@ -1714,6 +1714,19 @@
       "page_offset": 0
     },
     {
+      "slug": "geometria-10",
+      "grade": 10,
+      "subject": "Геометрія",
+      "group": "Математика",
+      "color": "#7c3aed",
+      "pages": 240,
+      "source": "Геометрія (Мерзляк) 10 клас 2018 (Проф).pdf",
+      "source_sha256": "12308e641df60f9c81df28ee306b91f308f27eb011511849df3f48b8a0ee6f63",
+      "extracted": "2026-12-31",
+      "page_offset": 0,
+      "para": "п."
+    },
+    {
       "slug": "fizyka-10",
       "grade": 10,
       "subject": "Фізика",
@@ -1806,6 +1819,18 @@
       "pages": 272,
       "source": "Правознавство (Наровлянський) 10 клас 2018.pdf",
       "source_sha256": "2e2725ce6a239cfc91b1931f24db806f2600ab98be2c007c3a6de1c69df71b40",
+      "extracted": "2026-12-31",
+      "page_offset": 0
+    },
+    {
+      "slug": "ekonomika-10",
+      "grade": 10,
+      "subject": "Економіка",
+      "group": "Суспільство",
+      "color": "#0f766e",
+      "pages": 240,
+      "source": "Економіка (Крупська) 10 клас 2018.pdf",
+      "source_sha256": "293a7cfc06f03a447d24bd1c486f76453a356a7acf1730d6f327ee5a5745545c",
       "extracted": "2026-12-31",
       "page_offset": 0
     },
@@ -1918,6 +1943,19 @@
       "page_offset": 0
     },
     {
+      "slug": "geometria-11",
+      "grade": 11,
+      "subject": "Геометрія",
+      "group": "Математика",
+      "color": "#7c3aed",
+      "pages": 207,
+      "source": "Геометрія (Мерзляк, Номіровський, Полонський, Якір) 11 клас 2019.pdf",
+      "source_sha256": "cb7deaffacbbe339637d9e883907a8538f2c931337399c5e547b928f02f92984",
+      "extracted": "2026-12-31",
+      "page_offset": 0,
+      "para": "п."
+    },
+    {
       "slug": "fizyka-11",
       "grade": 11,
       "subject": "Фізика",
@@ -2011,6 +2049,18 @@
       "pages": 272,
       "source": "Правознавство (Наровлянський) 11 клас 2019.pdf",
       "source_sha256": "b4459a85e624cc18d7da99cab2ed01b8c849be6a4eb9d77098843e56ed78afed",
+      "extracted": "2026-12-31",
+      "page_offset": 0
+    },
+    {
+      "slug": "ekonomika-11",
+      "grade": 11,
+      "subject": "Економіка",
+      "group": "Суспільство",
+      "color": "#0f766e",
+      "pages": 296,
+      "source": "Економіка (Криховець-Хом’як, Длугопольський, Вірковська) 11 клас 2019.pdf",
+      "source_sha256": "57806d2a4ec3527fa58597ec240380537eef4d7452e15103713fbc5a3f194b05",
       "extracted": "2026-12-31",
       "page_offset": 0
     },
