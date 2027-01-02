@@ -1714,6 +1714,19 @@
       "page_offset": 0
     },
     {
+      "slug": "algebra-10",
+      "grade": 10,
+      "subject": "Алгебра",
+      "group": "Математика",
+      "color": "#4338ca",
+      "pages": 400,
+      "source": "Алгебра (Мерзляк) 10 клас (проф) 2018, 2010.pdf",
+      "source_sha256": "d98b6257132abe52da9a805d74d6710ec717478a24fa916e693329fab28c637b",
+      "extracted": "2026-12-31",
+      "page_offset": 0,
+      "para": "п."
+    },
+    {
       "slug": "geometria-10",
       "grade": 10,
       "subject": "Геометрія",
@@ -1941,6 +1954,19 @@
       "source_sha256": "11998ff65d120c106f8ca00af7ee2da5464cb6ee40540670e47258be4e84cde0",
       "extracted": "2026-12-25",
       "page_offset": 0
+    },
+    {
+      "slug": "algebra-11",
+      "grade": 11,
+      "subject": "Алгебра",
+      "group": "Математика",
+      "color": "#4338ca",
+      "pages": 351,
+      "source": "Алгебра (Мерзляк, Номіровський, Полонський, Якір) 11 клас 2011, 2019 - 1 частина.pdf",
+      "source_sha256": "50da761cdd73ca3362e0cdf09e5c7f8deb582d1cd2c9eed7ae587ed0c48d295a",
+      "extracted": "2026-12-31",
+      "page_offset": 0,
+      "para": "п."
     },
     {
       "slug": "geometria-11",
